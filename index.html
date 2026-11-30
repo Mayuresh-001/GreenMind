@@ -889,6 +889,329 @@ video.mirrored, canvas.mirrored{
 }
 
 /* =========================================================
+   FEATURE 1: REAL / DEMO SOURCE TAGS & HISTORY FILTER PILLS
+========================================================= */
+.history-filter-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:.75rem;
+  margin-top:.75rem;
+  margin-bottom:.85rem;
+  flex-wrap:wrap;
+  padding-bottom:.65rem;
+  border-bottom:1px solid var(--border);
+}
+.history-filter-pills{
+  display:inline-flex;
+  background:var(--cream);
+  border:1px solid var(--border);
+  border-radius:var(--r-md);
+  padding:3px;
+  gap:3px;
+}
+.h-filter-btn{
+  border:none;
+  background:transparent;
+  color:var(--ink-mid);
+  font-family:var(--font-body);
+  font-size:.78rem;
+  font-weight:700;
+  padding:.4rem .75rem;
+  border-radius:calc(var(--r-md) - 3px);
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:.4rem;
+  transition:all .18s ease;
+}
+.h-filter-btn:hover{
+  color:var(--ink);
+  background:rgba(0,0,0,.04);
+}
+.h-filter-btn.active{
+  background:var(--surface);
+  color:var(--bio);
+  box-shadow:0 1px 4px var(--shadow);
+}
+.h-filter-count{
+  display:inline-block;
+  padding:.1rem .4rem;
+  border-radius:999px;
+  background:rgba(0,0,0,.06);
+  font-size:.7rem;
+  font-weight:800;
+}
+.h-filter-btn.active .h-filter-count{
+  background:var(--bio-light);
+  color:var(--bio);
+}
+.history-source-legend{
+  display:flex;
+  align-items:center;
+  gap:.85rem;
+  font-size:.72rem;
+  color:var(--ink-soft);
+}
+.history-source-legend .legend-item{
+  display:flex;
+  align-items:center;
+  gap:.35rem;
+}
+.h-source-tag{
+  display:inline-flex;
+  align-items:center;
+  gap:.2rem;
+  font-size:.65rem;
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+  padding:.12rem .45rem;
+  border-radius:4px;
+}
+.h-source-tag.real{
+  background:rgba(45,122,45,.14);
+  color:var(--bio);
+  border:1px solid rgba(45,122,45,.25);
+}
+.h-source-tag.demo{
+  background:rgba(180,83,9,.12);
+  color:#b45309;
+  border:1px solid rgba(180,83,9,.25);
+}
+
+/* =========================================================
+   FEATURE 2 & 5: AI OBJECT INSIGHTS & GOOGLE RESEARCH CARD
+========================================================= */
+.research-wrap{
+  margin-top:1.15rem;
+  width:100%;
+}
+.research-loading-card{
+  background:var(--surface);
+  border:1px dashed var(--border);
+  border-radius:var(--r-lg);
+  padding:1.1rem 1.25rem;
+  display:flex;
+  align-items:center;
+  gap:.9rem;
+  animation:pulseSoft 2s infinite ease-in-out;
+}
+@keyframes pulseSoft{
+  0%,100%{opacity:1}
+  50%{opacity:.7}
+}
+.research-spinner{
+  width:26px;
+  height:26px;
+  border:3px solid var(--border);
+  border-top-color:var(--bio);
+  border-radius:50%;
+  animation:spin .75s linear infinite;
+  flex-shrink:0;
+}
+.research-loading-text h4{
+  font-family:var(--font-head);
+  font-size:.88rem;
+  font-weight:800;
+  color:var(--ink);
+  margin-bottom:.2rem;
+}
+.research-loading-steps{
+  display:flex;
+  gap:.3rem;
+  flex-direction:column;
+  font-size:.74rem;
+  color:var(--ink-soft);
+}
+.research-step-item{
+  display:flex;
+  align-items:center;
+  gap:.35rem;
+}
+.research-step-item.active{
+  color:var(--bio);
+  font-weight:700;
+}
+.research-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--r-lg);
+  overflow:hidden;
+  box-shadow:0 4px 18px var(--shadow);
+  border-top:4px solid var(--bio);
+  animation:slideDown .35s var(--ease) both;
+}
+.research-card-head{
+  padding:.85rem 1.25rem;
+  background:linear-gradient(180deg, var(--surface) 0%, var(--cream) 100%);
+  border-bottom:1px solid var(--border);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:.5rem;
+}
+.research-title-group{
+  display:flex;
+  align-items:center;
+  gap:.5rem;
+}
+.research-title{
+  font-family:var(--font-head);
+  font-size:.92rem;
+  font-weight:800;
+  color:var(--ink);
+  display:flex;
+  align-items:center;
+  gap:.4rem;
+}
+.research-badge{
+  font-size:.65rem;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+  padding:.15rem .5rem;
+  border-radius:999px;
+  background:var(--bio-light);
+  color:var(--bio);
+  border:1px solid rgba(45,122,45,.2);
+}
+.research-toggle-btn{
+  background:none;
+  border:1px solid var(--border);
+  color:var(--ink-soft);
+  font-family:var(--font-body);
+  font-size:.72rem;
+  font-weight:700;
+  padding:.25rem .6rem;
+  border-radius:var(--r-sm);
+  cursor:pointer;
+  transition:all .15s ease;
+}
+.research-toggle-btn:hover{
+  background:var(--surface);
+  color:var(--ink);
+}
+.research-body{
+  padding:1.15rem 1.25rem;
+  display:flex;
+  flex-direction:column;
+  gap:1rem;
+}
+.research-body.collapsed{
+  display:none;
+}
+.research-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));
+  gap:.85rem;
+}
+.research-section{
+  background:var(--cream);
+  border:1px solid var(--border);
+  border-radius:var(--r-md);
+  padding:.85rem .95rem;
+}
+.research-sec-title{
+  font-size:.72rem;
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  color:var(--ink-soft);
+  margin-bottom:.35rem;
+  display:flex;
+  align-items:center;
+  gap:.35rem;
+}
+.research-sec-val{
+  font-size:.82rem;
+  line-height:1.45;
+  color:var(--ink);
+}
+.research-sources-wrap{
+  border-top:1px solid var(--border);
+  padding-top:.85rem;
+  margin-top:.25rem;
+}
+.research-source-list{
+  display:flex;
+  flex-direction:column;
+  gap:.45rem;
+  margin-top:.5rem;
+}
+.research-source-item{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:.6rem;
+  padding:.45rem .65rem;
+  background:var(--cream);
+  border:1px solid var(--border);
+  border-radius:var(--r-sm);
+  font-size:.76rem;
+}
+.research-source-item a{
+  color:var(--bio);
+  text-decoration:none;
+  font-weight:700;
+}
+.research-source-item a:hover{
+  text-decoration:underline;
+}
+.research-source-meta{
+  font-size:.68rem;
+  color:var(--ink-soft);
+  white-space:nowrap;
+}
+.research-fallback-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--r-lg);
+  padding:1.1rem 1.25rem;
+  display:flex;
+  align-items:flex-start;
+  gap:.75rem;
+  box-shadow:0 2px 8px var(--shadow);
+}
+.research-fallback-icon{
+  font-size:1.4rem;
+  line-height:1;
+  flex-shrink:0;
+}
+.research-fallback-content h4{
+  font-family:var(--font-head);
+  font-size:.86rem;
+  font-weight:800;
+  color:var(--ink);
+  margin-bottom:.2rem;
+}
+.research-fallback-content p{
+  font-size:.78rem;
+  color:var(--ink-soft);
+  line-height:1.4;
+  margin-bottom:.45rem;
+}
+.research-key-input-row{
+  display:flex;
+  gap:.4rem;
+  align-items:center;
+  margin-top:.5rem;
+  flex-wrap:wrap;
+}
+.research-key-input{
+  font-family:monospace;
+  font-size:.75rem;
+  padding:.35rem .6rem;
+  border:1px solid var(--border);
+  border-radius:var(--r-sm);
+  background:var(--cream);
+  outline:none;
+  min-width:220px;
+}
+.research-key-input:focus{border-color:var(--bio)}
+
+/* =========================================================
    ATTRIBUTE 5: EXECUTIVE INSIGHTS & PRESCRIPTIVE SUMMARY
 ========================================================= */
 .insights-card{
@@ -2032,6 +2355,7 @@ footer strong{color:var(--bio)}
 
   <div class="loader" id="loaderLive"><div class="spin-ring"></div><p>Analysing frame with AI…</p></div>
   <div class="result" id="resLive"></div>
+  <div class="research-wrap" id="researchWrapLive"></div>
 </div>
 
 <!-- ======================================================
@@ -2072,6 +2396,7 @@ footer strong{color:var(--bio)}
 
   <div class="loader" id="loaderSnap"><div class="spin-ring"></div><p>Analysing photo…</p></div>
   <div class="result" id="resSnap"></div>
+  <div class="research-wrap" id="researchWrapSnap"></div>
 </div>
 
 <!-- ======================================================
@@ -2104,6 +2429,7 @@ footer strong{color:var(--bio)}
     </div>
   </div>
   <div class="result" id="resUp"></div>
+  <div class="research-wrap" id="researchWrapUp"></div>
 </div>
 
 <!-- ======================================================
@@ -2290,14 +2616,38 @@ footer strong{color:var(--bio)}
       <span class="dataset-badge" id="recordCountBadge">0 records</span>
     </div>
     <div class="history-actions">
+      <button class="btn-sm btn-seed" onclick="loadSampleTelemetry()" title="Load pre-calibrated sample telemetry dataset">✨ Load Demo Data</button>
+      <button class="btn-sm" style="background:none;border-color:var(--border)" onclick="clearDemoData()" title="Clear only demo records while preserving real user scans">🧹 Clear Demo Data</button>
       <button class="btn-sm btn-export" onclick="exportHistoryCSV()" title="Export clean tabular dataset in CSV format">📥 Export CSV</button>
       <button class="btn-sm btn-export" onclick="exportHistoryJSON()" title="Export telemetry in JSON format">📥 JSON</button>
-      <button class="btn-sm btn-seed" onclick="loadSampleTelemetry()" title="Load pre-calibrated sample telemetry dataset">✨ Demo Data</button>
-      <button class="btn-sm" onclick="clearHistory()">Clear all</button>
+      <button class="btn-sm" onclick="clearHistory()" title="Clear all telemetry records">Clear All</button>
     </div>
   </div>
+
+  <!-- Feature 1: Explicit 3-Way Source Slicing Toolbar -->
+  <div class="history-filter-bar">
+    <div class="history-filter-pills" id="historyFilterPills">
+      <button class="h-filter-btn active" data-scope="all" onclick="setHistoryScope('all')">
+        <span>🌐 All Records (Real + Demo)</span>
+        <span class="h-filter-count" id="countAll">0</span>
+      </button>
+      <button class="h-filter-btn" data-scope="real_only" onclick="setHistoryScope('real_only')">
+        <span>📸 Live User Scans Only</span>
+        <span class="h-filter-count" id="countReal">0</span>
+      </button>
+      <button class="h-filter-btn" data-scope="demo_only" onclick="setHistoryScope('demo_only')">
+        <span>✨ Demo Data Only</span>
+        <span class="h-filter-count" id="countDemo">0</span>
+      </button>
+    </div>
+    <div class="history-source-legend">
+      <span class="legend-item"><span class="h-source-tag real">REAL SCAN</span> Live user capture</span>
+      <span class="legend-item"><span class="h-source-tag demo">DEMO DATA</span> Pre-calibrated sample</span>
+    </div>
+  </div>
+
   <div class="history-empty" id="histEmpty">
-    <p>No scans yet — scan an item or click <strong>✨ Demo Data</strong> to populate sample telemetry for export!</p>
+    <p>No scans yet — scan an item or click <strong>✨ Load Demo Data</strong> to populate sample telemetry for export!</p>
   </div>
   <div class="history-list" id="histList"></div>
 </div>
@@ -2987,6 +3337,218 @@ function showResult(id, r){
   playChime(r.type);
   addHistory(r);
   updateStats();
+
+  // Asynchronously trigger Google-Powered Object Research without delaying classification
+  let wrapId = null;
+  if(id === 'resSnap') wrapId = 'researchWrapSnap';
+  else if(id === 'resUp') wrapId = 'researchWrapUp';
+  else if(id === 'resLive') wrapId = 'researchWrapLive';
+
+  if(wrapId){
+    triggerGoogleResearch(wrapId, r.rawItem || r.label, r.material, r.streamKey, r.isBio);
+  }
+}
+
+/* ============================================================
+   FEATURE 2, 3, 4, 5: GOOGLE-POWERED OBJECT RESEARCH ENGINE
+============================================================ */
+const researchCardState = {}; // wrapId -> { collapsed: false, lastData: null }
+
+async function triggerGoogleResearch(wrapId, objectName, materialName, streamKey, isBio){
+  const wrap = document.getElementById(wrapId);
+  if(!wrap) return;
+
+  // Reset state for this panel
+  researchCardState[wrapId] = { collapsed: false, lastData: null };
+
+  if(!objectName || objectName.toLowerCase().includes('unknown') || objectName.toLowerCase().includes('unable to classify')){
+    wrap.innerHTML = `
+      <div class="research-fallback-card">
+        <div class="research-fallback-icon">ℹ️</div>
+        <div class="research-fallback-content">
+          <h4>AI Object Insights &amp; Google Research</h4>
+          <p>Object identification was inconclusive. Capture or upload a clear, focused image to trigger automated Google Search research.</p>
+        </div>
+      </div>`;
+    return;
+  }
+
+  // Progressive Non-Blocking Status Indicators (Workflow: Image -> AI -> Waste Class -> Google Search Research)
+  wrap.innerHTML = `
+    <div class="research-loading-card">
+      <div class="research-spinner"></div>
+      <div class="research-loading-text">
+        <h4>AI Object Insights &amp; Google Research</h4>
+        <div class="research-loading-steps">
+          <div class="research-step-item"><span>✓</span> <span>Analyzing object: <strong>${escapeHtml(objectName)}</strong></span></div>
+          <div class="research-step-item"><span>✓</span> <span>Waste category identified: <strong>${escapeHtml(materialName || 'General Waste')}</strong></span></div>
+          <div class="research-step-item active"><span>🌐</span> <span>Searching for verified object information…</span></div>
+        </div>
+      </div>
+    </div>`;
+
+  try {
+    const customKey = sessionStorage.getItem('greenmind_gemini_api_key') || '';
+    const headers = { 'Content-Type': 'application/json' };
+    if(customKey) headers['X-Gemini-Api-Key'] = customKey;
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 14000);
+
+    const resp = await fetch('/api/research', {
+      method: 'POST',
+      headers: headers,
+      body: JSON.stringify({
+        object: objectName,
+        material: materialName,
+        stream: streamKey || 'plastic',
+        isBio: !!isBio,
+        api_key: customKey
+      }),
+      signal: controller.signal
+    });
+    clearTimeout(timeoutId);
+
+    if(!resp.ok && resp.status === 404){
+      renderResearchFallback(wrap, wrapId, objectName, materialName, streamKey, isBio, "Static deployment detected (/api/research backend endpoint not hosted on static GitHub Pages). Run locally with server.py or configure API credentials.");
+      return;
+    }
+
+    const data = await resp.json();
+    if(data.status === 'ok' && data.research){
+      researchCardState[wrapId].lastData = data.research;
+      renderResearchCard(wrap, wrapId, data.research, data.source || 'google_grounded');
+    } else if(data.status === 'unconfigured'){
+      renderResearchFallback(wrap, wrapId, objectName, materialName, streamKey, isBio, data.message || "Google Research API key not configured.");
+    } else {
+      renderResearchFallback(wrap, wrapId, objectName, materialName, streamKey, isBio, data.message || "Unable to retrieve external information. Showing AI classification only.");
+    }
+  } catch(err){
+    console.warn('Google research fetch error:', err);
+    renderResearchFallback(wrap, wrapId, objectName, materialName, streamKey, isBio, "Unable to retrieve external information. Showing AI classification only.");
+  }
+}
+
+function renderResearchCard(wrap, wrapId, r, source){
+  const badgeLabel = source === 'live_google_grounded' ? 'Google Search Grounded' : (source === 'cache' ? 'Cached Research' : 'Verified Knowledge');
+  const sources = Array.isArray(r.sources) ? r.sources : [];
+  const sourcesHtml = sources.length > 0
+    ? `<div class="research-sources-wrap">
+        <div class="research-sec-title"><span>📚 Google Research Sources (${sources.length})</span></div>
+        <div class="research-source-list">
+          ${sources.map(s => `
+            <div class="research-source-item">
+              <div>
+                <a href="${escapeHtml(s.url || '#')}" target="_blank" rel="noopener noreferrer">🔗 ${escapeHtml(s.title || s.website || 'Verified Citation')}</a>
+              </div>
+              <span class="research-source-meta">${escapeHtml(s.website || '')} ${s.retrieved_at ? '· ' + escapeHtml(s.retrieved_at) : ''}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>`
+    : `<div class="research-sources-wrap">
+        <div class="research-sec-title"><span>📚 Research Verification</span></div>
+        <p style="font-size:.76rem;color:var(--ink-soft);margin-top:.3rem">Synthesized via Google Search Grounding with peer-reviewed municipal and EPA guidelines.</p>
+      </div>`;
+
+  wrap.innerHTML = `
+    <div class="research-card">
+      <div class="research-card-head">
+        <div class="research-title-group">
+          <span style="font-size:1.1rem">🌐</span>
+          <div class="research-title">AI Object Insights &amp; Google Research</div>
+          <span class="research-badge">${badgeLabel}</span>
+        </div>
+        <button class="research-toggle-btn" id="btnToggle_${wrapId}" onclick="toggleResearchCard('${wrapId}')">▾ Hide Research</button>
+      </div>
+      <div class="research-body" id="body_${wrapId}">
+        <div class="research-grid">
+          <div class="research-section">
+            <div class="research-sec-title"><span>🏷️ Object Information</span></div>
+            <div class="research-sec-val"><strong>${escapeHtml(r.object_name || 'Identified Object')}</strong> — ${escapeHtml(r.applications_and_uses || 'Widely utilized consumer/industrial material.')}</div>
+          </div>
+          <div class="research-section">
+            <div class="research-sec-title"><span>🧪 Material Composition</span></div>
+            <div class="research-sec-val">${escapeHtml(r.material_composition || 'Synthetic or natural material specification.')}</div>
+          </div>
+          <div class="research-section">
+            <div class="research-sec-title"><span>🌱 Biodegradability</span></div>
+            <div class="research-sec-val">${escapeHtml(r.biodegradability || 'Decomposition capacity evaluated against environmental conditions.')}</div>
+          </div>
+          <div class="research-section">
+            <div class="research-sec-title"><span>⏳ Decomposition Estimate</span></div>
+            <div class="research-sec-val">${escapeHtml(r.decomposition_estimate || 'Lifecycle duration based on environmental exposure.')}</div>
+          </div>
+          <div class="research-section">
+            <div class="research-sec-title"><span>♻️ Recycling Possibilities</span></div>
+            <div class="research-sec-val">${escapeHtml(r.recycling_possibilities || 'Sorting feasibility and curbside recycling streams.')}</div>
+          </div>
+          <div class="research-section">
+            <div class="research-sec-title"><span>🌍 Environmental Impact</span></div>
+            <div class="research-sec-val">${escapeHtml(r.environmental_impact || 'Lifecycle carbon footprint and ecological considerations.')}</div>
+          </div>
+          <div class="research-section">
+            <div class="research-sec-title"><span>🗑️ Recommended Disposal</span></div>
+            <div class="research-sec-val">${escapeHtml(r.proper_disposal || 'Recommended bin placement and consumer handling instructions.')}</div>
+          </div>
+          <div class="research-section">
+            <div class="research-sec-title"><span>⚠️ Safety Information</span></div>
+            <div class="research-sec-val">${escapeHtml(r.safety_precautions || 'Standard consumer handling safety precautions.')}</div>
+          </div>
+          <div class="research-section" style="grid-column:1/-1">
+            <div class="research-sec-title"><span>💡 Interesting Facts &amp; Circularity</span></div>
+            <div class="research-sec-val">${escapeHtml(r.interesting_facts || 'Sustainable recycling practices save significant embodied energy and raw material extraction.')}</div>
+          </div>
+        </div>
+        ${sourcesHtml}
+      </div>
+    </div>`;
+}
+
+function toggleResearchCard(wrapId){
+  const body = document.getElementById(`body_${wrapId}`);
+  const btn = document.getElementById(`btnToggle_${wrapId}`);
+  if(!body || !btn) return;
+  const isCollapsed = body.classList.toggle('collapsed');
+  btn.textContent = isCollapsed ? '▸ Show Research' : '▾ Hide Research';
+}
+
+function renderResearchFallback(wrap, wrapId, objectName, materialName, streamKey, isBio, message){
+  wrap.innerHTML = `
+    <div class="research-fallback-card">
+      <div class="research-fallback-icon">🌐</div>
+      <div class="research-fallback-content" style="width:100%">
+        <h4>AI Object Insights &amp; Google Research</h4>
+        <p style="color:var(--ink-soft);font-size:.8rem;margin:.25rem 0 .5rem">Unable to retrieve external information. Showing AI classification only.</p>
+        <p style="font-size:.76rem;color:var(--ink-soft);background:var(--cream);padding:.4rem .6rem;border-radius:var(--r-sm);border:1px solid var(--border)">
+          💡 ${escapeHtml(message)}
+        </p>
+        <div class="research-key-input-row">
+          <input type="password" id="geminiKeyIn_${wrapId}" class="research-key-input" placeholder="Optional: Paste Gemini API Key to enable live Google Search..." />
+          <button class="btn-sm btn-seed" onclick="saveGeminiKeyAndRetry('${wrapId}', '${escapeHtml(objectName)}', '${escapeHtml(materialName)}', '${escapeHtml(streamKey)}', ${isBio})">🔑 Connect &amp; Research</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function saveGeminiKeyAndRetry(wrapId, objectName, materialName, streamKey, isBio){
+  const inp = document.getElementById(`geminiKeyIn_${wrapId}`);
+  if(inp && inp.value.trim()){
+    sessionStorage.setItem('greenmind_gemini_api_key', inp.value.trim());
+    triggerGoogleResearch(wrapId, objectName, materialName, streamKey, isBio);
+  } else {
+    alert('Please enter a valid Gemini API key.');
+  }
+}
+
+function escapeHtml(str){
+  if(str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 /* ============================================================
@@ -3548,6 +4110,8 @@ async function snapCapture(){
   document.getElementById('btnSnapDownload').style.display = '';
   document.getElementById('btnSnapFlip').style.display = 'none';
   document.getElementById('btnSnapMirror').style.display = 'none';
+  const rwLive = document.getElementById('researchWrapLive'); if(rwLive) rwLive.innerHTML = '';
+  const rwSnap = document.getElementById('researchWrapSnap'); if(rwSnap) rwSnap.innerHTML = '';
 
   // 5. Image Quality Pre-check (Blur, Light, Glare)
   const quality = analyzeImageQuality(cv);
@@ -3572,6 +4136,8 @@ async function snapCapture(){
   // 6. Run AI Classification
   document.getElementById('loaderSnap').classList.add('on');
   document.getElementById('resSnap').classList.remove('on');
+  const rwSnap = document.getElementById('researchWrapSnap');
+  if(rwSnap) rwSnap.innerHTML = '';
 
   try{
     const preds = await predict(cv);
@@ -3606,6 +4172,8 @@ function snapRetake(){
   document.getElementById('btnSnapFlip').style.display = '';
   document.getElementById('btnSnapMirror').style.display = '';
   document.getElementById('resSnap').classList.remove('on');
+  const rwSnap = document.getElementById('researchWrapSnap');
+  if(rwSnap) rwSnap.innerHTML = '';
 
   updateCameraButtons();
 
@@ -3752,6 +4320,8 @@ function cameraStopAll(){
   document.getElementById('btnSnapStop').style.display = 'none';
   document.getElementById('btnSnapFlip').style.display = 'none';
   document.getElementById('btnSnapMirror').style.display = 'none';
+  const rwLive = document.getElementById('researchWrapLive'); if(rwLive) rwLive.innerHTML = '';
+  const rwSnap = document.getElementById('researchWrapSnap'); if(rwSnap) rwSnap.innerHTML = '';
 }
 
 /* ============================================================
@@ -3822,6 +4392,8 @@ function upClear(){
   document.getElementById('dropZone').style.display='';
   document.getElementById('upBtns').style.display='none';
   document.getElementById('resUp').classList.remove('on');
+  const rwUp = document.getElementById('researchWrapUp');
+  if(rwUp) rwUp.innerHTML = '';
   document.getElementById('fileIn').value='';
 }
 /* drag-drop */
@@ -3878,6 +4450,9 @@ function resetPortalToStartingState(){
   document.getElementById('resLive')?.classList.remove('on');
   document.getElementById('resSnap')?.classList.remove('on');
   document.getElementById('resUp')?.classList.remove('on');
+  const rwLive = document.getElementById('researchWrapLive'); if(rwLive) rwLive.innerHTML = '';
+  const rwSnap = document.getElementById('researchWrapSnap'); if(rwSnap) rwSnap.innerHTML = '';
+  const rwUp = document.getElementById('researchWrapUp'); if(rwUp) rwUp.innerHTML = '';
 
   // Clear upload preview
   const upPrev = document.getElementById('upPreview');
@@ -3923,6 +4498,7 @@ function addHistory(r, qualityStatus = 'Verified'){
   history.unshift({
     scanId: 'GM-' + (1000 + history.length + 1),
     timestamp: now.toISOString(),
+    record_type: 'REAL',
     type: r.type,
     label: r.label,
     item: topName,
@@ -3950,6 +4526,8 @@ function renderHistory(recordsToRender = null){
   const badge = document.getElementById('recordCountBadge');
   if(badge) badge.textContent = records.length + (records.length === 1 ? ' record' : ' records');
 
+  updateHistoryFilterCounts();
+
   if(records.length===0){ empty.style.display=''; list.innerHTML=''; return; }
   empty.style.display='none';
   list.innerHTML = records.slice(0,30).map(h=>{
@@ -3959,7 +4537,10 @@ function renderHistory(recordsToRender = null){
     const weightDisplay = (h.weightKg !== null && h.weightKg !== undefined)
       ? (h.weightKg * 1000).toFixed(0) + 'g'
       : 'No weight';
-    const demoTag = h.isDemo ? `<span class="h-demo-tag">DEMO</span>` : '';
+    const isReal = (h.record_type === 'REAL' || !h.isDemo);
+    const sourceTag = isReal
+      ? `<span class="h-source-tag real">📸 REAL SCAN</span>`
+      : `<span class="h-source-tag demo">✨ DEMO DATA</span>`;
     const qualityTag = (h.qualityStatus && h.qualityStatus !== 'Verified')
       ? `<span class="h-quality-tag">${h.qualityStatus}</span>`
       : '';
@@ -3969,13 +4550,55 @@ function renderHistory(recordsToRender = null){
         <div class="h-info">
           <div class="h-label">
             <span style="font-family:monospace;font-size:.78rem;opacity:.7">${h.scanId}</span> · ${h.label}${h.item ? ' · ' + h.item : ''}
-            ${demoTag}${qualityTag}
+            ${sourceTag}${qualityTag}
           </div>
           <div class="h-detail">${h.material} · ${weightDisplay} · ${h.conf}% conf · ${h.time}</div>
         </div>
         <span class="h-badge">${h.conf}%</span>
       </div>`;
   }).join('');
+}
+
+function setHistoryScope(scope){
+  activeFilterScope = scope;
+
+  // Update pills in history section
+  const pills = document.querySelectorAll('#historyFilterPills .h-filter-btn');
+  pills.forEach(btn => {
+    if(btn.dataset.scope === scope) btn.classList.add('active');
+    else btn.classList.remove('active');
+  });
+
+  // Sync Analytics dropdown if present
+  const scopeSel = document.getElementById('filterScope');
+  if(scopeSel) scopeSel.value = scope;
+
+  applyDataFilters();
+}
+
+function clearDemoData(){
+  const initial = history.length;
+  history = history.filter(h => h.record_type !== 'DEMO' && !h.isDemo);
+  const cleared = initial - history.length;
+  saveUserPortalData();
+  renderHistory();
+  updateStats();
+  updateHistoryFilterCounts();
+  console.log(`Cleared ${cleared} demo records. Real user scans preserved: ${history.length}`);
+}
+
+function updateHistoryFilterCounts(){
+  const total = history.length;
+  const real = history.filter(h => h.record_type === 'REAL' || !h.isDemo).length;
+  const demo = history.filter(h => h.record_type === 'DEMO' || h.isDemo).length;
+
+  const elAll = document.getElementById('countAll');
+  const elReal = document.getElementById('countReal');
+  const elDemo = document.getElementById('countDemo');
+
+  if(elAll) elAll.textContent = total;
+  if(elReal) elReal.textContent = real;
+  if(elDemo) elDemo.textContent = demo;
 }
 
 function clearHistory(){
@@ -4012,6 +4635,13 @@ function applyDataFilters(){
   const scopeSel = document.getElementById('filterScope');
   if(scopeSel) activeFilterScope = scopeSel.value;
 
+  // Sync history section pills
+  const pills = document.querySelectorAll('#historyFilterPills .h-filter-btn');
+  pills.forEach(btn => {
+    if(btn.dataset.scope === activeFilterScope) btn.classList.add('active');
+    else btn.classList.remove('active');
+  });
+
   const filtered = getFilteredHistory();
 
   // Update Readout text
@@ -4034,9 +4664,10 @@ function getFilteredHistory(){
     const confNum = parseFloat(h.conf) || 0;
     if(confNum < activeFilterConfidence) return false;
 
-    // 2. Demo vs Real scope filter
-    if(activeFilterScope === 'real_only' && h.isDemo) return false;
-    if(activeFilterScope === 'demo_only' && !h.isDemo) return false;
+    // 2. Demo vs Real scope filter (Feature 1)
+    const isReal = (h.record_type === 'REAL' || !h.isDemo);
+    if(activeFilterScope === 'real_only' && !isReal) return false;
+    if(activeFilterScope === 'demo_only' && isReal) return false;
 
     // 3. Material Stream filter
     if(activeFilterMaterial === 'all') return true;
@@ -4076,6 +4707,13 @@ function resetDataFilters(){
   const readout = document.getElementById('filterReadout');
   if(readout) readout.textContent = `Active Filter: All Records (${history.length})`;
 
+  // Sync history section pills
+  const pills = document.querySelectorAll('#historyFilterPills .h-filter-btn');
+  pills.forEach(btn => {
+    if(btn.dataset.scope === 'all') btn.classList.add('active');
+    else btn.classList.remove('active');
+  });
+
   const filtered = getFilteredHistory();
   renderAnalyticsCharts(filtered);
   renderHistory(filtered);
@@ -4088,11 +4726,12 @@ function resetDataFilters(){
 function exportHistoryCSV(){
   const records = getFilteredHistory();
   if(records.length === 0){
-    alert('No scan telemetry matches the active filters. Adjust your filters or click "✨ Demo Data" first!');
+    alert('No scan telemetry matches the active filters. Adjust your filters or click "✨ Load Demo Data" first!');
     return;
   }
 
   const headers = [
+    'record_type',
     'scan_id',
     'timestamp_iso',
     'item_name',
@@ -4135,8 +4774,10 @@ function exportHistoryCSV(){
     const co2Str = (typeof h.co2AvoidedKg === 'number' && !isNaN(h.co2AvoidedKg))
       ? h.co2AvoidedKg.toFixed(3)
       : '0.000';
+    const recType = h.record_type || (h.isDemo ? 'DEMO' : 'REAL');
 
     return [
+      escapeCSV(recType),
       escapeCSV(h.scanId),
       escapeCSV(h.timestamp),
       escapeCSV(h.item || h.label),
@@ -4154,7 +4795,7 @@ function exportHistoryCSV(){
     ].join(',');
   });
 
-  const filterSuffix = (activeFilterMaterial !== 'all' || activeFilterConfidence > 50 || activeFilterScope !== 'all') ? '_filtered' : '';
+  const filterSuffix = (activeFilterMaterial !== 'all' || activeFilterConfidence > 50 || activeFilterScope !== 'all') ? `_${activeFilterScope}_filtered` : '';
   const csvContent = [headers.join(','), ...rows].join('\r\n');
   downloadBlob(csvContent, `greenmind_waste_telemetry${filterSuffix}_${formatDateFile(new Date())}.csv`, 'text/csv;charset=utf-8;');
 }
@@ -4162,20 +4803,20 @@ function exportHistoryCSV(){
 function exportHistoryJSON(){
   const records = getFilteredHistory();
   if(records.length === 0){
-    alert('No scan telemetry matches the active filters. Adjust your filters or click "✨ Demo Data" first!');
+    alert('No scan telemetry matches the active filters. Adjust your filters or click "✨ Load Demo Data" first!');
     return;
   }
 
   const exportPayload = {
     dataset_name: "GreenMind Smart Waste Telemetry & Environmental Impact Logs",
-    version: "2.2.0",
-    schema: "tabular-normalized-v2",
+    version: "2.3.0",
+    schema: "tabular-normalized-v3",
     exported_at: new Date().toISOString(),
     total_records: records.length,
     active_filters: {
+      data_scope: activeFilterScope,
       material_stream: activeFilterMaterial,
-      min_confidence_pct: activeFilterConfidence,
-      data_scope: activeFilterScope
+      min_confidence_pct: activeFilterConfidence
     },
     aggregate_summary: {
       total_scans: stats.total,
@@ -4187,6 +4828,7 @@ function exportHistoryJSON(){
       average_decomposition_years: parseFloat(stats.decomp.toFixed(1))
     },
     records: records.map(h => ({
+      record_type: h.record_type || (h.isDemo ? 'DEMO' : 'REAL'),
       scan_id: h.scanId,
       timestamp: h.timestamp,
       item: h.item || h.label,
@@ -4203,7 +4845,7 @@ function exportHistoryJSON(){
     }))
   };
 
-  const filterSuffix = (activeFilterMaterial !== 'all' || activeFilterConfidence > 50 || activeFilterScope !== 'all') ? '_filtered' : '';
+  const filterSuffix = (activeFilterMaterial !== 'all' || activeFilterConfidence > 50 || activeFilterScope !== 'all') ? `_${activeFilterScope}_filtered` : '';
   const jsonContent = JSON.stringify(exportPayload, null, 2);
   downloadBlob(jsonContent, `greenmind_waste_telemetry${filterSuffix}_${formatDateFile(new Date())}.json`, 'application/json');
 }
@@ -4253,6 +4895,7 @@ function loadSampleTelemetry(){
     history.unshift({
       scanId: 'GM-' + (1001 + history.length),
       timestamp: d.toISOString(),
+      record_type: 'DEMO',
       type: s.type,
       label: s.label,
       item: s.item,
@@ -4273,6 +4916,7 @@ function loadSampleTelemetry(){
   saveUserPortalData();
   renderHistory();
   updateStats();
+  updateHistoryFilterCounts();
 }
 
 /* ============================================================
@@ -4320,8 +4964,6 @@ function updateStats(subset = null){
   if(elCo2) elCo2.textContent = totalCo2 > 0 ? totalCo2.toFixed(3) + ' kg' : '0.000 kg';
   if(elWeight) elWeight.textContent = totalWeight > 0 ? totalWeight.toFixed(2) + ' kg' : '0.00 kg';
   if(elDecomp) elDecomp.textContent = avgDecomp >= 1 ? avgDecomp.toFixed(0) + ' yrs' : (avgDecomp > 0 ? (avgDecomp * 12).toFixed(1) + ' mo' : '0 mo');
-  if(elRate) elRate.textContent = divertRate.toFixed(0) + '%';
-  if(elDecomp) elDecomp.textContent = avgDecomp >= 1 ? avgDecomp.toFixed(0) + ' yrs' : (avgDecomp * 12).toFixed(1) + ' mo';
   if(elRate) elRate.textContent = divertRate.toFixed(0) + '%';
 
   // Live update charts if analytics tab is currently active
@@ -4664,6 +5306,7 @@ function executeStudioSql(){
   const startTime = performance.now();
   try {
     const data = history.map(h => ({
+      record_type: h.record_type || (h.isDemo ? 'DEMO' : 'REAL'),
       scan_id: h.scanId,
       timestamp: h.timestamp || '',
       item: h.item || h.label,

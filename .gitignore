@@ -10,6 +10,10 @@ __pycache__/
 *.pyc
 .ipynb_checkpoints/
 
+# Local environment variables & secrets
+.env
+.env.local
+
 # Local scripts
 run_git.ps1
 node_modules/

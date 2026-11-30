@@ -13,7 +13,12 @@ echo.
 :: Wait 1.5 seconds so Python binds port 8080 before launching the browser
 start "" cmd /c "timeout /t 2 /nobreak >nul & start http://localhost:8080"
 
-python -m http.server 8080
+python server.py 8080
+if %errorlevel% neq 0 (
+    echo.
+    echo server.py exited or failed. Trying standard python http.server...
+    python -m http.server 8080
+)
 if %errorlevel% neq 0 (
     echo.
     echo Python server exited or failed. Trying Node.js serve...
