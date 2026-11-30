@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
+<meta http-equiv="Pragma" content="no-cache"/>
+<meta http-equiv="Expires" content="0"/>
 <title>GreenMind — Smart Waste AI</title>
 
 <!-- Fonts: Clash Display (bold) + Instrument Sans (body) -->
@@ -2243,6 +2246,9 @@ footer strong{color:var(--bio)}
     <p class="sub" id="portalSubDesc">Smart Waste AI — Powered by TensorFlow.js</p>
   </div>
   <div style="display:flex;align-items:center;gap:.6rem;flex-wrap:wrap">
+    <div class="version-tag" style="background:#e8f5e8;color:#2d7a2d;border:1px solid #c2e2c2;border-radius:100px;padding:.2rem .55rem;font-size:.68rem;font-weight:700;letter-spacing:.02em;display:inline-flex;align-items:center;gap:.3rem" title="Latest build: AI Quality Gate &amp; Research Engine">
+      <span style="font-size:.7rem">⚡</span> v2.5 Active
+    </div>
     <div class="model-pill" id="modelPill">
       <div class="model-dot ok" id="modelDot"></div>
       <span id="modelTxt">System Ready</span>
@@ -2656,7 +2662,7 @@ footer strong{color:var(--bio)}
      FOOTER
 ====================================================== -->
 <footer>
-  <p>Built with ❤️ &amp; <strong>TensorFlow.js MobileNet v2</strong> — 100% client-side, no data leaves your device.</p>
+  <p>Built with ❤️ &amp; <strong>TensorFlow.js MobileNet v2</strong> — 100% client-side, no data leaves your device. &bull; <strong>v2.5.0</strong> (<a href="javascript:localStorage.clear();location.reload(true);" style="color:var(--bio);text-decoration:underline;">Clear Cache &amp; Reload</a>)</p>
 </footer>
 
 </div><!-- /app -->
@@ -2665,6 +2671,27 @@ footer strong{color:var(--bio)}
      WEB AUDIO — tiny beep synthesiser (no file needed)
 ====================================================== -->
 <script>
+/* ============================================================
+   CACHE-BUSTING BUILD ENFORCER & VERSION CHECK
+============================================================ */
+const GREENMIND_APP_BUILD = '2.5.0';
+(function enforceBuildVersion(){
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (!params.has('v') || params.get('v') !== GREENMIND_APP_BUILD) {
+      params.set('v', GREENMIND_APP_BUILD);
+      const newUrl = window.location.pathname + '?' + params.toString() + window.location.hash;
+      window.history.replaceState(null, '', newUrl);
+    }
+    const cachedVer = localStorage.getItem('gm_app_build');
+    if (cachedVer !== GREENMIND_APP_BUILD) {
+      localStorage.setItem('gm_app_build', GREENMIND_APP_BUILD);
+    }
+  } catch(e) {
+    console.warn('Build version check error:', e);
+  }
+})();
+
 /* ============================================================
    AUDIO CONTEXT — synthesise bio/non-bio chimes
 ============================================================ */
@@ -2941,12 +2968,13 @@ const WASTE_TAXONOMY = {
     decompYears: 500,
     decompLabel: '~500–1,000 years (approx.)',
     patterns: [
-      'keyboard', 'typewriter', 'telephone', 'cellular', 'phone', 'cell', 'laptop',
-      'notebook computer', 'modem', 'mouse', 'monitor', 'screen', 'television', 'tv',
+      'keyboard', 'typewriter', 'space bar', 'keypad', 'telephone', 'cellular', 'phone', 'cell', 'laptop',
+      'notebook computer', 'modem', 'mouse', 'trackball', 'touchpad', 'monitor', 'screen', 'television', 'tv',
       'remote', 'joystick', 'loudspeaker', 'speaker', 'microphone', 'cassette', 'player',
       'hard disc', 'disk', 'printer', 'copier', 'clock', 'watch', 'camera', 'fan',
       'blower', 'iron', 'toaster', 'microwave', 'vacuum', 'drill', 'plug', 'socket',
-      'switch', 'circuit', 'electronic', 'battery', 'radio', 'oscilloscope', 'ipod'
+      'switch', 'circuit', 'electronic', 'battery', 'radio', 'oscilloscope', 'ipod',
+      'charger', 'adapter', 'cable', 'wire', 'calculator', 'gadget'
     ],
     msg: '⚠️ This item is <strong>electronic waste (E-Waste)</strong> containing heavy metals and circuit components. Non-biodegradable.',
     disposal: '⚡ <strong>Disposal:</strong> Take to designated municipal E-Waste collection point or authorized electronics recycler.'
