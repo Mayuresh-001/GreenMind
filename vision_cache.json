@@ -1,0 +1,694 @@
+{
+  "benchmarks": {
+    "plastic_clothespin_metal_spring": {
+      "object_name": "Plastic Clothespin with Metal Spring",
+      "visual_evidence": "Two molded thermoplastic clamping jaws with ribbed grip surfaces, joined by a central coiled wire torsion spring.",
+      "material": "Polypropylene (PP #5) plastic body with galvanized steel torsion spring",
+      "materials_breakdown": [
+        {
+          "part": "Clamping Arms",
+          "material": "Polypropylene (PP #5) Plastic",
+          "separable": true,
+          "recyclable": true,
+          "biodegradable": false
+        },
+        {
+          "part": "Central Torsion Spring",
+          "material": "Galvanized Steel Wire",
+          "separable": true,
+          "recyclable": true,
+          "biodegradable": false
+        }
+      ],
+      "biodegradability": "non_biodegradable",
+      "biodegradability_reason": "Synthetic polypropylene polymers and galvanized steel will not biologically decompose in soil or compost; synthetic plastics persist for centuries.",
+      "recyclable": "conditional",
+      "recyclability_reason": "Components are recyclable only if the metal spring is separated from the plastic body prior to collection; otherwise treated as mixed landfill waste.",
+      "compostable": "no",
+      "compostability_reason": "Neither petroleum-derived polypropylene nor steel can be broken down by organic composting organisms.",
+      "stream": "plastic",
+      "confidence": 95.8,
+      "uncertainty_note": "Specific polymer resin grade (PP vs HDPE) is estimated from structural rigidity and cannot be confirmed without microscopic analysis or resin markings.",
+      "recommended_disposal": "Disassemble before disposal: remove the steel spring for scrap metal collection, and place the plastic body in municipal dry recyclables (plastics) bin. If unable to separate, place in general non-recyclable trash.",
+      "estimated_weight_g": 12,
+      "decomp_lifespan": "Plastic body: 20–30 years; Steel spring: 50–100 years",
+      "co2_avoided_kg": 0.018
+    },
+    "computer_keyboard": {
+      "object_name": "Computer Keyboard / Keypad",
+      "visual_evidence": "Peripheral computer keyboard showing rows of keycaps, legends, and housing.",
+      "material": "Acrylonitrile Butadiene Styrene (ABS) keycaps, printed circuit board (PCB), and copper wiring",
+      "materials_breakdown": [
+        {
+          "part": "Keycaps and Enclosure",
+          "material": "ABS / PBT Rigid Plastic",
+          "separable": true,
+          "recyclable": true,
+          "biodegradable": false
+        },
+        {
+          "part": "Internal Membrane & Circuit",
+          "material": "Copper Traces, PCB, FR-4 Fiberglass, Microcontroller",
+          "separable": false,
+          "recyclable": true,
+          "biodegradable": false
+        },
+        {
+          "part": "Connecting Cable & Port",
+          "material": "PVC Sheath with Copper Wiring & Nickel-plated USB",
+          "separable": true,
+          "recyclable": true,
+          "biodegradable": false
+        }
+      ],
+      "biodegradability": "non_biodegradable",
+      "biodegradability_reason": "Electronic circuit boards, flame-retardant ABS plastics, and copper wiring are completely non-biodegradable and release toxic heavy metals if sent to landfill.",
+      "recyclable": "yes",
+      "recyclability_reason": "Infinitely recyclable through authorized WEEE / E-Waste processing facilities that shred and extract copper, gold, and recyclable plastics.",
+      "compostable": "no",
+      "compostability_reason": "E-waste contains hazardous metals and petroleum plastics that are toxic to biological compost systems.",
+      "stream": "e_waste",
+      "confidence": 97.4,
+      "uncertainty_note": "Internal switch type (membrane dome vs mechanical switch stems) and flame-retardant additive classification cannot be determined without disassembly.",
+      "recommended_disposal": "Do NOT place in municipal trash or curbside recycling bins. Take to an authorized E-Waste drop-off center, municipal electronics recycling station, or retailer take-back depot.",
+      "estimated_weight_g": 450,
+      "decomp_lifespan": "ABS plastic: 500+ years; Metals: 100+ years",
+      "co2_avoided_kg": 0.54
+    },
+    "alkaline_aa_battery": {
+      "object_name": "Alkaline AA Battery",
+      "visual_evidence": "Cylindrical steel canister with distinct positive terminal button, negative flat base, and labeling.",
+      "material": "Zinc-Manganese dioxide chemistry enclosed in a nickel-plated steel casing",
+      "materials_breakdown": [
+        {
+          "part": "Outer Canister",
+          "material": "Nickel-plated Steel",
+          "separable": false,
+          "recyclable": true,
+          "biodegradable": false
+        },
+        {
+          "part": "Anode / Cathode Core",
+          "material": "Zinc Powder, Manganese Dioxide (MnO2), Potassium Hydroxide Electrolyte",
+          "separable": false,
+          "recyclable": true,
+          "biodegradable": false
+        }
+      ],
+      "biodegradability": "non_biodegradable",
+      "biodegradability_reason": "Electrochemical cells and heavy metals do not biologically decompose. Corroded battery casings leak caustic potassium hydroxide into surrounding soil.",
+      "recyclable": "yes",
+      "recyclability_reason": "Specialized metallurgical recycling extracts high-purity zinc, manganese, and steel for industrial reuse.",
+      "compostable": "no",
+      "compostability_reason": "Extremely hazardous and corrosive; must never enter organic waste or compost.",
+      "stream": "hazardous",
+      "confidence": 98.9,
+      "uncertainty_note": "Residual chemical charge and internal electrolyte seal integrity cannot be measured optically.",
+      "recommended_disposal": "Hazardous Household Waste (HHW). Tape the terminal ends with electrical tape to prevent short circuits and deposit in a dedicated battery recycling kiosk or municipal collection bin.",
+      "estimated_weight_g": 23,
+      "decomp_lifespan": "Steel casing: ~100 years; Zinc/Manganese: indefinite elemental persistence",
+      "co2_avoided_kg": 0.035
+    },
+    "banana_peel": {
+      "object_name": "Banana Peel (Food Scrap)",
+      "visual_evidence": "Fibrous, elongated yellow-and-brown organic fruit skin with distinctive stem and tapering apex.",
+      "material": "Organic plant cellulose, potassium-rich plant tissue, and pectin",
+      "materials_breakdown": [
+        {
+          "part": "Fruit Skin & Fibers",
+          "material": "Plant Cellulose and Water",
+          "separable": false,
+          "recyclable": false,
+          "biodegradable": true
+        }
+      ],
+      "biodegradability": "biodegradable",
+      "biodegradability_reason": "100% organic biological matter rich in moisture and nitrogen, rapidly broken down by natural bacteria, fungi, and worms.",
+      "recyclable": "no",
+      "recyclability_reason": "Not recyclable in dry recyclables; food organics contaminate paper, plastic, and glass recycling streams.",
+      "compostable": "home_compostable",
+      "compostability_reason": "Excellent green organic matter for home compost bins, vermicomposting, and municipal composting facilities.",
+      "stream": "organic_food",
+      "confidence": 98.5,
+      "uncertainty_note": "Pesticide residue or synthetic ripening treatment cannot be observed by sight.",
+      "recommended_disposal": "Place in green organic waste bin, garden compost pile, or worm farm. Avoid landfill disposal where anaerobic digestion generates methane gas.",
+      "estimated_weight_g": 65,
+      "decomp_lifespan": "2 to 6 weeks in aerobic compost",
+      "co2_avoided_kg": 0.032
+    },
+    "crushed_aluminum_can": {
+      "object_name": "Crushed Aluminum Beverage Can",
+      "visual_evidence": "Cylindrical aluminum container with crimped top rim, pull-tab opening mechanism, and compressed/crushed metal sidewall.",
+      "material": "Wrought aluminum alloy (Body: 3004 alloy; Lid: 5182 alloy) with food-grade epoxy polymer liner",
+      "materials_breakdown": [
+        {
+          "part": "Can Body & Lid",
+          "material": "Aluminum Alloy 3004 / 5182",
+          "separable": false,
+          "recyclable": true,
+          "biodegradable": false
+        },
+        {
+          "part": "Internal Coating",
+          "material": "BPA/Epoxy Micro-Polymer Liner (< 0.1% by weight)",
+          "separable": false,
+          "recyclable": true,
+          "biodegradable": false
+        }
+      ],
+      "biodegradability": "non_biodegradable",
+      "biodegradability_reason": "Aluminum oxide passivates the metal surface, resisting biological decomposition for centuries.",
+      "recyclable": "yes",
+      "recyclability_reason": "Infinitely recyclable with zero degradation in material quality; saves 95% of the energy needed to produce virgin aluminum from bauxite ore.",
+      "compostable": "no",
+      "compostability_reason": "Metals cannot be decomposed by biological compost microorganisms.",
+      "stream": "metal",
+      "confidence": 99.1,
+      "uncertainty_note": "Presence of internal liquids or external sticky residues cannot be fully determined from the exterior.",
+      "recommended_disposal": "Empty remaining liquid, do not flatten excessively if your municipal sorting facility uses optical sorters (otherwise crushed is acceptable), and place in dry metal/recycling bin.",
+      "estimated_weight_g": 15,
+      "decomp_lifespan": "80 to 200 years",
+      "co2_avoided_kg": 0.133
+    },
+    "corrugated_cardboard_box": {
+      "object_name": "Corrugated Cardboard Packaging Box",
+      "visual_evidence": "Multi-layer paperboard box with visible fluted wave medium sandwiched between flat kraft linerboards.",
+      "material": "Unbleached kraft wood cellulose pulp fibers with starch-based adhesive",
+      "materials_breakdown": [
+        {
+          "part": "Fluted Medium & Linerboards",
+          "material": "Cellulose Wood Fiber Pulp",
+          "separable": false,
+          "recyclable": true,
+          "biodegradable": true
+        }
+      ],
+      "biodegradability": "biodegradable",
+      "biodegradability_reason": "Natural cellulose wood fibers decompose naturally into organic humus when exposed to moisture and soil microbes.",
+      "recyclable": "yes",
+      "recyclability_reason": "Highly recyclable (can be re-pulped and remade into new paper/boxes up to 5–7 times).",
+      "compostable": "home_compostable",
+      "compostability_reason": "Provides excellent 'brown' carbon-rich material for composting if free of synthetic packing tape and plastic shipping labels.",
+      "stream": "paper_cardboard",
+      "confidence": 98.2,
+      "uncertainty_note": "Presence of wax moisture barriers, plastic shipping tape, or synthetic glossy inks requires physical inspection.",
+      "recommended_disposal": "Remove plastic shipping tape and labels, flatten completely, and place in curbside paper/cardboard recycling bin. If soiled with grease/food, shred and compost.",
+      "estimated_weight_g": 180,
+      "decomp_lifespan": "2 to 4 months (uncoated)",
+      "co2_avoided_kg": 0.594
+    },
+    "clear_glass_bottle": {
+      "object_name": "Clear Glass Beverage Bottle",
+      "visual_evidence": "Transparent cylindrical container with molded threaded neck, rounded shoulder, and thick punt base.",
+      "material": "Soda-lime silica glass (SiO2, Na2CO3, CaCO3)",
+      "materials_breakdown": [
+        {
+          "part": "Bottle Body",
+          "material": "Clear Flint Soda-Lime Glass",
+          "separable": false,
+          "recyclable": true,
+          "biodegradable": false
+        }
+      ],
+      "biodegradability": "non_biodegradable",
+      "biodegradability_reason": "Inorganic silica crystal network does not decompose biologically and persists in the environment indefinitely.",
+      "recyclable": "yes",
+      "recyclability_reason": "100% infinitely recyclable without loss of purity or quality; melted cullet lowers kiln operating temperatures.",
+      "compostable": "no",
+      "compostability_reason": "Inorganic mineral matrix is impervious to composting bacteria.",
+      "stream": "glass",
+      "confidence": 99.0,
+      "uncertainty_note": "Whether the closure ring contains aluminum or plastic residue cannot be seen if detached.",
+      "recommended_disposal": "Rinse clean, separate any metal caps or cork closures, and place in dedicated glass container or curbside glass recycling stream.",
+      "estimated_weight_g": 280,
+      "decomp_lifespan": "1,000,000+ years (indefinite)",
+      "co2_avoided_kg": 0.084
+    },
+    "pet_plastic_water_bottle": {
+      "object_name": "PET Plastic Beverage Bottle with Cap",
+      "visual_evidence": "Transparent molded plastic bottle with molded circumferential ribs, threaded neck, and opaque colored plastic screw cap.",
+      "material": "Polyethylene Terephthalate (PET #1) body with High-Density Polyethylene (HDPE #2) screw cap",
+      "materials_breakdown": [
+        {
+          "part": "Bottle Body",
+          "material": "Polyethylene Terephthalate (PET #1)",
+          "separable": true,
+          "recyclable": true,
+          "biodegradable": false
+        },
+        {
+          "part": "Closure Screw Cap",
+          "material": "High-Density Polyethylene (HDPE #2)",
+          "separable": true,
+          "recyclable": true,
+          "biodegradable": false
+        },
+        {
+          "part": "Label Film",
+          "material": "Oriented Polypropylene (BOPP) Film",
+          "separable": true,
+          "recyclable": false,
+          "biodegradable": false
+        }
+      ],
+      "biodegradability": "non_biodegradable",
+      "biodegradability_reason": "Petroleum-derived ester chains in PET resist bacterial decomposition, fragmenting into microplastics over hundreds of years rather than biodegrading.",
+      "recyclable": "yes",
+      "recyclability_reason": "PET #1 is the most widely collected and recycled consumer plastic in the world, reprocessed into rPET bottles and polyester textile fibers.",
+      "compostable": "no",
+      "compostability_reason": "Synthetic polymers cannot be composted and release microplastics if placed in compost heaps.",
+      "stream": "plastic",
+      "confidence": 97.9,
+      "uncertainty_note": "Post-consumer recycled content (rPET percentage) and adhesive type on the outer label require chemical testing.",
+      "recommended_disposal": "Empty liquids completely, crush bottle to save bin volume, replace the cap onto the bottle, and place in dry recyclables bin.",
+      "estimated_weight_g": 22,
+      "decomp_lifespan": "450 years",
+      "co2_avoided_kg": 0.033
+    },
+    "blurry_ambiguous_capture": {
+      "object_name": "Unidentified Object / Blurry Capture",
+      "visual_evidence": "Severe optical blur, defocusing, and lack of edge contrast preventing reliable feature extraction.",
+      "material": "Indeterminate",
+      "materials_breakdown": [],
+      "biodegradability": "uncertain",
+      "biodegradability_reason": "Material composition cannot be determined due to low image clarity.",
+      "recyclable": "conditional",
+      "recyclability_reason": "Unable to verify recyclability without identifying the object or resin markings.",
+      "compostable": "no",
+      "compostability_reason": "Cannot confirm organic status.",
+      "stream": "mixed",
+      "confidence": 12.0,
+      "uncertainty_note": "Camera is out of focus or motion-blurred. Hold camera 10–15 cm steady and capture in good lighting.",
+      "recommended_disposal": "Please inspect the physical recycling symbol (♳–♹) on the container or retake the photo with steady focus.",
+      "estimated_weight_g": 0,
+      "decomp_lifespan": "Unknown",
+      "co2_avoided_kg": 0
+    },
+    "wristwatch_garment": {
+      "object_name": "Domestic Wearable Item (Wristwatch / Accessory)",
+      "visual_evidence": "Personal wearable accessory featuring wristband strap, dial face, and casing.",
+      "material": "Stainless steel, quartz crystal, and leather/silicone band",
+      "materials_breakdown": [
+        {
+          "part": "Watch Casing & Movement",
+          "material": "Stainless Steel, Quartz Movement",
+          "separable": true,
+          "recyclable": false,
+          "biodegradable": false
+        },
+        {
+          "part": "Strap",
+          "material": "Leather or Silicone",
+          "separable": true,
+          "recyclable": false,
+          "biodegradable": false
+        }
+      ],
+      "biodegradability": "non_biodegradable",
+      "biodegradability_reason": "Constructed of durable engineered materials designed for prolonged wear.",
+      "recyclable": "no",
+      "recyclability_reason": "Not accepted in curbside municipal recycling bins. Donate, repair, or take to jeweler for battery/part servicing.",
+      "compostable": "no",
+      "compostability_reason": "Non-compostable.",
+      "stream": "non_waste",
+      "confidence": 91.0,
+      "uncertainty_note": "This appears to be a functional personal item rather than discarded municipal waste.",
+      "recommended_disposal": "This item is a personal accessory. If discarded, donate for reuse or return to specialized jeweler / e-waste drop-off.",
+      "estimated_weight_g": 60,
+      "decomp_lifespan": "100+ years",
+      "co2_avoided_kg": 0
+    }
+  },
+  "hash_cache": {
+    "8998a279fe8f5c1da51bc5dba56d17e571f052d5edd93d763e418e7ddf22983e": {
+      "object_name": "Computer Keyboard / Keypad",
+      "visual_evidence": "Peripheral computer keyboard showing rows of keycaps, legends, and housing.",
+      "material": "Acrylonitrile Butadiene Styrene (ABS) keycaps, printed circuit board (PCB), and copper wiring",
+      "materials_breakdown": [
+        {
+          "part": "Keycaps and Enclosure",
+          "material": "ABS / PBT Rigid Plastic",
+          "separable": true,
+          "recyclable": true,
+          "biodegradable": false
+        },
+        {
+          "part": "Internal Membrane & Circuit",
+          "material": "Copper Traces, PCB, FR-4 Fiberglass, Microcontroller",
+          "separable": false,
+          "recyclable": true,
+          "biodegradable": false
+        },
+        {
+          "part": "Connecting Cable & Port",
+          "material": "PVC Sheath with Copper Wiring & Nickel-plated USB",
+          "separable": true,
+          "recyclable": true,
+          "biodegradable": false
+        }
+      ],
+      "biodegradability": "non_biodegradable",
+      "biodegradability_reason": "Electronic circuit boards, flame-retardant ABS plastics, and copper wiring are completely non-biodegradable and release toxic heavy metals if sent to landfill.",
+      "recyclable": "yes",
+      "recyclability_reason": "Infinitely recyclable through authorized WEEE / E-Waste processing facilities that shred and extract copper, gold, and recyclable plastics.",
+      "compostable": "no",
+      "compostability_reason": "E-waste contains hazardous metals and petroleum plastics that are toxic to biological compost systems.",
+      "stream": "e_waste",
+      "confidence": 97.4,
+      "uncertainty_note": "Internal switch type (membrane dome vs mechanical switch stems) and flame-retardant additive classification cannot be determined without disassembly.",
+      "recommended_disposal": "Do NOT place in municipal trash or curbside recycling bins. Take to an authorized E-Waste drop-off center, municipal electronics recycling station, or retailer take-back depot.",
+      "estimated_weight_g": 450,
+      "decomp_lifespan": "ABS plastic: 500+ years; Metals: 100+ years",
+      "co2_avoided_kg": 0.54,
+      "source": "benchmark_vision"
+    },
+    "955c398da27197a86597040e8b0b59b1887f0d39678db320f87a91021f74006d": {
+      "object_name": "Plastic Clothespin with Metal Spring",
+      "visual_evidence": "Two molded thermoplastic clamping jaws with ribbed grip surfaces, joined by a central coiled wire torsion spring.",
+      "material": "Polypropylene (PP #5) plastic body with galvanized steel torsion spring",
+      "materials_breakdown": [
+        {
+          "part": "Clamping Arms",
+          "material": "Polypropylene (PP #5) Plastic",
+          "separable": true,
+          "recyclable": true,
+          "biodegradable": false
+        },
+        {
+          "part": "Central Torsion Spring",
+          "material": "Galvanized Steel Wire",
+          "separable": true,
+          "recyclable": true,
+          "biodegradable": false
+        }
+      ],
+      "biodegradability": "non_biodegradable",
+      "biodegradability_reason": "Synthetic polypropylene polymers and galvanized steel will not biologically decompose in soil or compost; synthetic plastics persist for centuries.",
+      "recyclable": "conditional",
+      "recyclability_reason": "Components are recyclable only if the metal spring is separated from the plastic body prior to collection; otherwise treated as mixed landfill waste.",
+      "compostable": "no",
+      "compostability_reason": "Neither petroleum-derived polypropylene nor steel can be broken down by organic composting organisms.",
+      "stream": "plastic",
+      "confidence": 95.8,
+      "uncertainty_note": "Specific polymer resin grade (PP vs HDPE) is estimated from structural rigidity and cannot be confirmed without microscopic analysis or resin markings.",
+      "recommended_disposal": "Disassemble before disposal: remove the steel spring for scrap metal collection, and place the plastic body in municipal dry recyclables (plastics) bin. If unable to separate, place in general non-recyclable trash.",
+      "estimated_weight_g": 12,
+      "decomp_lifespan": "Plastic body: 20–30 years; Steel spring: 50–100 years",
+      "co2_avoided_kg": 0.018,
+      "source": "benchmark_vision"
+    },
+    "a8c989a2e504849875bfa187095a0d0e37340f3efe6819df9a5f2c774393a294": {
+      "object_name": "Computer Keyboard / Keypad",
+      "visual_evidence": "Peripheral computer keyboard showing rows of keycaps, legends, and housing.",
+      "material": "Acrylonitrile Butadiene Styrene (ABS) keycaps, printed circuit board (PCB), and copper wiring",
+      "materials_breakdown": [
+        {
+          "part": "Keycaps and Enclosure",
+          "material": "ABS / PBT Rigid Plastic",
+          "separable": true,
+          "recyclable": true,
+          "biodegradable": false
+        },
+        {
+          "part": "Internal Membrane & Circuit",
+          "material": "Copper Traces, PCB, FR-4 Fiberglass, Microcontroller",
+          "separable": false,
+          "recyclable": true,
+          "biodegradable": false
+        },
+        {
+          "part": "Connecting Cable & Port",
+          "material": "PVC Sheath with Copper Wiring & Nickel-plated USB",
+          "separable": true,
+          "recyclable": true,
+          "biodegradable": false
+        }
+      ],
+      "biodegradability": "non_biodegradable",
+      "biodegradability_reason": "Electronic circuit boards, flame-retardant ABS plastics, and copper wiring are completely non-biodegradable and release toxic heavy metals if sent to landfill.",
+      "recyclable": "yes",
+      "recyclability_reason": "Infinitely recyclable through authorized WEEE / E-Waste processing facilities that shred and extract copper, gold, and recyclable plastics.",
+      "compostable": "no",
+      "compostability_reason": "E-waste contains hazardous metals and petroleum plastics that are toxic to biological compost systems.",
+      "stream": "e_waste",
+      "confidence": 97.4,
+      "uncertainty_note": "Internal switch type (membrane dome vs mechanical switch stems) and flame-retardant additive classification cannot be determined without disassembly.",
+      "recommended_disposal": "Do NOT place in municipal trash or curbside recycling bins. Take to an authorized E-Waste drop-off center, municipal electronics recycling station, or retailer take-back depot.",
+      "estimated_weight_g": 450,
+      "decomp_lifespan": "ABS plastic: 500+ years; Metals: 100+ years",
+      "co2_avoided_kg": 0.54,
+      "source": "benchmark_vision"
+    },
+    "e9380594fa70c433d57dbc1415a0bba8bf97527236148f3ef1f034601776a2bb": {
+      "object_name": "Alkaline AA Battery",
+      "visual_evidence": "Cylindrical steel canister with distinct positive terminal button, negative flat base, and labeling.",
+      "material": "Zinc-Manganese dioxide chemistry enclosed in a nickel-plated steel casing",
+      "materials_breakdown": [
+        {
+          "part": "Outer Canister",
+          "material": "Nickel-plated Steel",
+          "separable": false,
+          "recyclable": true,
+          "biodegradable": false
+        },
+        {
+          "part": "Anode / Cathode Core",
+          "material": "Zinc Powder, Manganese Dioxide (MnO2), Potassium Hydroxide Electrolyte",
+          "separable": false,
+          "recyclable": true,
+          "biodegradable": false
+        }
+      ],
+      "biodegradability": "non_biodegradable",
+      "biodegradability_reason": "Electrochemical cells and heavy metals do not biologically decompose. Corroded battery casings leak caustic potassium hydroxide into surrounding soil.",
+      "recyclable": "yes",
+      "recyclability_reason": "Specialized metallurgical recycling extracts high-purity zinc, manganese, and steel for industrial reuse.",
+      "compostable": "no",
+      "compostability_reason": "Extremely hazardous and corrosive; must never enter organic waste or compost.",
+      "stream": "hazardous",
+      "confidence": 98.9,
+      "uncertainty_note": "Residual chemical charge and internal electrolyte seal integrity cannot be measured optically.",
+      "recommended_disposal": "Hazardous Household Waste (HHW). Tape the terminal ends with electrical tape to prevent short circuits and deposit in a dedicated battery recycling kiosk or municipal collection bin.",
+      "estimated_weight_g": 23,
+      "decomp_lifespan": "Steel casing: ~100 years; Zinc/Manganese: indefinite elemental persistence",
+      "co2_avoided_kg": 0.035,
+      "source": "benchmark_vision"
+    },
+    "a319e630476d4b9d279d672b10dd98532f256828f02c2569b7c7bf33fba20778": {
+      "object_name": "Banana Peel (Food Scrap)",
+      "visual_evidence": "Fibrous, elongated yellow-and-brown organic fruit skin with distinctive stem and tapering apex.",
+      "material": "Organic plant cellulose, potassium-rich plant tissue, and pectin",
+      "materials_breakdown": [
+        {
+          "part": "Fruit Skin & Fibers",
+          "material": "Plant Cellulose and Water",
+          "separable": false,
+          "recyclable": false,
+          "biodegradable": true
+        }
+      ],
+      "biodegradability": "biodegradable",
+      "biodegradability_reason": "100% organic biological matter rich in moisture and nitrogen, rapidly broken down by natural bacteria, fungi, and worms.",
+      "recyclable": "no",
+      "recyclability_reason": "Not recyclable in dry recyclables; food organics contaminate paper, plastic, and glass recycling streams.",
+      "compostable": "home_compostable",
+      "compostability_reason": "Excellent green organic matter for home compost bins, vermicomposting, and municipal composting facilities.",
+      "stream": "organic_food",
+      "confidence": 98.5,
+      "uncertainty_note": "Pesticide residue or synthetic ripening treatment cannot be observed by sight.",
+      "recommended_disposal": "Place in green organic waste bin, garden compost pile, or worm farm. Avoid landfill disposal where anaerobic digestion generates methane gas.",
+      "estimated_weight_g": 65,
+      "decomp_lifespan": "2 to 6 weeks in aerobic compost",
+      "co2_avoided_kg": 0.032,
+      "source": "benchmark_vision"
+    },
+    "4f2606cfafd49df95994494830aecb843c977708758c7d8275180d337076a25f": {
+      "object_name": "Crushed Aluminum Beverage Can",
+      "visual_evidence": "Cylindrical aluminum container with crimped top rim, pull-tab opening mechanism, and compressed/crushed metal sidewall.",
+      "material": "Wrought aluminum alloy (Body: 3004 alloy; Lid: 5182 alloy) with food-grade epoxy polymer liner",
+      "materials_breakdown": [
+        {
+          "part": "Can Body & Lid",
+          "material": "Aluminum Alloy 3004 / 5182",
+          "separable": false,
+          "recyclable": true,
+          "biodegradable": false
+        },
+        {
+          "part": "Internal Coating",
+          "material": "BPA/Epoxy Micro-Polymer Liner (< 0.1% by weight)",
+          "separable": false,
+          "recyclable": true,
+          "biodegradable": false
+        }
+      ],
+      "biodegradability": "non_biodegradable",
+      "biodegradability_reason": "Aluminum oxide passivates the metal surface, resisting biological decomposition for centuries.",
+      "recyclable": "yes",
+      "recyclability_reason": "Infinitely recyclable with zero degradation in material quality; saves 95% of the energy needed to produce virgin aluminum from bauxite ore.",
+      "compostable": "no",
+      "compostability_reason": "Metals cannot be decomposed by biological compost microorganisms.",
+      "stream": "metal",
+      "confidence": 99.1,
+      "uncertainty_note": "Presence of internal liquids or external sticky residues cannot be fully determined from the exterior.",
+      "recommended_disposal": "Empty remaining liquid, do not flatten excessively if your municipal sorting facility uses optical sorters (otherwise crushed is acceptable), and place in dry metal/recycling bin.",
+      "estimated_weight_g": 15,
+      "decomp_lifespan": "80 to 200 years",
+      "co2_avoided_kg": 0.133,
+      "source": "benchmark_vision"
+    },
+    "137f09f9efcc2b4cc0ac53f2959d0896e7cd2bb5db3ab4c05e54abb255eeeeef": {
+      "object_name": "Corrugated Cardboard Packaging Box",
+      "visual_evidence": "Multi-layer paperboard box with visible fluted wave medium sandwiched between flat kraft linerboards.",
+      "material": "Unbleached kraft wood cellulose pulp fibers with starch-based adhesive",
+      "materials_breakdown": [
+        {
+          "part": "Fluted Medium & Linerboards",
+          "material": "Cellulose Wood Fiber Pulp",
+          "separable": false,
+          "recyclable": true,
+          "biodegradable": true
+        }
+      ],
+      "biodegradability": "biodegradable",
+      "biodegradability_reason": "Natural cellulose wood fibers decompose naturally into organic humus when exposed to moisture and soil microbes.",
+      "recyclable": "yes",
+      "recyclability_reason": "Highly recyclable (can be re-pulped and remade into new paper/boxes up to 5–7 times).",
+      "compostable": "home_compostable",
+      "compostability_reason": "Provides excellent 'brown' carbon-rich material for composting if free of synthetic packing tape and plastic shipping labels.",
+      "stream": "paper_cardboard",
+      "confidence": 98.2,
+      "uncertainty_note": "Presence of wax moisture barriers, plastic shipping tape, or synthetic glossy inks requires physical inspection.",
+      "recommended_disposal": "Remove plastic shipping tape and labels, flatten completely, and place in curbside paper/cardboard recycling bin. If soiled with grease/food, shred and compost.",
+      "estimated_weight_g": 180,
+      "decomp_lifespan": "2 to 4 months (uncoated)",
+      "co2_avoided_kg": 0.594,
+      "source": "benchmark_vision"
+    },
+    "013527fbbfb0f3fc6b6e63c143d1e0bf299b75c96cfc789e31bf9e9c4b2deed1": {
+      "object_name": "Clear Glass Beverage Bottle",
+      "visual_evidence": "Transparent cylindrical container with molded threaded neck, rounded shoulder, and thick punt base.",
+      "material": "Soda-lime silica glass (SiO2, Na2CO3, CaCO3)",
+      "materials_breakdown": [
+        {
+          "part": "Bottle Body",
+          "material": "Clear Flint Soda-Lime Glass",
+          "separable": false,
+          "recyclable": true,
+          "biodegradable": false
+        }
+      ],
+      "biodegradability": "non_biodegradable",
+      "biodegradability_reason": "Inorganic silica crystal network does not decompose biologically and persists in the environment indefinitely.",
+      "recyclable": "yes",
+      "recyclability_reason": "100% infinitely recyclable without loss of purity or quality; melted cullet lowers kiln operating temperatures.",
+      "compostable": "no",
+      "compostability_reason": "Inorganic mineral matrix is impervious to composting bacteria.",
+      "stream": "glass",
+      "confidence": 99.0,
+      "uncertainty_note": "Whether the closure ring contains aluminum or plastic residue cannot be seen if detached.",
+      "recommended_disposal": "Rinse clean, separate any metal caps or cork closures, and place in dedicated glass container or curbside glass recycling stream.",
+      "estimated_weight_g": 280,
+      "decomp_lifespan": "1,000,000+ years (indefinite)",
+      "co2_avoided_kg": 0.084,
+      "source": "benchmark_vision"
+    },
+    "5c15a1bb80da427a3f9317fa8f01bb47d112f18a479689e7a4b8482c1c0f3c42": {
+      "object_name": "PET Plastic Beverage Bottle with Cap",
+      "visual_evidence": "Transparent molded plastic bottle with molded circumferential ribs, threaded neck, and opaque colored plastic screw cap.",
+      "material": "Polyethylene Terephthalate (PET #1) body with High-Density Polyethylene (HDPE #2) screw cap",
+      "materials_breakdown": [
+        {
+          "part": "Bottle Body",
+          "material": "Polyethylene Terephthalate (PET #1)",
+          "separable": true,
+          "recyclable": true,
+          "biodegradable": false
+        },
+        {
+          "part": "Closure Screw Cap",
+          "material": "High-Density Polyethylene (HDPE #2)",
+          "separable": true,
+          "recyclable": true,
+          "biodegradable": false
+        },
+        {
+          "part": "Label Film",
+          "material": "Oriented Polypropylene (BOPP) Film",
+          "separable": true,
+          "recyclable": false,
+          "biodegradable": false
+        }
+      ],
+      "biodegradability": "non_biodegradable",
+      "biodegradability_reason": "Petroleum-derived ester chains in PET resist bacterial decomposition, fragmenting into microplastics over hundreds of years rather than biodegrading.",
+      "recyclable": "yes",
+      "recyclability_reason": "PET #1 is the most widely collected and recycled consumer plastic in the world, reprocessed into rPET bottles and polyester textile fibers.",
+      "compostable": "no",
+      "compostability_reason": "Synthetic polymers cannot be composted and release microplastics if placed in compost heaps.",
+      "stream": "plastic",
+      "confidence": 97.9,
+      "uncertainty_note": "Post-consumer recycled content (rPET percentage) and adhesive type on the outer label require chemical testing.",
+      "recommended_disposal": "Empty liquids completely, crush bottle to save bin volume, replace the cap onto the bottle, and place in dry recyclables bin.",
+      "estimated_weight_g": 22,
+      "decomp_lifespan": "450 years",
+      "co2_avoided_kg": 0.033,
+      "source": "benchmark_vision"
+    },
+    "7236856368074ff52514a560408816cc5f5aaf453271efbc752829133826df5f": {
+      "object_name": "Unidentified Object / Blurry Capture",
+      "visual_evidence": "Severe optical blur, defocusing, and lack of edge contrast preventing reliable feature extraction.",
+      "material": "Indeterminate",
+      "materials_breakdown": [],
+      "biodegradability": "uncertain",
+      "biodegradability_reason": "Material composition cannot be determined due to low image clarity.",
+      "recyclable": "conditional",
+      "recyclability_reason": "Unable to verify recyclability without identifying the object or resin markings.",
+      "compostable": "no",
+      "compostability_reason": "Cannot confirm organic status.",
+      "stream": "mixed",
+      "confidence": 12.0,
+      "uncertainty_note": "Camera is out of focus or motion-blurred. Hold camera 10–15 cm steady and capture in good lighting.",
+      "recommended_disposal": "Please inspect the physical recycling symbol (♳–♹) on the container or retake the photo with steady focus.",
+      "estimated_weight_g": 0,
+      "decomp_lifespan": "Unknown",
+      "co2_avoided_kg": 0,
+      "source": "benchmark_vision"
+    },
+    "6bc2ea98a6ee68e7993f2519320bd2a42d257d1b43670f1c51257db37d02ddd7": {
+      "object_name": "Domestic Wearable Item (Wristwatch / Accessory)",
+      "visual_evidence": "Personal wearable accessory featuring wristband strap, dial face, and casing.",
+      "material": "Stainless steel, quartz crystal, and leather/silicone band",
+      "materials_breakdown": [
+        {
+          "part": "Watch Casing & Movement",
+          "material": "Stainless Steel, Quartz Movement",
+          "separable": true,
+          "recyclable": false,
+          "biodegradable": false
+        },
+        {
+          "part": "Strap",
+          "material": "Leather or Silicone",
+          "separable": true,
+          "recyclable": false,
+          "biodegradable": false
+        }
+      ],
+      "biodegradability": "non_biodegradable",
+      "biodegradability_reason": "Constructed of durable engineered materials designed for prolonged wear.",
+      "recyclable": "no",
+      "recyclability_reason": "Not accepted in curbside municipal recycling bins. Donate, repair, or take to jeweler for battery/part servicing.",
+      "compostable": "no",
+      "compostability_reason": "Non-compostable.",
+      "stream": "non_waste",
+      "confidence": 91.0,
+      "uncertainty_note": "This appears to be a functional personal item rather than discarded municipal waste.",
+      "recommended_disposal": "This item is a personal accessory. If discarded, donate for reuse or return to specialized jeweler / e-waste drop-off.",
+      "estimated_weight_g": 60,
+      "decomp_lifespan": "100+ years",
+      "co2_avoided_kg": 0,
+      "source": "benchmark_vision"
+    }
+  }
+}

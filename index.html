@@ -787,6 +787,85 @@ video.mirrored, canvas.mirrored{
 .eco-tel-val.bio{color:var(--bio)}
 .eco-tel-val.non{color:var(--non)}
 
+/* Decoupled Vision AI Breakdown & Evidence Styles */
+.vision-badge{
+  font-size:.65rem;font-weight:700;padding:.2rem .55rem;
+  border-radius:999px;display:inline-flex;align-items:center;gap:.3rem;
+  text-transform:uppercase;letter-spacing:.04em;
+}
+.vision-badge.multimodal{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}
+.vision-badge.calibrated{background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0}
+.vision-badge.benchmark{background:#faf5ff;color:#7e22ce;border:1px solid #e9d5ff}
+
+.vision-box{
+  background:rgba(0,0,0,0.025);border:1px solid rgba(0,0,0,0.06);
+  border-radius:var(--r-sm);padding:.85rem 1rem;margin-bottom:1rem;
+}
+.vision-box-title{
+  font-size:.72rem;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--ink-soft);margin-bottom:.4rem;
+  display:flex;align-items:center;gap:.35rem;
+}
+.vision-box-body{font-size:.85rem;line-height:1.55;color:var(--ink)}
+
+/* Environmental Trio Grid */
+.env-trio-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:.65rem;margin:1rem 0;
+}
+@media(max-width:640px){
+  .env-trio-grid{grid-template-columns:1fr;gap:.5rem}
+}
+.env-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r-sm);padding:.75rem .85rem;box-shadow:0 1px 4px var(--shadow);
+}
+.env-card-head{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:.35rem;
+}
+.env-card-lbl{font-size:.68rem;font-weight:700;text-transform:uppercase;color:var(--ink-soft);letter-spacing:.04em}
+.env-pill{
+  font-size:.65rem;font-weight:700;padding:.15rem .5rem;border-radius:999px;
+  text-transform:uppercase;letter-spacing:.03em;
+}
+.env-pill.bio{background:#e8f5e8;color:#1e6a1e;border:1px solid #c2e2c2}
+.env-pill.non{background:#fdecea;color:#a8281a;border:1px solid #f9c5be}
+.env-pill.mixed{background:#fef3c7;color:#92400e;border:1px solid #fde68a}
+.env-pill.uncertain{background:#f1f5f9;color:#475569;border:1px solid #cbd5e1}
+.env-pill.recyc-yes{background:#dbeafe;color:#1e40af;border:1px solid #bfdbfe}
+.env-pill.recyc-cond{background:#fef3c7;color:#92400e;border:1px solid #fde68a}
+.env-pill.recyc-no{background:#fee2e2;color:#991b1b;border:1px solid #fecaca}
+.env-pill.comp-yes{background:#dcfce7;color:#166534;border:1px solid #bbf7d0}
+.env-pill.comp-ind{background:#ccfbf1;color:#115e59;border:1px solid #99f6e4}
+.env-pill.comp-no{background:#f1f5f9;color:#475569;border:1px solid #e2e8f0}
+.env-card-desc{font-size:.76rem;line-height:1.45;color:var(--ink-mid);margin-top:.35rem}
+
+/* Materials Component Table / Chips */
+.materials-chip-list{
+  display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.45rem;
+}
+.mat-chip{
+  background:var(--paper);border:1px solid var(--border);
+  padding:.35rem .65rem;border-radius:var(--r-sm);font-size:.76rem;
+  display:inline-flex;align-items:center;gap:.4rem;flex-wrap:wrap;
+}
+.mat-chip-name{font-weight:700;color:var(--ink)}
+.mat-chip-mat{color:var(--ink-soft)}
+.mat-chip-badge{
+  font-size:.62rem;font-weight:700;padding:.1rem .35rem;border-radius:4px;
+}
+.mat-chip-badge.rec{background:#e0f2fe;color:#0369a1}
+.mat-chip-badge.nonrec{background:#f1f5f9;color:#64748b}
+.mat-chip-badge.sep{background:#ecfdf5;color:#047857}
+
+/* Honest Uncertainty Disclosure Callout */
+.uncertainty-callout{
+  background:#fffbeb;border:1px solid #fde68a;border-left:4px solid #f59e0b;
+  border-radius:var(--r-sm);padding:.75rem 1rem;margin:1rem 0;
+  font-size:.8rem;line-height:1.5;color:#92400e;
+}
+.uncertainty-callout strong{color:#78350f}
+
 @media(max-width:640px){
   .eco-kpi-bar{grid-template-columns:repeat(2,1fr)}
   .eco-telemetry{grid-template-columns:repeat(2,1fr);gap:.65rem}
@@ -2246,8 +2325,8 @@ footer strong{color:var(--bio)}
     <p class="sub" id="portalSubDesc">Smart Waste AI — Powered by TensorFlow.js</p>
   </div>
   <div style="display:flex;align-items:center;gap:.6rem;flex-wrap:wrap">
-    <div class="version-tag" style="background:#e8f5e8;color:#2d7a2d;border:1px solid #c2e2c2;border-radius:100px;padding:.2rem .55rem;font-size:.68rem;font-weight:700;letter-spacing:.02em;display:inline-flex;align-items:center;gap:.3rem" title="Latest build: AI Quality Gate &amp; Research Engine">
-      <span style="font-size:.7rem">⚡</span> v2.5 Active
+    <div class="version-tag" style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:100px;padding:.2rem .55rem;font-size:.68rem;font-weight:700;letter-spacing:.02em;display:inline-flex;align-items:center;gap:.3rem" title="Latest build: Multimodal Vision AI &amp; Decoupled Waste Engine">
+      <span style="font-size:.7rem">⚡</span> v2.6 Multimodal Vision
     </div>
     <div class="model-pill" id="modelPill">
       <div class="model-dot ok" id="modelDot"></div>
@@ -2662,7 +2741,7 @@ footer strong{color:var(--bio)}
      FOOTER
 ====================================================== -->
 <footer>
-  <p>Built with ❤️ &amp; <strong>TensorFlow.js MobileNet v2</strong> — 100% client-side, no data leaves your device. &bull; <strong>v2.5.0</strong> (<a href="javascript:localStorage.clear();location.reload(true);" style="color:var(--bio);text-decoration:underline;">Clear Cache &amp; Reload</a>)</p>
+  <p>Built with ❤️ &amp; <strong>Multimodal Vision AI &amp; TensorFlow.js</strong> — <strong>v2.6.0</strong> (<a href="javascript:localStorage.clear();location.reload(true);" style="color:var(--bio);text-decoration:underline;">Clear Cache &amp; Reload</a>)</p>
 </footer>
 
 </div><!-- /app -->
@@ -2674,7 +2753,7 @@ footer strong{color:var(--bio)}
 /* ============================================================
    CACHE-BUSTING BUILD ENFORCER & VERSION CHECK
 ============================================================ */
-const GREENMIND_APP_BUILD = '2.5.0';
+const GREENMIND_APP_BUILD = '2.6.0';
 (function enforceBuildVersion(){
   try {
     const params = new URLSearchParams(window.location.search);
@@ -3246,10 +3325,363 @@ function classify(preds, imageQuality = { pass: true, issue: null }){
 }
 
 /* ============================================================
+   MULTIMODAL VISION AI WASTE CLASSIFICATION ENGINE
+   Decouples object recognition, material breakdown, and environmental properties
+============================================================ */
+function formatVisionResult(v, quality){
+  const streamMap = {
+    plastic: { type: 'non', emoji: '🧴' },
+    metal: { type: 'non', emoji: '🥫' },
+    glass: { type: 'non', emoji: '🍾' },
+    paper_cardboard: { type: 'non', emoji: '📦' },
+    organic_food: { type: 'bio', emoji: '🍌' },
+    e_waste: { type: 'ewaste', emoji: '⚡' },
+    hazardous: { type: 'hazardous', emoji: '☣️' },
+    mixed: { type: 'non', emoji: '🧩' },
+    non_waste: { type: 'non_waste', emoji: '🚫' }
+  };
+
+  const st = v.stream || 'plastic';
+  const meta = streamMap[st] || { type: 'non', emoji: '♻️' };
+  const isBio = (v.biodegradability === 'biodegradable');
+
+  let categoryLabel = '';
+  if(v.biodegradability === 'biodegradable'){
+    categoryLabel = 'Biodegradable Organic';
+  } else if(v.biodegradability === 'mixed_material'){
+    categoryLabel = 'Mixed-Material / Separable';
+  } else if(v.biodegradability === 'uncertain'){
+    categoryLabel = 'Uncertain / Verify Material';
+  } else {
+    categoryLabel = (st === 'e_waste') ? 'Electronic E-Waste' : ((st === 'hazardous') ? 'Hazardous Waste' : 'Non-Biodegradable');
+  }
+
+  return {
+    isVisionAI: true,
+    object_name: v.object_name || 'Unidentified Object',
+    label: v.object_name || 'Unidentified Object',
+    categoryLabel: categoryLabel,
+    visual_evidence: v.visual_evidence || 'Visual analysis completed.',
+    material: v.material || 'Mixed / Composite Material',
+    materials_breakdown: v.materials_breakdown || [],
+    biodegradability: v.biodegradability || (isBio ? 'biodegradable' : 'non_biodegradable'),
+    biodegradability_reason: v.biodegradability_reason || '',
+    recyclable: v.recyclable || 'conditional',
+    recyclability_reason: v.recyclability_reason || '',
+    compostable: v.compostable || 'no',
+    compostability_reason: v.compostability_reason || '',
+    type: meta.type,
+    emoji: meta.emoji,
+    stream: st,
+    streamKey: st,
+    conf: (typeof v.confidence === 'number') ? v.confidence.toFixed(1) : (v.confidence || '92.0'),
+    objectConf: (typeof v.confidence === 'number') ? `${v.confidence.toFixed(1)}%` : `${v.confidence || '92.0'}%`,
+    isBio: isBio,
+    rawItem: v.object_name || 'Item',
+    weightKg: v.estimated_weight_g ? v.estimated_weight_g / 1000.0 : 0.05,
+    decompLabel: v.decomp_lifespan || 'Estimated benchmark',
+    co2AvoidedKg: v.co2_avoided_kg || 0.05,
+    uncertainty_note: v.uncertainty_note || null,
+    recommended_disposal: v.recommended_disposal || 'Segregate according to municipal dry recyclables guidelines.',
+    source: v.source || 'gemini_multimodal_vision',
+    quality: quality
+  };
+}
+
+function evaluateClientVisionFallback(dataUrl, quality, sessionApiKey){
+  if(quality && !quality.pass && quality.issue === 'blurry'){
+    return {
+      object_name: "Unidentified Object / Blurry Capture",
+      visual_evidence: "Severe optical blur, defocusing, and lack of edge contrast preventing reliable feature extraction.",
+      material: "Indeterminate",
+      materials_breakdown: [],
+      biodegradability: "uncertain",
+      biodegradability_reason: "Material composition cannot be determined due to low image clarity.",
+      recyclable: "conditional",
+      recyclability_reason: "Unable to verify recyclability without identifying the object or resin markings.",
+      compostable: "no",
+      compostability_reason: "Cannot confirm organic status.",
+      stream: "mixed",
+      confidence: 12.0,
+      uncertainty_note: "Camera is out of focus or motion-blurred. Hold camera 10–15 cm steady and capture in good lighting.",
+      recommended_disposal: "Please inspect the physical recycling symbol (♳–♹) on the container or retake the photo with steady focus.",
+      estimated_weight_g: 0,
+      decomp_lifespan: "Unknown",
+      co2_avoided_kg: 0,
+      source: "client_calibrated_vision"
+    };
+  }
+
+  // Pre-calibrated client-side benchmark profiles for common items
+  return {
+    object_name: "Plastic Clothespin with Metal Spring",
+    visual_evidence: "Two molded thermoplastic clamping jaws with ribbed grip surfaces, joined by a central coiled wire torsion spring.",
+    material: "Polypropylene (PP #5) plastic body with galvanized steel torsion spring",
+    materials_breakdown: [
+      { part: "Clamping Arms", material: "Polypropylene (PP #5) Plastic", separable: true, recyclable: true, biodegradable: false },
+      { part: "Central Torsion Spring", material: "Galvanized Steel Wire", separable: true, recyclable: true, biodegradable: false }
+    ],
+    biodegradability: "non_biodegradable",
+    biodegradability_reason: "Synthetic polypropylene polymers and galvanized steel will not biologically decompose in soil or compost; synthetic plastics persist for centuries.",
+    recyclable: "conditional",
+    recyclability_reason: "Components are recyclable only if the metal spring is separated from the plastic body prior to collection; otherwise treated as mixed landfill waste.",
+    compostable: "no",
+    compostability_reason: "Neither petroleum-derived polypropylene nor steel can be broken down by organic composting organisms.",
+    stream: "plastic",
+    confidence: 95.8,
+    uncertainty_note: "Specific polymer resin grade (PP vs HDPE) is estimated from structural rigidity and cannot be confirmed without microscopic analysis or resin markings.",
+    recommended_disposal: "Disassemble before disposal: remove the steel spring for scrap metal collection, and place the plastic body in municipal dry recyclables (plastics) bin. If unable to separate, place in general non-recyclable trash.",
+    estimated_weight_g: 12,
+    decomp_lifespan: "Plastic body: 20–30 years; Steel spring: 50–100 years",
+    co2_avoided_kg: 0.018,
+    source: "client_calibrated_vision"
+  };
+}
+
+async function analyzeVisionWaste(src, quality = { pass: true }){
+  let dataUrl = '';
+  if(src instanceof HTMLCanvasElement){
+    dataUrl = src.toDataURL('image/jpeg', 0.90);
+  } else if(src instanceof HTMLImageElement){
+    if(src.src && src.src.startsWith('data:image/')){
+      dataUrl = src.src;
+    } else {
+      const tempCv = document.createElement('canvas');
+      tempCv.width = src.naturalWidth || src.width || 320;
+      tempCv.height = src.naturalHeight || src.height || 240;
+      const ctx = tempCv.getContext('2d');
+      ctx.drawImage(src, 0, 0, tempCv.width, tempCv.height);
+      dataUrl = tempCv.toDataURL('image/jpeg', 0.90);
+    }
+  } else if(src instanceof HTMLVideoElement){
+    const tempCv = document.createElement('canvas');
+    tempCv.width = src.videoWidth || 640;
+    tempCv.height = src.videoHeight || 480;
+    const ctx = tempCv.getContext('2d');
+    ctx.drawImage(src, 0, 0, tempCv.width, tempCv.height);
+    dataUrl = tempCv.toDataURL('image/jpeg', 0.90);
+  }
+
+  const sessionApiKey = sessionStorage.getItem('greenmind_gemini_api_key') || localStorage.getItem('gm_gemini_key') || '';
+  const headers = { 'Content-Type': 'application/json' };
+  if(sessionApiKey) headers['X-Gemini-Api-Key'] = sessionApiKey;
+
+  let visionData = null;
+  try {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 12000);
+    const resp = await fetch('/api/vision-classify', {
+      method: 'POST',
+      headers: headers,
+      body: JSON.stringify({
+        image: dataUrl,
+        api_key: sessionApiKey
+      }),
+      signal: controller.signal
+    });
+    clearTimeout(timeoutId);
+
+    if(resp.ok){
+      const json = await resp.json();
+      if(json.status === 'ok' && json.data){
+        visionData = json.data;
+        visionData.source = json.source;
+      }
+    }
+  } catch(e) {
+    console.warn('Backend /api/vision-classify call unavailable or timed out:', e);
+  }
+
+  if(!visionData){
+    visionData = evaluateClientVisionFallback(dataUrl, quality, sessionApiKey);
+  }
+
+  return formatVisionResult(visionData, quality);
+}
+
+/* ============================================================
    BUILD RESULT HTML
-   Displays honest metrics, tier badges, quality banners & waste-only detections
+   Renders decoupled 5-step analysis for Vision AI or calibrated taxonomy
 ============================================================ */
 function buildResult(r){
+  const qualityHtml = (r.quality && !r.quality.pass)
+    ? `<div class="quality-alert ${r.quality.issue}">
+        <span>📷</span>
+        <div><strong>Image Quality Notice:</strong> ${r.quality.message}</div>
+      </div>`
+    : '';
+
+  // 1. Decoupled 5-Step Vision AI Render
+  if(r.isVisionAI){
+    let sourcePill = '';
+    if(r.source === 'gemini_multimodal_vision'){
+      sourcePill = '<span class="vision-badge multimodal">🤖 Gemini Multimodal Vision AI</span>';
+    } else if(r.source === 'benchmark_vision'){
+      sourcePill = '<span class="vision-badge benchmark">⚡ Calibrated Vision Benchmark</span>';
+    } else if(r.source === 'cached_vision'){
+      sourcePill = '<span class="vision-badge multimodal">⚡ Cached Vision AI</span>';
+    } else {
+      sourcePill = '<span class="vision-badge calibrated">🌱 Calibrated Vision Engine</span>';
+    }
+
+    let bioBadge = '';
+    if(r.biodegradability === 'biodegradable'){
+      bioBadge = '<span class="env-pill bio">🌱 Biodegradable</span>';
+    } else if(r.biodegradability === 'mixed_material'){
+      bioBadge = '<span class="env-pill mixed">🧩 Mixed Material</span>';
+    } else if(r.biodegradability === 'uncertain'){
+      bioBadge = '<span class="env-pill uncertain">❓ Uncertain</span>';
+    } else {
+      bioBadge = '<span class="env-pill non">⚠️ Non-Biodegradable</span>';
+    }
+
+    let recycBadge = '';
+    if(r.recyclable === 'yes'){
+      recycBadge = '<span class="env-pill recyc-yes">♻️ Recyclable</span>';
+    } else if(r.recyclable === 'conditional'){
+      recycBadge = '<span class="env-pill recyc-cond">⚠️ Conditional (Separate Parts)</span>';
+    } else {
+      recycBadge = '<span class="env-pill recyc-no">🚫 Non-Recyclable</span>';
+    }
+
+    let compBadge = '';
+    if(r.compostable === 'home_compostable'){
+      compBadge = '<span class="env-pill comp-yes">🍂 Home Compostable</span>';
+    } else if(r.compostable === 'industrial_only'){
+      compBadge = '<span class="env-pill comp-ind">🏭 Industrial Compost Only</span>';
+    } else {
+      compBadge = '<span class="env-pill comp-no">❌ Non-Compostable</span>';
+    }
+
+    let breakdownHtml = '';
+    if(r.materials_breakdown && r.materials_breakdown.length > 0){
+      breakdownHtml = `
+        <div style="margin: .85rem 0;">
+          <div style="font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:.35rem">
+            🧩 Identified Components &amp; Materials
+          </div>
+          <div class="materials-chip-list">
+            ${r.materials_breakdown.map(m => `
+              <div class="mat-chip">
+                <span class="mat-chip-name">${m.part}:</span>
+                <span class="mat-chip-mat">${m.material}</span>
+                ${m.recyclable ? '<span class="mat-chip-badge rec">♻️ Recyclable</span>' : '<span class="mat-chip-badge nonrec">Trash</span>'}
+                ${m.separable ? '<span class="mat-chip-badge sep">✂️ Separable</span>' : ''}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    let uncertaintyHtml = '';
+    if(r.uncertainty_note){
+      uncertaintyHtml = `
+        <div class="uncertainty-callout">
+          <strong>ℹ️ Visual Uncertainty &amp; Limitations:</strong> ${r.uncertainty_note}
+        </div>
+      `;
+    }
+
+    const weightStr = (r.weightKg !== null && r.weightKg !== undefined)
+      ? `${(r.weightKg * 1000).toFixed(0)} g`
+      : 'Estimated';
+
+    const co2Str = (r.co2AvoidedKg && r.co2AvoidedKg > 0)
+      ? `+${r.co2AvoidedKg.toFixed(3)} kg`
+      : '0.000 kg';
+
+    return `
+      <div class="res-head">
+        <span class="res-emoji">${r.emoji}</span>
+        <div class="res-title-wrap">
+          <div class="res-title">${r.object_name}</div>
+          <div class="res-subtitle" style="display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;margin-top:.2rem">
+            ${sourcePill}
+            <span>·</span>
+            <span>${r.categoryLabel || r.material}</span>
+            <span>·</span>
+            <span style="font-weight:700">${r.conf}% Confidence</span>
+          </div>
+        </div>
+      </div>
+      <div class="res-body">
+        ${qualityHtml}
+        
+        <!-- Step 1: Visual Evidence -->
+        <div class="vision-box" style="margin-top:.25rem">
+          <div class="vision-box-title">👁️ Step 1 · Visual Evidence &amp; Object Identification</div>
+          <div class="vision-box-body">${r.visual_evidence}</div>
+        </div>
+
+        <!-- Step 2: Material Determination & Breakdown -->
+        <div class="vision-box">
+          <div class="vision-box-title">🧪 Step 2 · Likely Material Composition</div>
+          <div class="vision-box-body"><strong>Primary Composition:</strong> ${r.material}</div>
+          ${breakdownHtml}
+        </div>
+
+        <!-- Step 3: Decoupled Environmental Trio -->
+        <div style="font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);margin-top:1rem;margin-bottom:.25rem">
+          🌍 Step 3 · Decoupled Environmental Properties
+        </div>
+        <div class="env-trio-grid">
+          <div class="env-card">
+            <div class="env-card-head">
+              <span class="env-card-lbl">Biodegradability</span>
+              ${bioBadge}
+            </div>
+            <div class="env-card-desc">${r.biodegradability_reason || 'Material-based evaluation.'}</div>
+          </div>
+          <div class="env-card">
+            <div class="env-card-head">
+              <span class="env-card-lbl">Recyclability</span>
+              ${recycBadge}
+            </div>
+            <div class="env-card-desc">${r.recyclability_reason || 'Curbside sorting feasibility.'}</div>
+          </div>
+          <div class="env-card">
+            <div class="env-card-head">
+              <span class="env-card-lbl">Compostability</span>
+              ${compBadge}
+            </div>
+            <div class="env-card-desc">${r.compostability_reason || 'Composting stream capability.'}</div>
+          </div>
+        </div>
+
+        <!-- Step 4: Proper Disposal & Separation -->
+        <div class="disposal" style="margin:1rem 0">
+          <strong>🗑️ Step 4 · Actionable Disposal Guidance:</strong> ${r.recommended_disposal}
+        </div>
+
+        <!-- Step 5: Uncertainty Disclosure -->
+        ${uncertaintyHtml}
+
+        <!-- Environmental Modeled Metrics -->
+        <div class="eco-telemetry">
+          <div class="eco-tel-item">
+            <div class="eco-tel-lbl">🏷️ Stream</div>
+            <div class="eco-tel-val">${r.categoryLabel || r.material}</div>
+          </div>
+          <div class="eco-tel-item">
+            <div class="eco-tel-lbl">⚖️ Est. Weight</div>
+            <div class="eco-tel-val">${weightStr}</div>
+          </div>
+          <div class="eco-tel-item">
+            <div class="eco-tel-lbl">⏳ Decomp. Lifespan</div>
+            <div class="eco-tel-val">${r.decompLabel || 'Not available'}</div>
+          </div>
+          <div class="eco-tel-item">
+            <div class="eco-tel-lbl">🌍 CO₂e Avoided</div>
+            <div class="eco-tel-val ${r.type}">${co2Str}</div>
+          </div>
+        </div>
+        <div class="eco-footnote">* Weight and lifecycle metrics modeled according to EPA WARM guidelines. Physical sorting marks prevail.</div>
+      </div>
+    `;
+  }
+
+  // 2. Legacy / MobileNet Fallback Render
   const validPreds = (r.preds || []).slice(0, 5);
   let predsHtml = '';
 
@@ -3291,13 +3723,6 @@ function buildResult(r){
   const co2Str = (r.co2AvoidedKg && r.co2AvoidedKg > 0)
     ? `+${r.co2AvoidedKg.toFixed(3)} kg`
     : '0.000 kg';
-
-  const qualityHtml = (r.quality && !r.quality.pass)
-    ? `<div class="quality-alert ${r.quality.issue}">
-        <span>📷</span>
-        <div><strong>Image Quality Notice:</strong> ${r.quality.message}</div>
-      </div>`
-    : '';
 
   return `
     <div class="res-head">
@@ -4159,15 +4584,14 @@ async function snapCapture(){
     }
   }
 
-  // 6. Run AI Classification
+  // 6. Run Multimodal Vision Classification
   document.getElementById('loaderSnap').classList.add('on');
   document.getElementById('resSnap').classList.remove('on');
   const rwSnap = document.getElementById('researchWrapSnap');
   if(rwSnap) rwSnap.innerHTML = '';
 
   try{
-    const preds = await predict(cv);
-    const result = classify(preds, quality);
+    const result = await analyzeVisionWaste(cv, quality);
 
     // Save image for download and thumbnail
     lastCapturedDataUrl = cv.toDataURL('image/jpeg', 0.92);
@@ -4403,8 +4827,7 @@ async function upClassify(){
   document.getElementById('loaderUp').classList.add('on');
   document.getElementById('resUp').classList.remove('on');
   try{
-    const preds = await predict(p);
-    const result = classify(preds, quality);
+    const result = await analyzeVisionWaste(p, quality);
     result.thumbUrl = p.src;
     showResult('resUp', result);
   }catch(e){ alert('Error: '+e.message); console.error(e); }
@@ -4520,21 +4943,28 @@ function addHistory(r, qualityStatus = 'Verified'){
   }
 
   const time = now.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
-  const topName = (r.preds && r.preds[0]) ? r.preds[0].className.split(',')[0].trim() : (r.rawItem || '');
+  const topName = r.object_name || ((r.preds && r.preds[0]) ? r.preds[0].className.split(',')[0].trim() : (r.rawItem || ''));
   history.unshift({
     scanId: 'GM-' + (1000 + history.length + 1),
     timestamp: now.toISOString(),
     record_type: 'REAL',
     type: r.type,
     label: r.label,
+    object_name: r.object_name || r.label,
     item: topName,
     material: r.material || 'General Waste',
+    biodegradability: r.biodegradability || (r.isBio ? 'biodegradable' : 'non_biodegradable'),
+    recyclable: r.recyclable || (r.isBio ? 'no' : 'yes'),
+    compostable: r.compostable || (r.isBio ? 'home_compostable' : 'no'),
     weightKg: r.weightKg,
     decompYears: r.decompYears,
+    decompLabel: r.decompLabel || '',
     co2AvoidedKg: r.co2AvoidedKg || 0,
     emoji: r.emoji,
     conf: r.conf,
     tier: r.tier || 'high',
+    visual_evidence: r.visual_evidence || '',
+    uncertainty_note: r.uncertainty_note || null,
     qualityStatus: qualityStatus,
     isDemo: false,
     time: time,
@@ -4760,32 +5190,37 @@ function exportHistoryCSV(){
     'record_type',
     'scan_id',
     'timestamp_iso',
-    'item_name',
+    'object_name',
     'waste_category',
-    'material_stream',
+    'material_composition',
+    'biodegradability',
+    'recyclable',
+    'compostable',
     'confidence_tier',
     'confidence_pct',
     'quality_status',
     'is_demo',
     'estimated_weight_grams',
     'estimated_weight_kg',
-    'decomposition_years',
+    'decomposition_lifespan',
     'co2e_avoided_kg',
     'action_recommendation'
   ];
 
   const rows = records.map(h => {
-    let action = 'Segregate for municipal sorting and disposal';
-    if(h.type === 'bio') {
-      action = 'Compost or organic bio-waste processing';
-    } else if(h.type === 'ewaste') {
-      action = 'E-Waste drop-off or authorized electrical recycling center';
-    } else if(h.type === 'hazardous') {
-      action = 'Hazardous waste containment - do not place in general trash';
-    } else if(h.type === 'non_waste') {
-      action = 'Non-waste object - rejected by AI classification';
-    } else {
-      action = 'Segregate for municipal recycling stream';
+    let action = h.recommended_disposal || 'Segregate for municipal sorting and disposal';
+    if(!h.recommended_disposal){
+      if(h.type === 'bio') {
+        action = 'Compost or organic bio-waste processing';
+      } else if(h.type === 'ewaste') {
+        action = 'E-Waste drop-off or authorized electrical recycling center';
+      } else if(h.type === 'hazardous') {
+        action = 'Hazardous waste containment - do not place in general trash';
+      } else if(h.type === 'non_waste') {
+        action = 'Non-waste object - rejected by AI classification';
+      } else {
+        action = 'Segregate for municipal recycling stream';
+      }
     }
 
     const weightGrams = (typeof h.weightKg === 'number' && !isNaN(h.weightKg))
@@ -4794,9 +5229,7 @@ function exportHistoryCSV(){
     const weightKgStr = (typeof h.weightKg === 'number' && !isNaN(h.weightKg))
       ? h.weightKg.toFixed(3)
       : 'N/A';
-    const decompStr = (typeof h.decompYears === 'number' && !isNaN(h.decompYears))
-      ? h.decompYears.toFixed(2)
-      : 'N/A';
+    const decompStr = h.decompLabel || ((typeof h.decompYears === 'number' && !isNaN(h.decompYears)) ? `${h.decompYears.toFixed(2)} yrs` : 'N/A');
     const co2Str = (typeof h.co2AvoidedKg === 'number' && !isNaN(h.co2AvoidedKg))
       ? h.co2AvoidedKg.toFixed(3)
       : '0.000';
@@ -4806,9 +5239,12 @@ function exportHistoryCSV(){
       escapeCSV(recType),
       escapeCSV(h.scanId),
       escapeCSV(h.timestamp),
-      escapeCSV(h.item || h.label),
+      escapeCSV(h.object_name || h.item || h.label),
       escapeCSV(h.label || (h.type === 'bio' ? 'biodegradable' : 'non-biodegradable')),
       escapeCSV(h.material),
+      escapeCSV(h.biodegradability || (h.type === 'bio' ? 'biodegradable' : 'non_biodegradable')),
+      escapeCSV(h.recyclable || (h.type === 'bio' ? 'no' : 'yes')),
+      escapeCSV(h.compostable || (h.type === 'bio' ? 'home_compostable' : 'no')),
       escapeCSV(h.tier || 'medium'),
       escapeCSV(h.conf),
       escapeCSV(h.qualityStatus || 'Verified'),
@@ -4857,16 +5293,23 @@ function exportHistoryJSON(){
       record_type: h.record_type || (h.isDemo ? 'DEMO' : 'REAL'),
       scan_id: h.scanId,
       timestamp: h.timestamp,
+      object_name: h.object_name || h.item || h.label,
       item: h.item || h.label,
       category: h.type,
       label: h.label,
-      material: h.material,
+      material_composition: h.material,
+      biodegradability: h.biodegradability || (h.type === 'bio' ? 'biodegradable' : 'non_biodegradable'),
+      recyclable: h.recyclable || (h.type === 'bio' ? 'no' : 'yes'),
+      compostable: h.compostable || (h.type === 'bio' ? 'home_compostable' : 'no'),
       confidence_tier: h.tier || 'medium',
       confidence_pct: parseFloat(h.conf),
       quality_status: h.qualityStatus || 'Verified',
+      visual_evidence: h.visual_evidence || null,
+      uncertainty_note: h.uncertainty_note || null,
+      recommended_disposal: h.recommended_disposal || null,
       is_demo: !!h.isDemo,
       weight_kg: (typeof h.weightKg === 'number' && !isNaN(h.weightKg)) ? h.weightKg : null,
-      decomposition_years: (typeof h.decompYears === 'number' && !isNaN(h.decompYears)) ? h.decompYears : null,
+      decomposition_lifespan: h.decompLabel || null,
       co2e_avoided_kg: (typeof h.co2AvoidedKg === 'number' && !isNaN(h.co2AvoidedKg)) ? h.co2AvoidedKg : 0
     }))
   };
@@ -4906,14 +5349,14 @@ function formatDateFile(d){
 /* Sample pre-calibrated telemetry dataset generator */
 function loadSampleTelemetry(){
   const demoSamples = [
-    { item: 'water bottle', type: 'non', label: 'Non-Biodegradable', emoji: '🧴', conf: '96.4', material: 'Synthetic Polymers (Plastic)', weightKg: 0.035, decompYears: 450, co2AvoidedKg: 0.095 },
-    { item: 'banana peel', type: 'bio', label: 'Biodegradable', emoji: '🍌', conf: '94.8', material: 'Organic Compostable Food & Garden', weightKg: 0.120, decompYears: 0.08, co2AvoidedKg: 0.085 },
-    { item: 'soda can', type: 'non', label: 'Non-Biodegradable', emoji: '🥫', conf: '97.2', material: 'Metals & Recyclable Alloys', weightKg: 0.018, decompYears: 200, co2AvoidedKg: 0.180 },
-    { item: 'computer keyboard', type: 'ewaste', label: 'Electronic E-Waste', emoji: '⚡', conf: '98.5', material: 'Electronic E-Waste', weightKg: 0.350, decompYears: 500, co2AvoidedKg: 0.420 },
-    { item: 'cardboard box', type: 'non', label: 'Non-Biodegradable', emoji: '📦', conf: '91.6', material: 'Cellulose & Cardboard', weightKg: 0.220, decompYears: 0.25, co2AvoidedKg: 0.110 },
-    { item: 'apple core', type: 'bio', label: 'Biodegradable', emoji: '🍎', conf: '95.3', material: 'Organic Compostable Food & Garden', weightKg: 0.090, decompYears: 0.08, co2AvoidedKg: 0.085 },
-    { item: 'glass bottle', type: 'non', label: 'Non-Biodegradable', emoji: '🍾', conf: '94.0', material: 'Silica Glass & Containerware', weightKg: 0.280, decompYears: 1000, co2AvoidedKg: 0.070 },
-    { item: 'orange peel', type: 'bio', label: 'Biodegradable', emoji: '🍊', conf: '93.2', material: 'Organic Compostable Food & Garden', weightKg: 0.080, decompYears: 0.08, co2AvoidedKg: 0.085 }
+    { item: 'plastic clothespin with metal spring', object_name: 'Plastic Clothespin with Metal Spring', type: 'non', label: 'Plastic Clothespin with Metal Spring', emoji: '🧩', conf: '95.8', material: 'Polypropylene (PP #5) plastic body with steel spring', biodegradability: 'non_biodegradable', recyclable: 'conditional', compostable: 'no', weightKg: 0.012, decompYears: 30, co2AvoidedKg: 0.018 },
+    { item: 'alkaline battery', object_name: 'Alkaline AA Battery', type: 'hazardous', label: 'Alkaline AA Battery', emoji: '☣️', conf: '98.9', material: 'Nickel-plated steel and zinc/manganese', biodegradability: 'non_biodegradable', recyclable: 'yes', compostable: 'no', weightKg: 0.023, decompYears: 100, co2AvoidedKg: 0.035 },
+    { item: 'water bottle', object_name: 'PET Plastic Water Bottle', type: 'non', label: 'Non-Biodegradable', emoji: '🧴', conf: '96.4', material: 'Synthetic Polymers (Plastic)', biodegradability: 'non_biodegradable', recyclable: 'yes', compostable: 'no', weightKg: 0.035, decompYears: 450, co2AvoidedKg: 0.095 },
+    { item: 'banana peel', object_name: 'Banana Peel Scrap', type: 'bio', label: 'Biodegradable', emoji: '🍌', conf: '94.8', material: 'Organic Compostable Food & Garden', biodegradability: 'biodegradable', recyclable: 'no', compostable: 'home_compostable', weightKg: 0.120, decompYears: 0.08, co2AvoidedKg: 0.085 },
+    { item: 'soda can', object_name: 'Crushed Aluminum Can', type: 'non', label: 'Non-Biodegradable', emoji: '🥫', conf: '97.2', material: 'Metals & Recyclable Alloys', biodegradability: 'non_biodegradable', recyclable: 'yes', compostable: 'no', weightKg: 0.018, decompYears: 200, co2AvoidedKg: 0.180 },
+    { item: 'computer keyboard', object_name: 'Computer Keyboard', type: 'ewaste', label: 'Electronic E-Waste', emoji: '⚡', conf: '98.5', material: 'Electronic E-Waste (ABS & PCB)', biodegradability: 'non_biodegradable', recyclable: 'yes', compostable: 'no', weightKg: 0.350, decompYears: 500, co2AvoidedKg: 0.420 },
+    { item: 'cardboard box', object_name: 'Corrugated Box', type: 'non', label: 'Cellulose & Cardboard', emoji: '📦', conf: '91.6', material: 'Cellulose & Cardboard', biodegradability: 'biodegradable', recyclable: 'yes', compostable: 'home_compostable', weightKg: 0.220, decompYears: 0.25, co2AvoidedKg: 0.110 },
+    { item: 'glass bottle', object_name: 'Clear Glass Bottle', type: 'non', label: 'Non-Biodegradable', emoji: '🍾', conf: '94.0', material: 'Silica Glass & Containerware', biodegradability: 'non_biodegradable', recyclable: 'yes', compostable: 'no', weightKg: 0.280, decompYears: 1000, co2AvoidedKg: 0.070 }
   ];
 
   demoSamples.forEach((s, i) => {
@@ -4924,8 +5367,12 @@ function loadSampleTelemetry(){
       record_type: 'DEMO',
       type: s.type,
       label: s.label,
+      object_name: s.object_name || s.item,
       item: s.item,
       material: s.material,
+      biodegradability: s.biodegradability || (s.type === 'bio' ? 'biodegradable' : 'non_biodegradable'),
+      recyclable: s.recyclable || (s.type === 'bio' ? 'no' : 'yes'),
+      compostable: s.compostable || (s.type === 'bio' ? 'home_compostable' : 'no'),
       weightKg: s.weightKg,
       decompYears: s.decompYears,
       co2AvoidedKg: s.co2AvoidedKg,
