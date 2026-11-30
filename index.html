@@ -4110,8 +4110,6 @@ async function snapCapture(){
   document.getElementById('btnSnapDownload').style.display = '';
   document.getElementById('btnSnapFlip').style.display = 'none';
   document.getElementById('btnSnapMirror').style.display = 'none';
-  const rwLive = document.getElementById('researchWrapLive'); if(rwLive) rwLive.innerHTML = '';
-  const rwSnap = document.getElementById('researchWrapSnap'); if(rwSnap) rwSnap.innerHTML = '';
 
   // 5. Image Quality Pre-check (Blur, Light, Glare)
   const quality = analyzeImageQuality(cv);
