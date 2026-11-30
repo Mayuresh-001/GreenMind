@@ -268,8 +268,44 @@ video.mirrored, canvas.mirrored{
   box-shadow:0 0 8px #f59e0b;
   animation:blink 1.2s infinite;
 }
+.live-hud.bio{background:rgba(45,122,45,0.92);border-color:rgba(255,255,255,0.4)}
+.live-hud.non{background:rgba(192,57,43,0.92);border-color:rgba(255,255,255,0.4)}
+.live-hud.ewaste{background:rgba(107,33,168,0.92);border-color:rgba(255,255,255,0.4)}
+.live-hud.unknown{background:rgba(71,85,105,0.92);border-color:rgba(255,255,255,0.4)}
+.live-hud.hazardous{background:rgba(220,38,38,0.92);border-color:rgba(255,255,255,0.4)}
 .live-hud.bio .live-hud-dot{background:#4caf50;box-shadow:0 0 8px #4caf50}
 .live-hud.non .live-hud-dot{background:#e74c3c;box-shadow:0 0 8px #e74c3c}
+.live-hud.ewaste .live-hud-dot{background:#c084fc;box-shadow:0 0 8px #c084fc}
+.live-hud.unknown .live-hud-dot{background:#94a3b8;box-shadow:0 0 8px #94a3b8}
+.live-hud.hazardous .live-hud-dot{background:#f87171;box-shadow:0 0 8px #f87171}
+
+/* Quality banner overlay in media box */
+.quality-banner{
+  position:absolute;top:12px;left:12px;right:12px;
+  background:rgba(26,26,20,0.92);backdrop-filter:blur(8px);
+  border:1px solid rgba(255,255,255,0.25);
+  border-radius:var(--r-md);padding:.75rem 1rem;
+  display:flex;align-items:center;gap:.75rem;
+  z-index:15;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,0.35);
+  animation:slideDown .35s var(--ease) both;
+}
+.quality-banner.blurry{border-color:#f59e0b;background:rgba(30,25,15,0.94)}
+.quality-banner.dark{border-color:#94a3b8;background:rgba(15,23,42,0.94)}
+.quality-banner.overexposed{border-color:#ef4444;background:rgba(40,15,15,0.94)}
+.quality-banner.pass{border-color:#22c55e;background:rgba(15,35,20,0.94)}
+.qb-icon{font-size:1.4rem;line-height:1}
+.qb-content{flex:1;min-width:0}
+.qb-content strong{font-size:.82rem;display:block;margin-bottom:.1rem}
+.quality-banner.blurry .qb-content strong{color:#fbbf24}
+.quality-banner.dark .qb-content strong{color:#cbd5e1}
+.quality-banner.overexposed .qb-content strong{color:#f87171}
+.quality-banner.pass .qb-content strong{color:#4ade80}
+.qb-content p{font-size:.74rem;color:rgba(255,255,255,0.85);margin:0}
+
+.cam-guide-tip{
+  text-align:center;font-size:.76rem;color:var(--ink-soft);
+  margin-top:-.4rem;margin-bottom:.85rem;font-weight:500;
+}
 
 /* Camera notice overlay */
 .cam-notice{
@@ -435,8 +471,17 @@ video.mirrored, canvas.mirrored{
 .result.on{display:block}
 .result.bio .res-head{background:var(--bio);color:#fff}
 .result.non .res-head{background:var(--non);color:#fff}
+.result.ewaste .res-head{background:#6b21a8;color:#fff}
+.result.unknown .res-head{background:#475569;color:#fff}
+.result.hazardous .res-head{background:#dc2626;color:#fff}
+.result.non_waste .res-head{background:#334155;color:#fff}
+
 .result.bio .res-body{background:var(--bio-light);border:1px solid rgba(45,122,45,.2);border-top:none}
 .result.non .res-body{background:var(--non-light);border:1px solid rgba(192,57,43,.15);border-top:none}
+.result.ewaste .res-body{background:#f5f3ff;border:1px solid rgba(107,33,168,.2);border-top:none}
+.result.unknown .res-body{background:#f8fafc;border:1px solid rgba(71,85,105,.2);border-top:none}
+.result.hazardous .res-body{background:#fef2f2;border:1px solid rgba(220,38,38,.2);border-top:none}
+.result.non_waste .res-body{background:#f1f5f9;border:1px solid rgba(51,65,85,.2);border-top:none}
 
 .res-head{
   display:flex;align-items:center;gap:1rem;
@@ -452,21 +497,49 @@ video.mirrored, canvas.mirrored{
 
 .res-body{padding:1.25rem 1.5rem}
 
-/* confidence bar */
+/* confidence bar & tiering */
 .conf-row{
   display:flex;justify-content:space-between;align-items:center;
   font-size:.8rem;font-weight:600;
   margin-bottom:.4rem;
 }
+.conf-tier-badge{
+  font-size:.68rem;font-weight:700;padding:.2rem .6rem;
+  border-radius:999px;letter-spacing:.03em;text-transform:uppercase;
+  display:inline-flex;align-items:center;gap:.3rem;
+}
+.conf-tier-badge.high{background:rgba(45,122,45,.15);color:var(--bio)}
+.conf-tier-badge.medium{background:rgba(217,119,6,.15);color:#b45309}
+.conf-tier-badge.low{background:rgba(71,85,105,.15);color:#475569}
+
 .conf-pct{
   font-family:var(--font-head);font-size:1.15rem;font-weight:800;
 }
 .result.bio  .conf-pct{color:var(--bio)}
 .result.non  .conf-pct{color:var(--non)}
+.result.ewaste .conf-pct{color:#6b21a8}
+.result.unknown .conf-pct{color:#475569}
+.result.hazardous .conf-pct{color:#dc2626}
+.result.non_waste .conf-pct{color:#334155}
+
 .bar{height:10px;border-radius:999px;background:rgba(0,0,0,.1);overflow:hidden;margin-bottom:1rem}
 .bar-inner{height:100%;border-radius:999px;width:0%;transition:width 1.1s var(--ease)}
 .result.bio  .bar-inner{background:linear-gradient(90deg,#2d7a2d,#4caf50)}
 .result.non  .bar-inner{background:linear-gradient(90deg,#c0392b,#e74c3c)}
+.result.ewaste .bar-inner{background:linear-gradient(90deg,#6b21a8,#9333ea)}
+.result.unknown .bar-inner{background:linear-gradient(90deg,#475569,#94a3b8)}
+.result.hazardous .bar-inner{background:linear-gradient(90deg,#dc2626,#f87171)}
+.result.non_waste .bar-inner{background:linear-gradient(90deg,#334155,#64748b)}
+
+/* Quality Alert Banner */
+.quality-alert{
+  display:flex;align-items:center;gap:.6rem;
+  padding:.75rem 1rem;border-radius:var(--r-sm);
+  margin-bottom:1rem;font-size:.82rem;font-weight:600;
+}
+.quality-alert.blurry{background:#fffbeb;color:#92400e;border:1px solid #fde68a}
+.quality-alert.dark{background:#f1f5f9;color:#334155;border:1px solid #cbd5e1}
+.quality-alert.overexposed{background:#fef2f2;color:#991b1b;border:1px solid #fecaca}
 
 /* message */
 .res-msg{
@@ -476,6 +549,10 @@ video.mirrored, canvas.mirrored{
 }
 .result.bio  .res-msg{background:rgba(45,122,45,.1);color:#1a5c1a;border-left:3px solid var(--bio)}
 .result.non  .res-msg{background:rgba(192,57,43,.1);color:#8b1a1a;border-left:3px solid var(--non)}
+.result.ewaste .res-msg{background:rgba(107,33,168,.1);color:#581c87;border-left:3px solid #6b21a8}
+.result.unknown .res-msg{background:rgba(71,85,105,.1);color:#1e293b;border-left:3px solid #475569}
+.result.hazardous .res-msg{background:rgba(220,38,38,.1);color:#991b1b;border-left:3px solid #dc2626}
+.result.non_waste .res-msg{background:rgba(51,65,85,.1);color:#0f172a;border-left:3px solid #334155}
 
 /* top predictions */
 .preds-head{
@@ -497,6 +574,27 @@ video.mirrored, canvas.mirrored{
 }
 .pred-tag.bio{background:rgba(45,122,45,.12);color:var(--bio)}
 .pred-tag.non{background:rgba(192,57,43,.1);color:var(--non)}
+.pred-tag.ewaste{background:rgba(107,33,168,.12);color:#6b21a8}
+.pred-tag.plastic{background:rgba(2,132,199,.12);color:#0284c7}
+.pred-tag.metal{background:rgba(75,85,99,.15);color:#374151}
+.pred-tag.glass{background:rgba(13,148,136,.12);color:#0d9488}
+.pred-tag.paper{background:rgba(217,119,6,.12);color:#b45309}
+.pred-tag.hazardous{background:rgba(220,38,38,.12);color:#dc2626}
+.pred-tag.unknown{background:rgba(100,116,139,.12);color:#475569}
+.pred-tag.non_waste{background:rgba(51,65,85,.12);color:#334155}
+.pred-pct{
+  font-family:var(--font-head);font-size:.8rem;
+  color:var(--ink-soft);width:42px;text-align:right;
+}
+
+.eco-footnote{
+  font-size:.72rem;color:var(--ink-soft);margin-top:.75rem;
+  line-height:1.4;font-style:italic;
+}
+.no-preds-notice{
+  font-size:.82rem;color:var(--ink-soft);padding:.6rem 0;
+  font-style:italic;
+}
 .pred-pct{
   font-family:var(--font-head);font-size:.8rem;
   color:var(--ink-soft);width:42px;text-align:right;
@@ -599,6 +697,10 @@ video.mirrored, canvas.mirrored{
 }
 .h-item.bio .h-label{color:var(--bio)}
 .h-item.non .h-label{color:var(--non)}
+.h-item.ewaste .h-label{color:#6b21a8}
+.h-item.unknown .h-label{color:#475569}
+.h-item.hazardous .h-label{color:#dc2626}
+.h-item.non_waste .h-label{color:#334155}
 .h-detail{font-size:.74rem;color:var(--ink-soft);margin-top:.1rem}
 .h-badge{
   font-size:.7rem;font-weight:700;padding:.2rem .6rem;
@@ -606,6 +708,12 @@ video.mirrored, canvas.mirrored{
 }
 .h-item.bio .h-badge{background:var(--bio-light);color:var(--bio)}
 .h-item.non .h-badge{background:var(--non-light);color:var(--non)}
+.h-item.ewaste .h-badge{background:#f5f3ff;color:#6b21a8}
+.h-item.unknown .h-badge{background:#f1f5f9;color:#475569}
+.h-item.hazardous .h-badge{background:#fef2f2;color:#dc2626}
+.h-item.non_waste .h-badge{background:#f1f5f9;color:#334155}
+.h-demo-tag{font-size:.65rem;background:rgba(232,160,32,.18);color:#92400e;padding:.12rem .4rem;border-radius:4px;font-weight:700;margin-left:.35rem}
+.h-quality-tag{font-size:.65rem;background:rgba(71,85,105,.12);color:#475569;padding:.12rem .4rem;border-radius:4px;font-weight:600;margin-left:.35rem}
 
 /* =========================================================
    STATS BAR
@@ -729,7 +837,7 @@ video.mirrored, canvas.mirrored{
 ========================================================= */
 .filter-toolbar{
   display:grid;
-  grid-template-columns:1.5fr 1.5fr 1fr;
+  grid-template-columns:1.2fr 1.2fr 1fr 1fr;
   gap:.85rem;
   padding:.85rem 1rem;
   background:var(--surface);
@@ -1935,12 +2043,22 @@ footer strong{color:var(--bio)}
     <video id="snapVid" autoplay muted playsinline class="mirrored"></video>
     <canvas id="snapCanvas" class="snap mirrored"></canvas>
     <div class="flash" id="flashEl"></div>
+    <!-- Quality validation alert overlay -->
+    <div class="quality-banner" id="snapQualityBanner" style="display:none">
+      <div class="qb-icon" id="snapQBIcon">⚠️</div>
+      <div class="qb-content">
+        <strong id="snapQBTitle">Image Quality Check</strong>
+        <p id="snapQBMsg">Image is blurry. Please capture again.</p>
+      </div>
+      <button class="btn-sm btn-seed" onclick="snapRetake()" style="flex-shrink:0">🔄 Retake</button>
+    </div>
     <div class="ph" id="snapPH">
       <div class="pi">📸</div>
       <p>Camera not active</p>
       <small>Press "Start Camera" to capture</small>
     </div>
   </div>
+  <p class="cam-guide-tip">💡 Tip: Center one waste item at a time in clear lighting for maximum accuracy.</p>
 
   <div class="btn-row">
     <button class="btn btn-green"   id="btnSnapStart"    onclick="snapStart()">▶ Start Camera</button>
@@ -1977,6 +2095,14 @@ footer strong{color:var(--bio)}
   </div>
 
   <div class="loader" id="loaderUp"><div class="spin-ring"></div><p>Analysing image…</p></div>
+  <!-- Quality validation alert overlay for upload -->
+  <div class="quality-banner" id="upQualityBanner" style="display:none;margin-top:1rem">
+    <div class="qb-icon" id="upQBIcon">⚠️</div>
+    <div class="qb-content">
+      <strong id="upQBTitle">Image Quality Check</strong>
+      <p id="upQBMsg">Image is blurry. Please capture again.</p>
+    </div>
+  </div>
   <div class="result" id="resUp"></div>
 </div>
 
@@ -2010,6 +2136,17 @@ footer strong{color:var(--bio)}
         <option value="Metal">Metals &amp; Aluminum</option>
         <option value="Paper">Cellulose &amp; Paper</option>
         <option value="Glass">Silica Glass</option>
+        <option value="EWaste">⚡ Electronic E-Waste</option>
+        <option value="Hazardous">⚠️ Hazardous &amp; Chemical</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label class="filter-lbl" for="filterScope">📂 Dataset Source:</label>
+      <select id="filterScope" class="filter-select" onchange="applyDataFilters()">
+        <option value="all">All Records (Real + Demo)</option>
+        <option value="real_only">📸 Live User Scans Only</option>
+        <option value="demo_only">✨ Demo Data Only</option>
       </select>
     </div>
 
@@ -2238,168 +2375,567 @@ function playShutter(){
 }
 
 /* ============================================================
-   BIO / NON-BIO KEYWORD DATABASE
-   (used to re-map MobileNet's 1000 classes → waste category)
+   CLIENT-SIDE IMAGE QUALITY VALIDATOR (BLUR, DARK, GLARE)
+   Computes mean luminance and Variance of Laplacian in < 3ms
 ============================================================ */
-const BIO_KW = [
-  'banana','apple','orange','lemon','lime','mango','pear','peach','plum','grape',
-  'strawberry','blueberry','raspberry','watermelon','pineapple','melon','kiwi',
-  'avocado','tomato','potato','carrot','broccoli','cabbage','lettuce','spinach',
-  'mushroom','onion','garlic','corn','wheat','rice','bread','pasta','noodle',
-  'fruit','vegetable','leaf','leaves','plant','flower','grass','wood','bark',
-  'twig','branch','log','compost','soil','garden','organic','food',
-  'meat','chicken','fish','egg','milk','cheese','butter','cream','yogurt',
-  'cake','cookie','biscuit','cracker','wafer','cereal','oatmeal','bean','nut',
-  'seed','cotton','linen','wool','paper','cardboard','newspaper','tissue',
-  'napkin','towel','sponge','natural','hay','straw','cane','bamboo','hemp',
-  'orange peel','lemon peel','eggshell','coffee','tea'
-];
-
-const NON_KW = [
-  'plastic','bottle','can','tin','aluminum','metal','iron','steel','copper',
-  'wire','cable','circuit','electronic','phone','laptop','computer','keyboard',
-  'monitor','screen','television','tv','remote','battery','bulb','lamp',
-  'glass','jar','cup','mug','plate','bowl','fork','knife','spoon','utensil',
-  'bag','wrapper','packaging','container','foam','rubber','tire','shoe',
-  'nylon','polyester','synthetic','acrylic','paint','ink','chemical',
-  'pill','tablet','capsule','syringe','mask','glove','polystyrene','pvc',
-  'vinyl','fiberglass','ceramic','porcelain','brick','concrete','cement',
-  'asphalt','coal','petrol','fuel','oil','wax','candle','straw','balloon',
-  'disposable','styrofoam','packaging','cardboard box','trash','garbage'
-];
-
-/* ============================================================
-   CLASSIFY — maps MobileNet output → { bio|non, confidence }
-============================================================ */
-function classify(preds){
-  let bioScore=0, nonScore=0;
-
-  preds.forEach(p=>{
-    const nm = p.className.toLowerCase();
-    const c  = p.probability;
-    if(BIO_KW.some(k=>nm.includes(k)))  bioScore  += c;
-    if(NON_KW.some(k=>nm.includes(k)))  nonScore  += c;
-  });
-
-  /* fallback heuristic if no keyword matched */
-  if(bioScore===0 && nonScore===0){
-    const top = preds[0].className.toLowerCase();
-    if(/food|fruit|vegetable|plant|animal|nature|tree|insect|bird|fish/.test(top))
-      bioScore = preds[0].probability;
-    else
-      nonScore = preds[0].probability;
+function analyzeImageQuality(canvas) {
+  if (!canvas || !canvas.width || !canvas.height) {
+    return { pass: true, issue: null, message: 'Ready' };
   }
 
-  const total = bioScore + nonScore || 1;
-  const isBio = bioScore >= nonScore;
-  const raw   = (isBio ? bioScore : nonScore) / total;
-  /* clamp to [52, 97] — keeps it believable */
-  const conf  = Math.min(97, Math.max(52, raw*100)).toFixed(1);
+  const sampleW = 160;
+  const sampleH = 120;
+  if (!window._qualityCheckCanvas) {
+    window._qualityCheckCanvas = document.createElement('canvas');
+    window._qualityCheckCanvas.width = sampleW;
+    window._qualityCheckCanvas.height = sampleH;
+  }
+  const sctx = window._qualityCheckCanvas.getContext('2d', { willReadFrequently: true });
+  sctx.drawImage(canvas, 0, 0, sampleW, sampleH);
+  const imgData = sctx.getImageData(0, 0, sampleW, sampleH);
+  const data = imgData.data;
 
-  // Environmental Impact & Material Telemetry
-  const topName = preds[0]?.className.toLowerCase() || '';
-  let material = 'General Mixed Waste';
-  let weightKg = 0.080;
-  let decompYears = 50;
-  let co2AvoidedKg = 0.050;
+  // 1. Grayscale & Mean Luminance
+  const gray = new Float32Array(sampleW * sampleH);
+  let sumLuma = 0;
+  for (let i = 0, j = 0; i < data.length; i += 4, j++) {
+    const l = 0.299 * data[i] + 0.587 * data[i+1] + 0.114 * data[i+2];
+    gray[j] = l;
+    sumLuma += l;
+  }
+  const meanLuma = sumLuma / gray.length;
 
-  if(/banana|apple|orange|lemon|fruit|vegetable|food|bread|meat|egg|potato|tomato|broccoli|onion|garlic/.test(topName)){
-    material = 'Organic Food & Scraps';
-    weightKg = 0.120;
-    decompYears = 0.08; // ~1 month
-    co2AvoidedKg = 0.085; // Methane avoided from anaerobic decomposition
-  } else if(/leaf|plant|flower|grass|wood|branch|soil|compost/.test(topName)){
-    material = 'Green Yard Waste';
-    weightKg = 0.150;
-    decompYears = 0.15;
-    co2AvoidedKg = 0.075;
-  } else if(/paper|cardboard|newspaper|tissue|napkin|carton|book/.test(topName)){
-    material = 'Cellulose & Paper';
-    weightKg = 0.045;
-    decompYears = 0.25;
-    co2AvoidedKg = 0.110;
-  } else if(/bottle|plastic|cup|wrapper|straw|polystyrene|container|bag/.test(topName)){
-    material = 'Synthetic Polymers (Plastic)';
-    weightKg = 0.035;
-    decompYears = 450;
-    co2AvoidedKg = 0.095;
-  } else if(/can|tin|aluminum|metal|iron|steel|foil/.test(topName)){
-    material = 'Metals & Aluminum';
-    weightKg = 0.018;
-    decompYears = 200;
-    co2AvoidedKg = 0.180;
-  } else if(/glass|jar|bottle|lens/.test(topName)){
-    material = 'Silica Glass';
-    weightKg = 0.240;
-    decompYears = 1000;
-    co2AvoidedKg = 0.070;
-  } else if(/computer|laptop|phone|keyboard|mouse|circuit|electronic|cable|battery/.test(topName)){
-    material = 'Electronic E-Waste';
-    weightKg = 0.350;
-    decompYears = 500;
-    co2AvoidedKg = 0.420;
-  } else if(isBio){
-    material = 'Biodegradable Organic';
-    weightKg = 0.100;
-    decompYears = 0.2;
-    co2AvoidedKg = 0.070;
-  } else {
-    material = 'Non-Biodegradable Synthetic';
-    weightKg = 0.080;
-    decompYears = 100;
-    co2AvoidedKg = 0.060;
+  if (meanLuma < 32) {
+    return {
+      pass: false,
+      issue: 'dark',
+      meanLuma: meanLuma.toFixed(1),
+      message: 'Insufficient lighting. Please improve lighting and retry.',
+      recommendation: 'Turn on lights or move closer to a light source.'
+    };
+  }
+  if (meanLuma > 238) {
+    return {
+      pass: false,
+      issue: 'overexposed',
+      meanLuma: meanLuma.toFixed(1),
+      message: 'Image is overexposed with high glare. Please avoid direct light reflection and retry.',
+      recommendation: 'Angle the camera away from direct glare or bright reflections.'
+    };
+  }
+
+  // 2. Variance of Laplacian for Sharpness / Blur Detection
+  let sumLap = 0;
+  let sumLapSq = 0;
+  let count = 0;
+  for (let y = 1; y < sampleH - 1; y++) {
+    const rowOffset = y * sampleW;
+    for (let x = 1; x < sampleW - 1; x++) {
+      const idx = rowOffset + x;
+      const lap = gray[idx - sampleW] + gray[idx + sampleW] + gray[idx - 1] + gray[idx + 1] - 4 * gray[idx];
+      sumLap += lap;
+      sumLapSq += lap * lap;
+      count++;
+    }
+  }
+
+  const meanLap = sumLap / count;
+  const varianceLap = (sumLapSq / count) - (meanLap * meanLap);
+
+  // Blurry threshold: sharp items produce variance > 50; blurry/smeared items produce < 30
+  if (varianceLap < 30) {
+    return {
+      pass: false,
+      issue: 'blurry',
+      variance: varianceLap.toFixed(1),
+      message: 'Image is blurry. Please hold camera steady, focus, and capture again.',
+      recommendation: 'Ensure camera is steady and focused directly on the waste item.'
+    };
   }
 
   return {
-    type: isBio ? 'bio' : 'non',
-    label: isBio ? 'Biodegradable' : 'Non-Biodegradable',
-    emoji: isBio ? '♻️' : '🗑',
-    conf,
-    preds,
-    material,
-    weightKg,
-    decompYears,
-    co2AvoidedKg,
-    msg: isBio
-      ? '🌱 This waste is <strong>biodegradable</strong>. It can decompose naturally and return nutrients to the soil. Consider composting it!'
-      : '⚠️ This waste is <strong>non-biodegradable</strong>. It is harmful to the environment and takes hundreds of years to decompose. Recycle or dispose responsibly.',
-    disposal: isBio
-      ? '🟢 <strong>Disposal:</strong> Place in the green organic bin, compost heap, or bio-waste container.'
-      : '🔴 <strong>Disposal:</strong> Place in the correct recycling bin (check material type) or take to a designated e-waste / recycling centre.'
+    pass: true,
+    issue: null,
+    variance: varianceLap.toFixed(1),
+    meanLuma: meanLuma.toFixed(1),
+    message: 'Image quality verified (Sharp & well-lit).'
+  };
+}
+
+/* ============================================================
+   NON-WASTE OBJECT FILTER
+   Excludes animals, living creatures, wearable garments, persons, and large structures
+============================================================ */
+const NON_WASTE_PATTERNS = [
+  'terrier', 'spaniel', 'hound', 'retriever', 'shepherd', 'poodle', 'chihuahua', 'bulldog',
+  'beagle', 'collie', 'pug', 'mastiff', 'husky', 'doberman', 'dog', 'puppy',
+  'cat', 'kitten', 'siamese', 'persian', 'tabby',
+  'bird', 'parrot', 'canary', 'sparrow', 'finch', 'eagle', 'hawk', 'owl', 'pigeon',
+  'worm', 'flatworm', 'nematode', 'earthworm', 'caterpillar', 'centipede', 'spider', 'scorpion',
+  'fish', 'shark', 'whale', 'dolphin', 'goldfish', 'clownfish',
+  'bear', 'tiger', 'lion', 'elephant', 'monkey', 'gorilla', 'zebra', 'giraffe', 'horse', 'cow',
+  'pig', 'sheep', 'goat', 'deer', 'rabbit', 'hamster', 'mouse', 'rat',
+  'abaya', 'suit', 'dress', 'gown', 'cardigan', 'jersey', 'sock', 'jean', 'trousers',
+  'kimono', 'trench coat', 'cloak', 'jacket', 'coat', 'miniskirt', 'bikini', 'brassiere',
+  'person', 'groom', 'scuba diver', 'bride', 'child', 'boy', 'girl', 'baby',
+  'car', 'convertible', 'minivan', 'truck', 'bus', 'train', 'airplane', 'airliner', 'helicopter',
+  'church', 'castle', 'palace', 'monastery', 'mosque', 'bridge', 'pier', 'dam'
+];
+
+function isNonWasteObject(className) {
+  if (!className) return false;
+  const low = ' ' + className.toLowerCase().replace(/[,_-]/g, ' ') + ' ';
+  return NON_WASTE_PATTERNS.some(p => low.includes(' ' + p + ' ') || low.includes(p));
+}
+
+/* ============================================================
+   WASTE TAXONOMY & HIERARCHICAL CLASSIFICATION DATABASE
+   Maps MobileNet-1000 classes to municipal waste streams with EPA metrics
+============================================================ */
+const WASTE_TAXONOMY = {
+  organic_food: {
+    name: 'Organic Compostable Food & Garden',
+    type: 'bio',
+    emoji: '🍌',
+    isBio: true,
+    co2Factor: 0.50,
+    decompYears: 0.08,
+    decompLabel: '~2–6 weeks (approx.)',
+    patterns: [
+      'banana', 'apple', 'orange', 'lemon', 'lime', 'custard apple', 'jackfruit',
+      'fig', 'pineapple', 'pomegranate', 'strawberry', 'blueberry', 'raspberry',
+      'watermelon', 'melon', 'kiwi', 'avocado', 'tomato', 'potato', 'carrot',
+      'broccoli', 'cabbage', 'cauliflower', 'zucchini', 'squash', 'cucumber',
+      'artichoke', 'mushroom', 'corn', 'onion', 'garlic', 'bread', 'pizza',
+      'burrito', 'pretzel', 'bagel', 'guacamole', 'fruit', 'vegetable', 'food',
+      'meat', 'chicken', 'fish', 'egg', 'eggshell', 'coffee', 'tea', 'leaf', 'leaves', 'plant', 'flower',
+      'grass', 'wood', 'branch', 'soil', 'compost', 'hay'
+    ],
+    msg: '🌱 This waste is <strong>biodegradable organic matter</strong>. It decomposes into nutrient-rich humus and can be composted.',
+    disposal: '🟢 <strong>Disposal:</strong> Place in green organic compost bin or home compost heap.'
+  },
+  plastic: {
+    name: 'Synthetic Polymers (Plastic)',
+    type: 'non',
+    emoji: '🧴',
+    isBio: false,
+    co2Factor: 1.50,
+    decompYears: 450,
+    decompLabel: '~400–500 years (approx.)',
+    patterns: [
+      'water bottle', 'pill bottle', 'plastic bag', 'water jug', 'soap dispenser',
+      'sunscreen', 'ping-pong ball', 'frisbee', 'balloon', 'sunglasses', 'goggles',
+      'snorkel', 'binder', 'eraser', 'diaper', 'nappy', 'straw', 'polystyrene',
+      'plastic', 'bucket', 'pail', 'tub', 'wrapper', 'packaging'
+    ],
+    msg: '⚠️ This item is made of <strong>synthetic plastic polymers</strong>. It is <strong>non-biodegradable</strong> and persists for centuries.',
+    disposal: '🔵 <strong>Disposal:</strong> Rinse clean and place in yellow/blue dry recyclables (plastics) bin.'
+  },
+  metal: {
+    name: 'Metals & Recyclable Alloys',
+    type: 'non',
+    emoji: '🥫',
+    isBio: false,
+    co2Factor: 8.90,
+    decompYears: 150,
+    decompLabel: '~80–200 years (approx.)',
+    patterns: [
+      'can', 'tin', 'tin can', 'can opener', 'bottle cap', 'corkscrew', 'nail',
+      'screw', 'safety pin', 'paperclip', 'wrench', 'screwdriver', 'hammer',
+      'frying pan', 'skillet', 'wok', 'pot', 'stewpot', 'teapot', 'whistle',
+      'padlock', 'lock', 'chain', 'dumbbell', 'barbell', 'steel drum', 'bullet',
+      'key', 'foil', 'aluminum', 'metal', 'iron', 'steel', 'brass', 'copper'
+    ],
+    msg: '⚠️ This item is <strong>metallic</strong>. It is <strong>non-biodegradable</strong>, but infinitely recyclable with high energy savings.',
+    disposal: '🥫 <strong>Disposal:</strong> Place in metal/can recycling bin or scrap metal collection point.'
+  },
+  glass: {
+    name: 'Silica Glass & Containerware',
+    type: 'non',
+    emoji: '🍾',
+    isBio: false,
+    co2Factor: 0.30,
+    decompYears: 1000,
+    decompLabel: '~1,000,000+ years (indefinite)',
+    patterns: [
+      'beer bottle', 'wine bottle', 'pop bottle', 'soda bottle', 'whiskey jug',
+      'cocktail shaker', 'coffee mug', 'mug', 'goblet', 'beer glass', 'flute',
+      'beaker', 'measuring cup', 'vase', 'magnifying glass', 'hourglass',
+      'microscope', 'telescope', 'binoculars', 'glass', 'jar', 'lens'
+    ],
+    msg: '⚠️ This item is made of <strong>silica glass</strong>. It will not degrade naturally, but can be remelted and recycled indefinitely.',
+    disposal: '🍾 <strong>Disposal:</strong> Place in designated glass container or bottle bank.'
+  },
+  paper_cardboard: {
+    name: 'Cellulose & Cardboard',
+    type: 'non',
+    emoji: '📦',
+    isBio: false,
+    co2Factor: 3.30,
+    decompYears: 0.25,
+    decompLabel: '~2–5 months (approx.)',
+    patterns: [
+      'carton', 'cardboard', 'packet', 'envelope', 'menu', 'book jacket',
+      'dust cover', 'comic book', 'book', 'paper towel', 'toilet tissue',
+      'toilet paper', 'newspaper', 'notebook', 'grocery bag', 'paper', 'crate'
+    ],
+    msg: '📄 This item is <strong>paper/cardboard</strong>. Segregate for municipal dry recycling to prevent deforestation.',
+    disposal: '📦 <strong>Disposal:</strong> Flatten and place in dry paper/cardboard recycling bin.'
+  },
+  e_waste: {
+    name: 'Electronic E-Waste',
+    type: 'ewaste',
+    emoji: '⚡',
+    isBio: false,
+    co2Factor: 1.20,
+    decompYears: 500,
+    decompLabel: '~500–1,000 years (approx.)',
+    patterns: [
+      'keyboard', 'typewriter', 'telephone', 'cellular', 'phone', 'cell', 'laptop',
+      'notebook computer', 'modem', 'mouse', 'monitor', 'screen', 'television', 'tv',
+      'remote', 'joystick', 'loudspeaker', 'speaker', 'microphone', 'cassette', 'player',
+      'hard disc', 'disk', 'printer', 'copier', 'clock', 'watch', 'camera', 'fan',
+      'blower', 'iron', 'toaster', 'microwave', 'vacuum', 'drill', 'plug', 'socket',
+      'switch', 'circuit', 'electronic', 'battery', 'radio', 'oscilloscope', 'ipod'
+    ],
+    msg: '⚠️ This item is <strong>electronic waste (E-Waste)</strong> containing heavy metals and circuit components. Non-biodegradable.',
+    disposal: '⚡ <strong>Disposal:</strong> Take to designated municipal E-Waste collection point or authorized electronics recycler.'
+  },
+  hazardous: {
+    name: 'Hazardous Household Waste',
+    type: 'hazardous',
+    emoji: '☣️',
+    isBio: false,
+    co2Factor: 0.80,
+    decompYears: 200,
+    decompLabel: 'Specialized Hazard Treatment Required',
+    patterns: [
+      'battery', 'accumulator', 'spray', 'aerosol', 'chemical', 'light bulb',
+      'fluorescent', 'oil filter', 'thermometer', 'syringe', 'needle', 'bleach',
+      'insecticide', 'pesticide', 'paint', 'varnish'
+    ],
+    msg: '☣️ This item contains <strong>hazardous materials</strong> that pose chemical, fire, or toxic risks to municipal workers and landfills.',
+    disposal: '☣️ <strong>Disposal:</strong> Take to authorized Household Hazardous Waste (HHW) drop-off facility. Never discard in normal trash.'
+  }
+};
+
+function matchPattern(name, patterns){
+  const nameClean = ' ' + name.toLowerCase().replace(/[,_-]/g, ' ') + ' ';
+  for(const p of patterns){
+    const pClean = p.toLowerCase();
+    if(pClean.includes(' ')){
+      if(nameClean.includes(pClean)) return true;
+    } else {
+      const parts = nameClean.trim().split(/\s+/);
+      if(parts.some(part => part === pClean || part.startsWith(pClean) || part.endsWith(pClean))) return true;
+    }
+  }
+  return false;
+}
+
+function getStreamForName(name){
+  for(const [streamKey, meta] of Object.entries(WASTE_TAXONOMY)){
+    if(matchPattern(name, meta.patterns)) return streamKey;
+  }
+  return null;
+}
+
+/* Realistic weight benchmark estimation based on EPA standard unit weights */
+function calculateRealisticWeight(className, streamKey) {
+  const low = (className || '').toLowerCase();
+  if (low.includes('water bottle') || low.includes('pop bottle') || low.includes('soda bottle')) {
+    return { weightKg: 0.025, note: 'Standard empty beverage bottle benchmark (~25g)' };
+  }
+  if (low.includes('water jug') || low.includes('bucket') || low.includes('pail')) {
+    return { weightKg: 0.120, note: 'Empty plastic container/jug benchmark (~120g)' };
+  }
+  if (low.includes('tin can') || low.includes('can opener') || low.includes('can')) {
+    return { weightKg: 0.015, note: 'Empty aluminum/tin can benchmark (~15g)' };
+  }
+  if (low.includes('beer bottle') || low.includes('wine bottle') || low.includes('whiskey')) {
+    return { weightKg: 0.280, note: 'Empty glass beverage bottle benchmark (~280g)' };
+  }
+  if (low.includes('glass') || low.includes('jar') || low.includes('goblet') || low.includes('mug')) {
+    return { weightKg: 0.220, note: 'Standard glassware/jar benchmark (~220g)' };
+  }
+  if (low.includes('cardboard') || low.includes('carton') || low.includes('crate')) {
+    return { weightKg: 0.180, note: 'Medium flattened cardboard carton benchmark (~180g)' };
+  }
+  if (low.includes('newspaper') || low.includes('envelope') || low.includes('paper towel') || low.includes('tissue')) {
+    return { weightKg: 0.015, note: 'Paper stationery/tissue benchmark (~15g)' };
+  }
+  if (low.includes('keyboard') || low.includes('typewriter')) {
+    return { weightKg: 0.350, note: 'Standard computer peripheral benchmark (~350g)' };
+  }
+  if (low.includes('cellular') || low.includes('phone') || low.includes('ipod') || low.includes('mouse')) {
+    return { weightKg: 0.150, note: 'Handheld electronic gadget benchmark (~150g)' };
+  }
+  if (low.includes('laptop') || low.includes('notebook')) {
+    return { weightKg: 1.400, note: 'Portable computer device benchmark (~1.4kg)' };
+  }
+  if (low.includes('battery') || low.includes('spray') || low.includes('bulb')) {
+    return { weightKg: 0.045, note: 'Small household hazardous item benchmark (~45g)' };
+  }
+  if (low.includes('banana')) {
+    return { weightKg: 0.060, note: 'Single discarded fruit peel benchmark (~60g)' };
+  }
+  if (low.includes('apple') || low.includes('orange') || low.includes('lemon')) {
+    return { weightKg: 0.080, note: 'Fruit scrap/core benchmark (~80g)' };
+  }
+  if (low.includes('vegetable') || low.includes('broccoli') || low.includes('cabbage') || low.includes('potato')) {
+    return { weightKg: 0.120, note: 'Vegetable culinary scraps benchmark (~120g)' };
+  }
+
+  const defaults = {
+    plastic: { weightKg: 0.030, note: 'Estimated plastic benchmark (~30g)' },
+    metal: { weightKg: 0.020, note: 'Estimated metal benchmark (~20g)' },
+    glass: { weightKg: 0.250, note: 'Estimated glass benchmark (~250g)' },
+    paper_cardboard: { weightKg: 0.050, note: 'Estimated paper benchmark (~50g)' },
+    organic_food: { weightKg: 0.090, note: 'Estimated organic scrap benchmark (~90g)' },
+    e_waste: { weightKg: 0.250, note: 'Estimated small e-waste benchmark (~250g)' },
+    hazardous: { weightKg: 0.050, note: 'Estimated hazardous item benchmark (~50g)' }
+  };
+  return defaults[streamKey] || { weightKg: null, note: 'Weight estimate not available' };
+}
+
+/* ============================================================
+   CLASSIFY — maps MobileNet output → genuine waste category
+   Implements non-waste rejection, quality gating, and 3-tier confidence
+============================================================ */
+function classify(preds, imageQuality = { pass: true, issue: null }){
+  if(!preds || preds.length === 0){
+    return {
+      type: 'unknown',
+      tier: 'low',
+      tierLabel: 'Low Confidence',
+      label: 'Unknown / Unable to Classify',
+      emoji: '❓',
+      stream: 'Uncertain / Unidentified',
+      objectConf: '0.0%',
+      conf: '0.0',
+      isBio: false,
+      preds: [],
+      material: 'Unidentified Object',
+      weightKg: null,
+      decompYears: null,
+      decompLabel: 'Not available',
+      co2AvoidedKg: 0,
+      msg: '❓ <strong>Unable to identify waste accurately:</strong> No detections returned from vision model.',
+      disposal: '⚠️ <strong>Recommendation:</strong> Retake image with better lighting and center the object.',
+      quality: imageQuality
+    };
+  }
+
+  // 1. Filter out all non-waste predictions from top detections list
+  const validWastePreds = preds.filter(p => !isNonWasteObject(p.className));
+  const topRawPred = preds[0];
+
+  // 2. Explicit Non-Waste Object Detection
+  if(isNonWasteObject(topRawPred.className) && topRawPred.probability >= 0.20){
+    const rawClean = topRawPred.className.split(',')[0].trim();
+    return {
+      type: 'non_waste',
+      tier: 'low',
+      tierLabel: 'Non-Waste Object',
+      label: 'Non-Waste Object Detected',
+      emoji: '🚫',
+      stream: 'Domestic / Non-Waste Object',
+      objectConf: `${(topRawPred.probability * 100).toFixed(1)}%`,
+      conf: `${(topRawPred.probability * 100).toFixed(1)}`,
+      isBio: false,
+      preds: validWastePreds,
+      rawItem: rawClean,
+      material: 'Non-Waste (' + rawClean + ')',
+      weightKg: null,
+      decompYears: null,
+      decompLabel: 'Not available',
+      co2AvoidedKg: 0,
+      msg: `🚫 <strong>Non-Waste Object Detected (${rawClean}):</strong> GreenMind is calibrated specifically for recyclable packaging, food scraps, and discarded waste items. Please aim the camera at a waste item.`,
+      disposal: 'ℹ️ <strong>Guidance:</strong> Only discarded materials, packaging, containers, and compostables should be classified.',
+      quality: imageQuality
+    };
+  }
+
+  // 3. Accumulate stream evidence from valid waste predictions
+  const streamScores = {
+    organic_food: 0,
+    plastic: 0,
+    metal: 0,
+    glass: 0,
+    paper_cardboard: 0,
+    e_waste: 0,
+    hazardous: 0
+  };
+
+  validWastePreds.forEach((p, rank) => {
+    const stream = getStreamForName(p.className);
+    if(stream && streamScores[stream] !== undefined){
+      const weight = 1.0 / (1.0 + rank * 0.4);
+      streamScores[stream] += p.probability * weight;
+    }
+  });
+
+  // Find best scoring stream
+  let bestKey = null, bestScore = -1;
+  for(const [k, score] of Object.entries(streamScores)){
+    if(score > bestScore){
+      bestScore = score;
+      bestKey = k;
+    }
+  }
+
+  const topWastePred = validWastePreds[0] || topRawPred;
+  const topProb = topWastePred ? topWastePred.probability : 0;
+  const topProbPct = (topProb * 100).toFixed(1);
+
+  // 4. Uncertainty & Quality Check Gate
+  // If image quality failed (blurry/dark) OR top probability is under 15% and best stream score < 0.10:
+  if(!imageQuality.pass || topProb < 0.15 || bestScore < 0.10 || !bestKey || bestScore === 0){
+    const issueReason = (!imageQuality.pass) ? imageQuality.message : 'Detections are weak or ambiguous';
+    return {
+      type: 'unknown',
+      tier: 'low',
+      tierLabel: 'Low Confidence',
+      label: 'Unknown / Unable to Classify',
+      emoji: '❓',
+      stream: 'Uncertain / Unidentified',
+      objectConf: `${topProbPct}%`,
+      conf: `${Math.max(topProb * 100, 10.0).toFixed(1)}`,
+      isBio: false,
+      preds: validWastePreds,
+      rawItem: topWastePred ? topWastePred.className.split(',')[0].trim() : 'Ambiguous',
+      material: 'Unidentified Material',
+      weightKg: null,
+      decompYears: null,
+      decompLabel: 'Not available',
+      co2AvoidedKg: 0,
+      msg: `❓ <strong>Unable to identify waste accurately:</strong> ${issueReason}. Please ensure adequate lighting, avoid reflections, and center a single waste item.`,
+      disposal: '⚠️ <strong>Recommendation:</strong> Inspect physical resin codes (♳–♹) or municipal sorting marks before placing in bins.',
+      quality: imageQuality
+    };
+  }
+
+  // 5. Calculate genuine material certainty
+  let totalScore = 0;
+  for(const s of Object.values(streamScores)) totalScore += s;
+  if(totalScore === 0) totalScore = 1.0;
+
+  const rawCertainty = (bestScore / totalScore) * 100;
+  const materialConf = Math.min(99.0, Math.max(topProb * 100, rawCertainty)).toFixed(1);
+  const streamMeta = WASTE_TAXONOMY[bestKey];
+
+  // 6. Confidence Tiering (High vs Medium)
+  let tier, tierLabel, labelPrefix;
+  if(parseFloat(materialConf) >= 65.0 && topProb >= 0.20){
+    tier = 'high';
+    tierLabel = 'High Confidence';
+    labelPrefix = '';
+  } else {
+    tier = 'medium';
+    tierLabel = 'Medium Confidence';
+    labelPrefix = 'Possible ';
+  }
+
+  let finalLabel = labelPrefix + (streamMeta.isBio ? 'Biodegradable' : (bestKey === 'e_waste' ? 'Electronic E-Waste' : (bestKey === 'hazardous' ? 'Hazardous Waste' : 'Non-Biodegradable')));
+
+  // Realistic weight estimation based on detected object
+  const weightEst = calculateRealisticWeight(topWastePred.className, bestKey);
+
+  return {
+    type: streamMeta.type,
+    tier: tier,
+    tierLabel: tierLabel,
+    label: finalLabel,
+    emoji: streamMeta.emoji,
+    stream: streamMeta.name,
+    objectConf: `${topProbPct}%`,
+    conf: materialConf,
+    isBio: streamMeta.isBio,
+    preds: validWastePreds,
+    rawItem: topWastePred.className.split(',')[0].trim(),
+    material: streamMeta.name,
+    weightKg: weightEst.weightKg,
+    weightNote: weightEst.note,
+    decompYears: streamMeta.decompYears,
+    decompLabel: streamMeta.decompLabel,
+    co2AvoidedKg: weightEst.weightKg ? weightEst.weightKg * streamMeta.co2Factor : 0,
+    msg: tier === 'medium'
+      ? `⚠️ <strong>Possible classification – verify manually:</strong> The AI detected traits of <strong>${streamMeta.name}</strong> (${materialConf}% confidence). Please verify material markings before final disposal.`
+      : streamMeta.msg,
+    disposal: streamMeta.disposal,
+    quality: imageQuality
   };
 }
 
 /* ============================================================
    BUILD RESULT HTML
+   Displays honest metrics, tier badges, quality banners & waste-only detections
 ============================================================ */
 function buildResult(r){
-  const topN = r.preds.slice(0,5);
-  const predsHtml = topN.map(p=>{
-    const nm   = p.className.split(',')[0].trim();
-    const lo   = nm.toLowerCase();
-    const bio  = BIO_KW.some(k=>lo.includes(k));
-    const tag  = bio ? '<span class="pred-tag bio">♻️ Bio</span>' : '<span class="pred-tag non">🗑 Non</span>';
-    return `<div class="pred-item">
-      <span class="pred-name">${nm}</span>${tag}
-      <span class="pred-pct">${(p.probability*100).toFixed(1)}%</span>
-    </div>`;
-  }).join('');
+  const validPreds = (r.preds || []).slice(0, 5);
+  let predsHtml = '';
 
-  const decompStr = r.decompYears < 1
-    ? (r.decompYears * 12).toFixed(0) + ' months'
-    : r.decompYears + ' years';
+  if(validPreds.length === 0){
+    predsHtml = '<div class="no-preds-notice">No recognized waste categories found in candidate predictions.</div>';
+  } else {
+    predsHtml = validPreds.map(p=>{
+      const nm   = p.className.split(',')[0].trim();
+      const stream = getStreamForName(p.className);
+      let tag = '';
+      if(stream === 'organic_food'){
+        tag = '<span class="pred-tag bio">🌱 Bio</span>';
+      } else if(stream === 'e_waste'){
+        tag = '<span class="pred-tag ewaste">⚡ E-Waste</span>';
+      } else if(stream === 'plastic'){
+        tag = '<span class="pred-tag plastic">🧴 Plastic</span>';
+      } else if(stream === 'metal'){
+        tag = '<span class="pred-tag metal">🥫 Metal</span>';
+      } else if(stream === 'glass'){
+        tag = '<span class="pred-tag glass">🍾 Glass</span>';
+      } else if(stream === 'paper_cardboard'){
+        tag = '<span class="pred-tag paper">📦 Paper</span>';
+      } else if(stream === 'hazardous'){
+        tag = '<span class="pred-tag hazardous">☣️ Hazardous</span>';
+      } else {
+        tag = '<span class="pred-tag unknown">❓ Other</span>';
+      }
+      return `<div class="pred-item">
+        <span class="pred-name">${nm}</span>${tag}
+        <span class="pred-pct">${(p.probability*100).toFixed(1)}%</span>
+      </div>`;
+    }).join('');
+  }
+
+  const weightStr = (r.weightKg !== null && r.weightKg !== undefined)
+    ? `${(r.weightKg * 1000).toFixed(0)} g`
+    : 'Not available';
+
+  const co2Str = (r.co2AvoidedKg && r.co2AvoidedKg > 0)
+    ? `+${r.co2AvoidedKg.toFixed(3)} kg`
+    : '0.000 kg';
+
+  const qualityHtml = (r.quality && !r.quality.pass)
+    ? `<div class="quality-alert ${r.quality.issue}">
+        <span>📷</span>
+        <div><strong>Image Quality Notice:</strong> ${r.quality.message}</div>
+      </div>`
+    : '';
 
   return `
     <div class="res-head">
       <span class="res-emoji">${r.emoji}</span>
       <div class="res-title-wrap">
         <div class="res-title">${r.label}</div>
-        <div class="res-subtitle">AI Classification · ${r.conf}% confidence</div>
+        <div class="res-subtitle">Object Match: ${r.objectConf} · Stream Certainty: ${r.conf}% · ${r.tierLabel}</div>
       </div>
     </div>
     <div class="res-body">
+      ${qualityHtml}
       <div class="conf-row">
-        <span style="color:var(--ink-soft);font-size:.78rem;font-weight:600">Confidence</span>
+        <div style="display:flex;align-items:center;gap:.5rem">
+          <span style="color:var(--ink-soft);font-size:.78rem;font-weight:600">Material Certainty</span>
+          <span class="conf-tier-badge ${r.tier}">${r.tierLabel}</span>
+        </div>
         <span class="conf-pct">${r.conf}%</span>
       </div>
       <div class="bar"><div class="bar-inner" data-w="${r.conf}%"></div></div>
@@ -2412,20 +2948,21 @@ function buildResult(r){
           <div class="eco-tel-val">${r.material}</div>
         </div>
         <div class="eco-tel-item">
-          <div class="eco-tel-lbl">⚖️ Est. Weight</div>
-          <div class="eco-tel-val">${(r.weightKg * 1000).toFixed(0)} g</div>
+          <div class="eco-tel-lbl">⚖️ Estimated Weight (approx.)</div>
+          <div class="eco-tel-val">${weightStr}</div>
         </div>
         <div class="eco-tel-item">
-          <div class="eco-tel-lbl">⏳ Decomp. Lifespan</div>
-          <div class="eco-tel-val">${decompStr}</div>
+          <div class="eco-tel-lbl">⏳ Approx. Decomp. Lifespan</div>
+          <div class="eco-tel-val">${r.decompLabel || 'Not available'}</div>
         </div>
         <div class="eco-tel-item">
           <div class="eco-tel-lbl">🌍 CO₂e Avoided</div>
-          <div class="eco-tel-val ${r.type}">+${r.co2AvoidedKg.toFixed(3)} kg</div>
+          <div class="eco-tel-val ${r.type}">${co2Str}</div>
         </div>
       </div>
+      <div class="eco-footnote">* Weight and environmental metrics are modeled category benchmarks (EPA WARM). Physical scales are required for certified weights.</div>
 
-      <div class="preds-head">Top Detections</div>
+      <div class="preds-head" style="margin-top:1.25rem">Candidate Waste Detections</div>
       ${predsHtml}
       <div class="disposal">${r.disposal}</div>
     </div>`;
@@ -2823,6 +3360,10 @@ async function liveScan(){
 }
 
 /* Core Live Classifier (Direct Video classification via WebGL) */
+let _liveBuffer = [];
+let _lastAutoLoggedStream = null;
+let _lastAutoLoggedTime = 0;
+
 async function runLiveInference(isContinuous = false){
   const vid = document.getElementById('liveVid');
   if(!model){
@@ -2844,26 +3385,67 @@ async function runLiveInference(isContinuous = false){
   }
 
   try{
-    // High-performance direct classification from HTMLVideoElement
-    const preds = await predict(vid);
-    const result = classify(preds);
+    // Center-crop video frame to 224x224 input canvas matching 4:3 viewfinder
+    let predInput = vid;
+    if(vid.videoWidth > 0 && vid.videoHeight > 0){
+      if(!window._liveInferenceCanvas){
+        window._liveInferenceCanvas = document.createElement('canvas');
+        window._liveInferenceCanvas.width = 224;
+        window._liveInferenceCanvas.height = 224;
+      }
+      const lcv = window._liveInferenceCanvas;
+      const lctx = lcv.getContext('2d');
+      const vw = vid.videoWidth, vh = vid.videoHeight;
+      const targetAspect = 4 / 3;
+      let sx = 0, sy = 0, sw = vw, sh = vh;
+      if(vw / vh > targetAspect){
+        sw = Math.round(vh * targetAspect);
+        sx = Math.round((vw - sw) / 2);
+      } else {
+        sh = Math.round(vw / targetAspect);
+        sy = Math.round((vh - sh) / 2);
+      }
+      lctx.drawImage(vid, sx, sy, sw, sh, 0, 0, 224, 224);
+      predInput = lcv;
+    }
+
+    const quality = analyzeImageQuality(predInput);
+    const preds = await predict(predInput);
+    const result = classify(preds, quality);
 
     // Update Live HUD overlay badge on video
     const hud = document.getElementById('liveHud');
     const hudText = document.getElementById('liveHudText');
     if(hud && hudText){
       hud.className = `live-hud ${result.type}`;
-      const topName = result.preds[0]?.className.split(',')[0].trim() || result.label;
+      const topName = (result.preds && result.preds[0]) ? result.preds[0].className.split(',')[0].trim() : result.label;
       hudText.innerHTML = `${result.emoji} <strong>${result.label}</strong> · ${topName} (${result.conf}%)`;
     }
 
     if(isContinuous){
-      // Smooth result update without jarring sounds every frame
+      // Stability window: maintain buffer of 3 inferences to prevent jitter
+      _liveBuffer.push(result.stream);
+      if(_liveBuffer.length > 3) _liveBuffer.shift();
+
+      const streamCounts = {};
+      _liveBuffer.forEach(s => { streamCounts[s] = (streamCounts[s] || 0) + 1; });
+      let stableStream = result.stream;
+      for(const [s, cnt] of Object.entries(streamCounts)){
+        if(cnt >= 2) stableStream = s;
+      }
+
       showLiveResultQuiet(result);
-      if(lastContinuousType !== result.type && parseFloat(result.conf) >= 70){
-        lastContinuousType = result.type;
+
+      // Auto-record only when: high confidence, quality passed, not non-waste/unknown, and cooldown passed
+      const nowMs = Date.now();
+      const isCooldownPassed = (nowMs - _lastAutoLoggedTime) > 8000;
+      const isDifferentStream = _lastAutoLoggedStream !== stableStream;
+
+      if(result.tier === 'high' && result.type !== 'unknown' && result.type !== 'non_waste' && quality.pass && (isDifferentStream || isCooldownPassed)){
+        _lastAutoLoggedStream = stableStream;
+        _lastAutoLoggedTime = nowMs;
         playChime(result.type);
-        addHistory(result);
+        addHistory(result, 'Live Verified');
       }
     }else{
       // Manual scan: chime, bar animation, and history log
@@ -2938,11 +3520,23 @@ async function snapCapture(){
     setTimeout(() => fl.className = 'flash', 400);
   }
 
-  // 2. Capture video frame to canvas at native resolution
-  cv.width = vid.videoWidth;
-  cv.height = vid.videoHeight;
+  // 2. Capture video frame to canvas with 4:3 center-crop matching viewfinder
+  const vw = vid.videoWidth;
+  const vh = vid.videoHeight;
+  const targetAspect = 4 / 3;
+  let sx = 0, sy = 0, sw = vw, sh = vh;
+  if(vw / vh > targetAspect){
+    sw = Math.round(vh * targetAspect);
+    sx = Math.round((vw - sw) / 2);
+  } else {
+    sh = Math.round(vw / targetAspect);
+    sy = Math.round((vh - sh) / 2);
+  }
+
+  cv.width = sw;
+  cv.height = sh;
   const ctx = cv.getContext('2d');
-  ctx.drawImage(vid, 0, 0, cv.width, cv.height);
+  ctx.drawImage(vid, sx, sy, sw, sh, 0, 0, sw, sh);
 
   // 3. Freeze view: show canvas, hide video (stream remains warm!)
   cv.style.display = 'block';
@@ -2955,13 +3549,33 @@ async function snapCapture(){
   document.getElementById('btnSnapFlip').style.display = 'none';
   document.getElementById('btnSnapMirror').style.display = 'none';
 
-  // 5. Run AI Classification
+  // 5. Image Quality Pre-check (Blur, Light, Glare)
+  const quality = analyzeImageQuality(cv);
+  const qBanner = document.getElementById('snapQualityBanner');
+  if(qBanner){
+    if(!quality.pass){
+      qBanner.className = `quality-banner on ${quality.issue}`;
+      document.getElementById('snapQBIcon').textContent = quality.issue === 'blurry' ? '🌫️' : (quality.issue === 'dark' ? '🌑' : '☀️');
+      document.getElementById('snapQBTitle').textContent = quality.issue === 'blurry' ? 'Blurry Photo Detected' : (quality.issue === 'dark' ? 'Low Lighting Detected' : 'High Glare Detected');
+      document.getElementById('snapQBMsg').textContent = quality.message;
+      qBanner.style.display = 'flex';
+    } else {
+      qBanner.className = 'quality-banner on pass';
+      document.getElementById('snapQBIcon').textContent = '✅';
+      document.getElementById('snapQBTitle').textContent = 'Image Quality Verified';
+      document.getElementById('snapQBMsg').textContent = 'Sharp focus & balanced lighting.';
+      qBanner.style.display = 'flex';
+      setTimeout(() => { if(qBanner) qBanner.style.display = 'none'; }, 2400);
+    }
+  }
+
+  // 6. Run AI Classification
   document.getElementById('loaderSnap').classList.add('on');
   document.getElementById('resSnap').classList.remove('on');
 
   try{
     const preds = await predict(cv);
-    const result = classify(preds);
+    const result = classify(preds, quality);
 
     // Save image for download and thumbnail
     lastCapturedDataUrl = cv.toDataURL('image/jpeg', 0.92);
@@ -2979,6 +3593,8 @@ async function snapCapture(){
 function snapRetake(){
   const vid = document.getElementById('snapVid');
   const cv  = document.getElementById('snapCanvas');
+  const qBanner = document.getElementById('snapQualityBanner');
+  if(qBanner) qBanner.style.display = 'none';
 
   // Return to live feed in 0ms!
   cv.style.display = 'none';
@@ -3161,15 +3777,46 @@ async function upClassify(){
   const p = document.getElementById('upPreview');
   if(!p.src || p.src===location.href){ alert('Please upload an image.'); return; }
   if(!model){ alert('AI model loading…'); return; }
+
+  // Analyze quality of uploaded image
+  const tempCv = document.createElement('canvas');
+  tempCv.width = p.naturalWidth || p.width || 320;
+  tempCv.height = p.naturalHeight || p.height || 240;
+  const tctx = tempCv.getContext('2d');
+  tctx.drawImage(p, 0, 0, tempCv.width, tempCv.height);
+  const quality = analyzeImageQuality(tempCv);
+
+  const upBanner = document.getElementById('upQualityBanner');
+  if(upBanner){
+    if(!quality.pass){
+      upBanner.className = `quality-banner on ${quality.issue}`;
+      document.getElementById('upQBIcon').textContent = quality.issue === 'blurry' ? '🌫️' : (quality.issue === 'dark' ? '🌑' : '☀️');
+      document.getElementById('upQBTitle').textContent = quality.issue === 'blurry' ? 'Blurry Photo Detected' : (quality.issue === 'dark' ? 'Low Lighting Detected' : 'High Glare Detected');
+      document.getElementById('upQBMsg').textContent = quality.message;
+      upBanner.style.display = 'flex';
+    } else {
+      upBanner.className = 'quality-banner on pass';
+      document.getElementById('upQBIcon').textContent = '✅';
+      document.getElementById('upQBTitle').textContent = 'Image Quality Verified';
+      document.getElementById('upQBMsg').textContent = 'Sharp focus & balanced lighting.';
+      upBanner.style.display = 'flex';
+      setTimeout(() => { if(upBanner) upBanner.style.display = 'none'; }, 2400);
+    }
+  }
+
   document.getElementById('loaderUp').classList.add('on');
   document.getElementById('resUp').classList.remove('on');
   try{
     const preds = await predict(p);
-    showResult('resUp', classify(preds));
+    const result = classify(preds, quality);
+    result.thumbUrl = p.src;
+    showResult('resUp', result);
   }catch(e){ alert('Error: '+e.message); console.error(e); }
   finally{ document.getElementById('loaderUp').classList.remove('on'); }
 }
 function upClear(){
+  const upBanner = document.getElementById('upQualityBanner');
+  if(upBanner) upBanner.style.display = 'none';
   document.getElementById('upPreview').style.display='none';
   document.getElementById('upPreview').src='';
   document.getElementById('dropZone').style.display='';
@@ -3258,10 +3905,21 @@ function resetPortalToStartingState(){
   }
 }
 
-function addHistory(r){
+function addHistory(r, qualityStatus = 'Verified'){
+  // Duplicate scan check: if scanned within 6 seconds with same item name and type, skip logging
   const now = new Date();
+  if(history.length > 0){
+    const last = history[0];
+    const diffSec = (now.getTime() - new Date(last.timestamp).getTime()) / 1000;
+    const currentName = (r.preds && r.preds[0]) ? r.preds[0].className.split(',')[0].trim() : (r.rawItem || '');
+    if(diffSec < 6 && last.label === r.label && last.item === currentName){
+      console.log('Duplicate scan throttled (< 6s)');
+      return;
+    }
+  }
+
   const time = now.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
-  const topName = (r.preds && r.preds[0]) ? r.preds[0].className.split(',')[0].trim() : '';
+  const topName = (r.preds && r.preds[0]) ? r.preds[0].className.split(',')[0].trim() : (r.rawItem || '');
   history.unshift({
     scanId: 'GM-' + (1000 + history.length + 1),
     timestamp: now.toISOString(),
@@ -3269,16 +3927,20 @@ function addHistory(r){
     label: r.label,
     item: topName,
     material: r.material || 'General Waste',
-    weightKg: r.weightKg || 0.080,
-    decompYears: r.decompYears || 50,
-    co2AvoidedKg: r.co2AvoidedKg || 0.050,
+    weightKg: r.weightKg,
+    decompYears: r.decompYears,
+    co2AvoidedKg: r.co2AvoidedKg || 0,
     emoji: r.emoji,
     conf: r.conf,
+    tier: r.tier || 'high',
+    qualityStatus: qualityStatus,
+    isDemo: false,
     time: time,
     thumbUrl: r.thumbUrl || null
   });
   saveUserPortalData();
   renderHistory();
+  updateStats();
 }
 
 function renderHistory(recordsToRender = null){
@@ -3293,13 +3955,22 @@ function renderHistory(recordsToRender = null){
   list.innerHTML = records.slice(0,30).map(h=>{
     const thumbHtml = h.thumbUrl
       ? `<img src="${h.thumbUrl}" alt="Photo" style="width:100%;height:100%;object-fit:cover;border-radius:var(--r-sm);"/>`
-      : h.emoji;
-    const weightDisplay = (h.weightKg * 1000).toFixed(0) + 'g';
+      : (h.emoji || '📦');
+    const weightDisplay = (h.weightKg !== null && h.weightKg !== undefined)
+      ? (h.weightKg * 1000).toFixed(0) + 'g'
+      : 'No weight';
+    const demoTag = h.isDemo ? `<span class="h-demo-tag">DEMO</span>` : '';
+    const qualityTag = (h.qualityStatus && h.qualityStatus !== 'Verified')
+      ? `<span class="h-quality-tag">${h.qualityStatus}</span>`
+      : '';
     return `
-      <div class="h-item ${h.type}">
+      <div class="h-item ${h.type || 'non'}">
         <div class="h-thumb">${thumbHtml}</div>
         <div class="h-info">
-          <div class="h-label"><span style="font-family:monospace;font-size:.78rem;opacity:.7">${h.scanId}</span> · ${h.label}${h.item ? ' · ' + h.item : ''}</div>
+          <div class="h-label">
+            <span style="font-family:monospace;font-size:.78rem;opacity:.7">${h.scanId}</span> · ${h.label}${h.item ? ' · ' + h.item : ''}
+            ${demoTag}${qualityTag}
+          </div>
           <div class="h-detail">${h.material} · ${weightDisplay} · ${h.conf}% conf · ${h.time}</div>
         </div>
         <span class="h-badge">${h.conf}%</span>
@@ -3323,6 +3994,7 @@ function clearHistory(){
 ============================================================ */
 let activeFilterMaterial = 'all';
 let activeFilterConfidence = 50;
+let activeFilterScope = 'all'; // 'all', 'real_only', 'demo_only'
 
 function updateConfSlider(val){
   activeFilterConfidence = parseInt(val, 10);
@@ -3337,13 +4009,17 @@ function applyDataFilters(){
   const slider = document.getElementById('filterConfidence');
   if(slider) activeFilterConfidence = parseInt(slider.value, 10);
 
+  const scopeSel = document.getElementById('filterScope');
+  if(scopeSel) activeFilterScope = scopeSel.value;
+
   const filtered = getFilteredHistory();
 
   // Update Readout text
   const readout = document.getElementById('filterReadout');
   if(readout){
     const pct = history.length > 0 ? Math.round((filtered.length / history.length) * 100) : 0;
-    readout.innerHTML = `Showing <strong>${filtered.length}</strong> of <strong>${history.length}</strong> records (${pct}%)`;
+    const scopeLabel = activeFilterScope === 'real_only' ? 'Live Scans' : (activeFilterScope === 'demo_only' ? 'Demo Data' : 'All Records');
+    readout.innerHTML = `Showing <strong>${filtered.length}</strong> of <strong>${history.length}</strong> (${scopeLabel})`;
   }
 
   // Update Charts, List, and Stats with filtered slice
@@ -3358,10 +4034,14 @@ function getFilteredHistory(){
     const confNum = parseFloat(h.conf) || 0;
     if(confNum < activeFilterConfidence) return false;
 
-    // 2. Material Stream filter
+    // 2. Demo vs Real scope filter
+    if(activeFilterScope === 'real_only' && h.isDemo) return false;
+    if(activeFilterScope === 'demo_only' && !h.isDemo) return false;
+
+    // 3. Material Stream filter
     if(activeFilterMaterial === 'all') return true;
     if(activeFilterMaterial === 'bio_only') return h.type === 'bio';
-    if(activeFilterMaterial === 'non_only') return h.type === 'non';
+    if(activeFilterMaterial === 'non_only') return h.type !== 'bio';
 
     const mat = (h.material || '').toLowerCase();
     if(activeFilterMaterial === 'Plastic') return mat.includes('plastic');
@@ -3369,6 +4049,8 @@ function getFilteredHistory(){
     if(activeFilterMaterial === 'Metal') return mat.includes('metal') || mat.includes('aluminum');
     if(activeFilterMaterial === 'Paper') return mat.includes('paper') || mat.includes('cellulose');
     if(activeFilterMaterial === 'Glass') return mat.includes('glass');
+    if(activeFilterMaterial === 'EWaste') return mat.includes('electronic') || mat.includes('e-waste');
+    if(activeFilterMaterial === 'Hazardous') return mat.includes('hazardous');
 
     return true;
   });
@@ -3377,10 +4059,17 @@ function getFilteredHistory(){
 function resetDataFilters(){
   activeFilterMaterial = 'all';
   activeFilterConfidence = 50;
+  activeFilterScope = 'all';
+
   const sel = document.getElementById('filterMaterial');
   if(sel) sel.value = 'all';
+
+  const scopeSel = document.getElementById('filterScope');
+  if(scopeSel) scopeSel.value = 'all';
+
   const slider = document.getElementById('filterConfidence');
   if(slider) slider.value = 50;
+
   const confVal = document.getElementById('filterConfVal');
   if(confVal) confVal.textContent = '≥ 50%';
 
@@ -3409,7 +4098,10 @@ function exportHistoryCSV(){
     'item_name',
     'waste_category',
     'material_stream',
+    'confidence_tier',
     'confidence_pct',
+    'quality_status',
+    'is_demo',
     'estimated_weight_grams',
     'estimated_weight_kg',
     'decomposition_years',
@@ -3418,25 +4110,51 @@ function exportHistoryCSV(){
   ];
 
   const rows = records.map(h => {
-    const action = h.type === 'bio'
-      ? 'Compost or organic bio-waste processing'
-      : 'Segregate for municipal recycling stream';
+    let action = 'Segregate for municipal sorting and disposal';
+    if(h.type === 'bio') {
+      action = 'Compost or organic bio-waste processing';
+    } else if(h.type === 'ewaste') {
+      action = 'E-Waste drop-off or authorized electrical recycling center';
+    } else if(h.type === 'hazardous') {
+      action = 'Hazardous waste containment - do not place in general trash';
+    } else if(h.type === 'non_waste') {
+      action = 'Non-waste object - rejected by AI classification';
+    } else {
+      action = 'Segregate for municipal recycling stream';
+    }
+
+    const weightGrams = (typeof h.weightKg === 'number' && !isNaN(h.weightKg))
+      ? (h.weightKg * 1000).toFixed(0)
+      : 'N/A';
+    const weightKgStr = (typeof h.weightKg === 'number' && !isNaN(h.weightKg))
+      ? h.weightKg.toFixed(3)
+      : 'N/A';
+    const decompStr = (typeof h.decompYears === 'number' && !isNaN(h.decompYears))
+      ? h.decompYears.toFixed(2)
+      : 'N/A';
+    const co2Str = (typeof h.co2AvoidedKg === 'number' && !isNaN(h.co2AvoidedKg))
+      ? h.co2AvoidedKg.toFixed(3)
+      : '0.000';
+
     return [
       escapeCSV(h.scanId),
       escapeCSV(h.timestamp),
       escapeCSV(h.item || h.label),
-      escapeCSV(h.type === 'bio' ? 'biodegradable' : 'non-biodegradable'),
+      escapeCSV(h.label || (h.type === 'bio' ? 'biodegradable' : 'non-biodegradable')),
       escapeCSV(h.material),
+      escapeCSV(h.tier || 'medium'),
       escapeCSV(h.conf),
-      escapeCSV((h.weightKg * 1000).toFixed(0)),
-      escapeCSV(h.weightKg.toFixed(3)),
-      escapeCSV(h.decompYears.toFixed(2)),
-      escapeCSV(h.co2AvoidedKg.toFixed(3)),
+      escapeCSV(h.qualityStatus || 'Verified'),
+      escapeCSV(h.isDemo ? 'true' : 'false'),
+      escapeCSV(weightGrams),
+      escapeCSV(weightKgStr),
+      escapeCSV(decompStr),
+      escapeCSV(co2Str),
       escapeCSV(action)
     ].join(',');
   });
 
-  const filterSuffix = (activeFilterMaterial !== 'all' || activeFilterConfidence > 50) ? '_filtered' : '';
+  const filterSuffix = (activeFilterMaterial !== 'all' || activeFilterConfidence > 50 || activeFilterScope !== 'all') ? '_filtered' : '';
   const csvContent = [headers.join(','), ...rows].join('\r\n');
   downloadBlob(csvContent, `greenmind_waste_telemetry${filterSuffix}_${formatDateFile(new Date())}.csv`, 'text/csv;charset=utf-8;');
 }
@@ -3450,13 +4168,14 @@ function exportHistoryJSON(){
 
   const exportPayload = {
     dataset_name: "GreenMind Smart Waste Telemetry & Environmental Impact Logs",
-    version: "2.1.0",
-    schema: "tabular-normalized-v1",
+    version: "2.2.0",
+    schema: "tabular-normalized-v2",
     exported_at: new Date().toISOString(),
     total_records: records.length,
     active_filters: {
       material_stream: activeFilterMaterial,
-      min_confidence_pct: activeFilterConfidence
+      min_confidence_pct: activeFilterConfidence,
+      data_scope: activeFilterScope
     },
     aggregate_summary: {
       total_scans: stats.total,
@@ -3472,15 +4191,19 @@ function exportHistoryJSON(){
       timestamp: h.timestamp,
       item: h.item || h.label,
       category: h.type,
+      label: h.label,
       material: h.material,
+      confidence_tier: h.tier || 'medium',
       confidence_pct: parseFloat(h.conf),
-      weight_kg: h.weightKg,
-      decomposition_years: h.decompYears,
-      co2e_avoided_kg: h.co2AvoidedKg
+      quality_status: h.qualityStatus || 'Verified',
+      is_demo: !!h.isDemo,
+      weight_kg: (typeof h.weightKg === 'number' && !isNaN(h.weightKg)) ? h.weightKg : null,
+      decomposition_years: (typeof h.decompYears === 'number' && !isNaN(h.decompYears)) ? h.decompYears : null,
+      co2e_avoided_kg: (typeof h.co2AvoidedKg === 'number' && !isNaN(h.co2AvoidedKg)) ? h.co2AvoidedKg : 0
     }))
   };
 
-  const filterSuffix = (activeFilterMaterial !== 'all' || activeFilterConfidence > 50) ? '_filtered' : '';
+  const filterSuffix = (activeFilterMaterial !== 'all' || activeFilterConfidence > 50 || activeFilterScope !== 'all') ? '_filtered' : '';
   const jsonContent = JSON.stringify(exportPayload, null, 2);
   downloadBlob(jsonContent, `greenmind_waste_telemetry${filterSuffix}_${formatDateFile(new Date())}.json`, 'application/json');
 }
@@ -3515,14 +4238,14 @@ function formatDateFile(d){
 /* Sample pre-calibrated telemetry dataset generator */
 function loadSampleTelemetry(){
   const demoSamples = [
-    { item: 'water bottle', type: 'non', label: 'Non-Biodegradable', emoji: '🥤', conf: '96.4', material: 'Synthetic Polymers (Plastic)', weightKg: 0.035, decompYears: 450, co2AvoidedKg: 0.095 },
-    { item: 'banana peel', type: 'bio', label: 'Biodegradable', emoji: '🍌', conf: '94.8', material: 'Organic Food & Scraps', weightKg: 0.120, decompYears: 0.08, co2AvoidedKg: 0.085 },
-    { item: 'soda can', type: 'non', label: 'Non-Biodegradable', emoji: '🥫', conf: '97.2', material: 'Metals & Aluminum', weightKg: 0.018, decompYears: 200, co2AvoidedKg: 0.180 },
-    { item: 'cardboard box', type: 'bio', label: 'Biodegradable', emoji: '📦', conf: '91.6', material: 'Cellulose & Paper', weightKg: 0.220, decompYears: 0.25, co2AvoidedKg: 0.110 },
-    { item: 'apple core', type: 'bio', label: 'Biodegradable', emoji: '🍎', conf: '95.3', material: 'Organic Food & Scraps', weightKg: 0.090, decompYears: 0.08, co2AvoidedKg: 0.085 },
-    { item: 'coffee cup', type: 'non', label: 'Non-Biodegradable', emoji: '☕', conf: '88.5', material: 'Synthetic Polymers (Plastic)', weightKg: 0.025, decompYears: 450, co2AvoidedKg: 0.095 },
-    { item: 'glass bottle', type: 'non', label: 'Non-Biodegradable', emoji: '🍾', conf: '94.0', material: 'Silica Glass', weightKg: 0.280, decompYears: 1000, co2AvoidedKg: 0.070 },
-    { item: 'orange peel', type: 'bio', label: 'Biodegradable', emoji: '🍊', conf: '93.2', material: 'Organic Food & Scraps', weightKg: 0.080, decompYears: 0.08, co2AvoidedKg: 0.085 }
+    { item: 'water bottle', type: 'non', label: 'Non-Biodegradable', emoji: '🧴', conf: '96.4', material: 'Synthetic Polymers (Plastic)', weightKg: 0.035, decompYears: 450, co2AvoidedKg: 0.095 },
+    { item: 'banana peel', type: 'bio', label: 'Biodegradable', emoji: '🍌', conf: '94.8', material: 'Organic Compostable Food & Garden', weightKg: 0.120, decompYears: 0.08, co2AvoidedKg: 0.085 },
+    { item: 'soda can', type: 'non', label: 'Non-Biodegradable', emoji: '🥫', conf: '97.2', material: 'Metals & Recyclable Alloys', weightKg: 0.018, decompYears: 200, co2AvoidedKg: 0.180 },
+    { item: 'computer keyboard', type: 'ewaste', label: 'Electronic E-Waste', emoji: '⚡', conf: '98.5', material: 'Electronic E-Waste', weightKg: 0.350, decompYears: 500, co2AvoidedKg: 0.420 },
+    { item: 'cardboard box', type: 'non', label: 'Non-Biodegradable', emoji: '📦', conf: '91.6', material: 'Cellulose & Cardboard', weightKg: 0.220, decompYears: 0.25, co2AvoidedKg: 0.110 },
+    { item: 'apple core', type: 'bio', label: 'Biodegradable', emoji: '🍎', conf: '95.3', material: 'Organic Compostable Food & Garden', weightKg: 0.090, decompYears: 0.08, co2AvoidedKg: 0.085 },
+    { item: 'glass bottle', type: 'non', label: 'Non-Biodegradable', emoji: '🍾', conf: '94.0', material: 'Silica Glass & Containerware', weightKg: 0.280, decompYears: 1000, co2AvoidedKg: 0.070 },
+    { item: 'orange peel', type: 'bio', label: 'Biodegradable', emoji: '🍊', conf: '93.2', material: 'Organic Compostable Food & Garden', weightKg: 0.080, decompYears: 0.08, co2AvoidedKg: 0.085 }
   ];
 
   demoSamples.forEach((s, i) => {
@@ -3539,6 +4262,9 @@ function loadSampleTelemetry(){
       co2AvoidedKg: s.co2AvoidedKg,
       emoji: s.emoji,
       conf: s.conf,
+      tier: 'high',
+      qualityStatus: 'Demo Verified',
+      isDemo: true,
       time: d.toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' }),
       thumbUrl: null
     });
@@ -3558,14 +4284,22 @@ function updateStats(subset = null){
   const records = subset || getFilteredHistory();
   stats.total = records.length;
   stats.bio   = records.filter(h=>h.type==='bio').length;
-  stats.non   = records.filter(h=>h.type==='non').length;
+  stats.non   = records.filter(h=>h.type!=='bio').length;
 
-  const totalWeight = records.reduce((sum, h) => sum + (h.weightKg || 0.08), 0);
-  const totalCo2 = records.reduce((sum, h) => sum + (h.co2AvoidedKg || 0.05), 0);
-  const avgDecomp = stats.total > 0
-    ? (records.reduce((sum, h) => sum + (h.decompYears || 50), 0) / stats.total)
+  const validWeights = records.filter(h => typeof h.weightKg === 'number' && !isNaN(h.weightKg) && h.weightKg > 0);
+  const totalWeight = validWeights.reduce((sum, h) => sum + h.weightKg, 0);
+
+  const validCo2 = records.filter(h => typeof h.co2AvoidedKg === 'number' && !isNaN(h.co2AvoidedKg));
+  const totalCo2 = validCo2.reduce((sum, h) => sum + h.co2AvoidedKg, 0);
+
+  const validDecomp = records.filter(h => typeof h.decompYears === 'number' && !isNaN(h.decompYears) && h.decompYears > 0);
+  const avgDecomp = validDecomp.length > 0
+    ? (validDecomp.reduce((sum, h) => sum + h.decompYears, 0) / validDecomp.length)
     : 0;
-  const divertRate = stats.total > 0 ? ((stats.bio / stats.total) * 100) : 0;
+
+  // Diversion rate = (biodegradable + recyclables) / total valid waste
+  const recyclableCount = records.filter(h => ['bio', 'ewaste'].includes(h.type) || (h.type === 'non' && !h.label?.toLowerCase().includes('landfill'))).length;
+  const divertRate = stats.total > 0 ? ((recyclableCount / stats.total) * 100) : 0;
 
   stats.weight = totalWeight;
   stats.co2 = totalCo2;
@@ -3583,8 +4317,10 @@ function updateStats(subset = null){
   const elDecomp = document.getElementById('stDecomp');
   const elRate = document.getElementById('stRate');
 
-  if(elCo2) elCo2.textContent = totalCo2.toFixed(3) + ' kg';
-  if(elWeight) elWeight.textContent = totalWeight.toFixed(2) + ' kg';
+  if(elCo2) elCo2.textContent = totalCo2 > 0 ? totalCo2.toFixed(3) + ' kg' : '0.000 kg';
+  if(elWeight) elWeight.textContent = totalWeight > 0 ? totalWeight.toFixed(2) + ' kg' : '0.00 kg';
+  if(elDecomp) elDecomp.textContent = avgDecomp >= 1 ? avgDecomp.toFixed(0) + ' yrs' : (avgDecomp > 0 ? (avgDecomp * 12).toFixed(1) + ' mo' : '0 mo');
+  if(elRate) elRate.textContent = divertRate.toFixed(0) + '%';
   if(elDecomp) elDecomp.textContent = avgDecomp >= 1 ? avgDecomp.toFixed(0) + ' yrs' : (avgDecomp * 12).toFixed(1) + ' mo';
   if(elRate) elRate.textContent = divertRate.toFixed(0) + '%';
 
@@ -3651,9 +4387,12 @@ function generateExecutiveInsights(subset = null){
   }
 
   // 2. Diversion & Environmental Impact
-  const totalWeight = records.reduce((sum, h) => sum + (h.weightKg || 0.08), 0);
-  const totalCo2 = records.reduce((sum, h) => sum + (h.co2AvoidedKg || 0.05), 0);
-  const divertRate = ((records.filter(h=>h.type==='bio').length / records.length) * 100).toFixed(1);
+  const validWeights = records.filter(h => typeof h.weightKg === 'number' && !isNaN(h.weightKg) && h.weightKg > 0);
+  const totalWeight = validWeights.reduce((sum, h) => sum + h.weightKg, 0);
+  const validCo2 = records.filter(h => typeof h.co2AvoidedKg === 'number' && !isNaN(h.co2AvoidedKg));
+  const totalCo2 = validCo2.reduce((sum, h) => sum + h.co2AvoidedKg, 0);
+  const recyclableCount = records.filter(h => ['bio', 'ewaste'].includes(h.type) || (h.type === 'non' && !h.label?.toLowerCase().includes('landfill'))).length;
+  const divertRate = records.length > 0 ? ((recyclableCount / records.length) * 100).toFixed(1) : '0.0';
 
   const ecoHtml = `
     <div class="insight-item">
@@ -3931,9 +4670,9 @@ function executeStudioSql(){
       category: h.type === 'bio' ? 'biodegradable' : 'non-biodegradable',
       material: h.material || 'Mixed Waste',
       confidence: parseFloat(h.conf) || 50,
-      weight_kg: parseFloat((h.weightKg || 0.08).toFixed(3)),
-      decomp_years: parseFloat((h.decompYears || 50).toFixed(2)),
-      co2_kg: parseFloat((h.co2AvoidedKg || 0.05).toFixed(3))
+      weight_kg: (typeof h.weightKg === 'number' && !isNaN(h.weightKg)) ? parseFloat(h.weightKg.toFixed(3)) : 0,
+      decomp_years: (typeof h.decompYears === 'number' && !isNaN(h.decompYears)) ? parseFloat(h.decompYears.toFixed(2)) : 0,
+      co2_kg: (typeof h.co2AvoidedKg === 'number' && !isNaN(h.co2AvoidedKg)) ? parseFloat(h.co2AvoidedKg.toFixed(3)) : 0
     }));
 
     let results = [];
