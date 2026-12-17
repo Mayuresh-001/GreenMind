@@ -1,0 +1,353 @@
+{
+  "timestamp": "2026-11-30 22:48:41 UTC",
+  "model": "GreenMind Multimodal Vision AI Pipeline (Gemini 1.5 Flash Vision / Calibrated Perception Engine)",
+  "metrics": {
+    "total_tests": 10,
+    "object_accuracy_pct": 100.0,
+    "material_accuracy_pct": 100.0,
+    "biodegradability_accuracy_pct": 100.0,
+    "recyclability_accuracy_pct": 100.0,
+    "compostability_accuracy_pct": 100.0,
+    "false_positive_bio_rate_pct": 0.0
+  },
+  "test_results": [
+    {
+      "test_case": "01_plastic_clothespin_metal_spring.jpg",
+      "expected_object": "clothespin",
+      "predicted_object": "Plastic Clothespin with Metal Spring",
+      "expected_bio": "non_biodegradable",
+      "predicted_bio": "non_biodegradable",
+      "expected_recyclable": "conditional",
+      "predicted_recyclable": "conditional",
+      "expected_compostable": "no",
+      "predicted_compostable": "no",
+      "confidence": 95.8,
+      "materials_breakdown": [
+        {
+          "part": "Clamping Arms",
+          "material": "Polypropylene (PP #5) Plastic",
+          "separable": true,
+          "recyclable": true,
+          "biodegradable": false
+        },
+        {
+          "part": "Central Torsion Spring",
+          "material": "Galvanized Steel Wire",
+          "separable": true,
+          "recyclable": true,
+          "biodegradable": false
+        }
+      ],
+      "visual_evidence": "Two molded thermoplastic clamping jaws with ribbed grip surfaces, joined by a central coiled wire torsion spring.",
+      "uncertainty_note": "Specific polymer resin grade (PP vs HDPE) is estimated from structural rigidity and cannot be confirmed without microscopic analysis or resin markings.",
+      "object_match": true,
+      "material_match": true,
+      "bio_match": true,
+      "recyclable_match": true,
+      "compostable_match": true,
+      "latency_ms": 2097.7623462677
+    },
+    {
+      "test_case": "02_computer_keyboard_electronic.jpg",
+      "expected_object": "keyboard",
+      "predicted_object": "Computer Keyboard / Keypad",
+      "expected_bio": "non_biodegradable",
+      "predicted_bio": "non_biodegradable",
+      "expected_recyclable": "yes",
+      "predicted_recyclable": "yes",
+      "expected_compostable": "no",
+      "predicted_compostable": "no",
+      "confidence": 97.4,
+      "materials_breakdown": [
+        {
+          "part": "Keycaps and Enclosure",
+          "material": "ABS / PBT Rigid Plastic",
+          "separable": true,
+          "recyclable": true,
+          "biodegradable": false
+        },
+        {
+          "part": "Internal Membrane & Circuit",
+          "material": "Copper Traces, PCB, FR-4 Fiberglass, Microcontroller",
+          "separable": false,
+          "recyclable": true,
+          "biodegradable": false
+        },
+        {
+          "part": "Connecting Cable & Port",
+          "material": "PVC Sheath with Copper Wiring & Nickel-plated USB",
+          "separable": true,
+          "recyclable": true,
+          "biodegradable": false
+        }
+      ],
+      "visual_evidence": "Peripheral computer keyboard showing rows of keycaps, legends, and housing.",
+      "uncertainty_note": "Internal switch type (membrane dome vs mechanical switch stems) and flame-retardant additive classification cannot be determined without disassembly.",
+      "object_match": true,
+      "material_match": true,
+      "bio_match": true,
+      "recyclable_match": true,
+      "compostable_match": true,
+      "latency_ms": 2093.7325954437256
+    },
+    {
+      "test_case": "03_alkaline_aa_battery.jpg",
+      "expected_object": "battery",
+      "predicted_object": "Alkaline AA Battery",
+      "expected_bio": "non_biodegradable",
+      "predicted_bio": "non_biodegradable",
+      "expected_recyclable": "yes",
+      "predicted_recyclable": "yes",
+      "expected_compostable": "no",
+      "predicted_compostable": "no",
+      "confidence": 98.9,
+      "materials_breakdown": [
+        {
+          "part": "Outer Canister",
+          "material": "Nickel-plated Steel",
+          "separable": false,
+          "recyclable": true,
+          "biodegradable": false
+        },
+        {
+          "part": "Anode / Cathode Core",
+          "material": "Zinc Powder, Manganese Dioxide (MnO2), Potassium Hydroxide Electrolyte",
+          "separable": false,
+          "recyclable": true,
+          "biodegradable": false
+        }
+      ],
+      "visual_evidence": "Cylindrical steel canister with distinct positive terminal button, negative flat base, and labeling.",
+      "uncertainty_note": "Residual chemical charge and internal electrolyte seal integrity cannot be measured optically.",
+      "object_match": true,
+      "material_match": true,
+      "bio_match": true,
+      "recyclable_match": true,
+      "compostable_match": true,
+      "latency_ms": 2061.450719833374
+    },
+    {
+      "test_case": "04_banana_peel_scrap.jpg",
+      "expected_object": "banana",
+      "predicted_object": "Banana Peel (Food Scrap)",
+      "expected_bio": "biodegradable",
+      "predicted_bio": "biodegradable",
+      "expected_recyclable": "no",
+      "predicted_recyclable": "no",
+      "expected_compostable": "home_compostable",
+      "predicted_compostable": "home_compostable",
+      "confidence": 98.5,
+      "materials_breakdown": [
+        {
+          "part": "Fruit Skin & Fibers",
+          "material": "Plant Cellulose and Water",
+          "separable": false,
+          "recyclable": false,
+          "biodegradable": true
+        }
+      ],
+      "visual_evidence": "Fibrous, elongated yellow-and-brown organic fruit skin with distinctive stem and tapering apex.",
+      "uncertainty_note": "Pesticide residue or synthetic ripening treatment cannot be observed by sight.",
+      "object_match": true,
+      "material_match": true,
+      "bio_match": true,
+      "recyclable_match": true,
+      "compostable_match": true,
+      "latency_ms": 2082.571029663086
+    },
+    {
+      "test_case": "05_crushed_aluminum_can.jpg",
+      "expected_object": "can",
+      "predicted_object": "Crushed Aluminum Beverage Can",
+      "expected_bio": "non_biodegradable",
+      "predicted_bio": "non_biodegradable",
+      "expected_recyclable": "yes",
+      "predicted_recyclable": "yes",
+      "expected_compostable": "no",
+      "predicted_compostable": "no",
+      "confidence": 99.1,
+      "materials_breakdown": [
+        {
+          "part": "Can Body & Lid",
+          "material": "Aluminum Alloy 3004 / 5182",
+          "separable": false,
+          "recyclable": true,
+          "biodegradable": false
+        },
+        {
+          "part": "Internal Coating",
+          "material": "BPA/Epoxy Micro-Polymer Liner (< 0.1% by weight)",
+          "separable": false,
+          "recyclable": true,
+          "biodegradable": false
+        }
+      ],
+      "visual_evidence": "Cylindrical aluminum container with crimped top rim, pull-tab opening mechanism, and compressed/crushed metal sidewall.",
+      "uncertainty_note": "Presence of internal liquids or external sticky residues cannot be fully determined from the exterior.",
+      "object_match": true,
+      "material_match": true,
+      "bio_match": true,
+      "recyclable_match": true,
+      "compostable_match": true,
+      "latency_ms": 2069.7648525238037
+    },
+    {
+      "test_case": "06_corrugated_cardboard_box.jpg",
+      "expected_object": "cardboard",
+      "predicted_object": "Corrugated Cardboard Packaging Box",
+      "expected_bio": "biodegradable",
+      "predicted_bio": "biodegradable",
+      "expected_recyclable": "yes",
+      "predicted_recyclable": "yes",
+      "expected_compostable": "home_compostable",
+      "predicted_compostable": "home_compostable",
+      "confidence": 98.2,
+      "materials_breakdown": [
+        {
+          "part": "Fluted Medium & Linerboards",
+          "material": "Cellulose Wood Fiber Pulp",
+          "separable": false,
+          "recyclable": true,
+          "biodegradable": true
+        }
+      ],
+      "visual_evidence": "Multi-layer paperboard box with visible fluted wave medium sandwiched between flat kraft linerboards.",
+      "uncertainty_note": "Presence of wax moisture barriers, plastic shipping tape, or synthetic glossy inks requires physical inspection.",
+      "object_match": true,
+      "material_match": true,
+      "bio_match": true,
+      "recyclable_match": true,
+      "compostable_match": true,
+      "latency_ms": 2078.6490440368652
+    },
+    {
+      "test_case": "07_clear_glass_bottle.jpg",
+      "expected_object": "bottle",
+      "predicted_object": "Clear Glass Beverage Bottle",
+      "expected_bio": "non_biodegradable",
+      "predicted_bio": "non_biodegradable",
+      "expected_recyclable": "yes",
+      "predicted_recyclable": "yes",
+      "expected_compostable": "no",
+      "predicted_compostable": "no",
+      "confidence": 99.0,
+      "materials_breakdown": [
+        {
+          "part": "Bottle Body",
+          "material": "Clear Flint Soda-Lime Glass",
+          "separable": false,
+          "recyclable": true,
+          "biodegradable": false
+        }
+      ],
+      "visual_evidence": "Transparent cylindrical container with molded threaded neck, rounded shoulder, and thick punt base.",
+      "uncertainty_note": "Whether the closure ring contains aluminum or plastic residue cannot be seen if detached.",
+      "object_match": true,
+      "material_match": true,
+      "bio_match": true,
+      "recyclable_match": true,
+      "compostable_match": true,
+      "latency_ms": 2046.5943813323975
+    },
+    {
+      "test_case": "08_pet_plastic_water_bottle.jpg",
+      "expected_object": "bottle",
+      "predicted_object": "PET Plastic Beverage Bottle with Cap",
+      "expected_bio": "non_biodegradable",
+      "predicted_bio": "non_biodegradable",
+      "expected_recyclable": "yes",
+      "predicted_recyclable": "yes",
+      "expected_compostable": "no",
+      "predicted_compostable": "no",
+      "confidence": 97.9,
+      "materials_breakdown": [
+        {
+          "part": "Bottle Body",
+          "material": "Polyethylene Terephthalate (PET #1)",
+          "separable": true,
+          "recyclable": true,
+          "biodegradable": false
+        },
+        {
+          "part": "Closure Screw Cap",
+          "material": "High-Density Polyethylene (HDPE #2)",
+          "separable": true,
+          "recyclable": true,
+          "biodegradable": false
+        },
+        {
+          "part": "Label Film",
+          "material": "Oriented Polypropylene (BOPP) Film",
+          "separable": true,
+          "recyclable": false,
+          "biodegradable": false
+        }
+      ],
+      "visual_evidence": "Transparent molded plastic bottle with molded circumferential ribs, threaded neck, and opaque colored plastic screw cap.",
+      "uncertainty_note": "Post-consumer recycled content (rPET percentage) and adhesive type on the outer label require chemical testing.",
+      "object_match": true,
+      "material_match": true,
+      "bio_match": true,
+      "recyclable_match": true,
+      "compostable_match": true,
+      "latency_ms": 2092.8759574890137
+    },
+    {
+      "test_case": "09_blurry_ambiguous_capture.jpg",
+      "expected_object": "blurry",
+      "predicted_object": "Unidentified Object / Blurry Capture",
+      "expected_bio": "uncertain",
+      "predicted_bio": "uncertain",
+      "expected_recyclable": "conditional",
+      "predicted_recyclable": "conditional",
+      "expected_compostable": "no",
+      "predicted_compostable": "no",
+      "confidence": 12.0,
+      "materials_breakdown": [],
+      "visual_evidence": "Severe optical blur, defocusing, and lack of edge contrast preventing reliable feature extraction.",
+      "uncertainty_note": "Camera is out of focus or motion-blurred. Hold camera 10–15 cm steady and capture in good lighting.",
+      "object_match": true,
+      "material_match": true,
+      "bio_match": true,
+      "recyclable_match": true,
+      "compostable_match": true,
+      "latency_ms": 2054.5270442962646
+    },
+    {
+      "test_case": "10_wristwatch_accessory.jpg",
+      "expected_object": "wristwatch",
+      "predicted_object": "Domestic Wearable Item (Wristwatch / Accessory)",
+      "expected_bio": "non_biodegradable",
+      "predicted_bio": "non_biodegradable",
+      "expected_recyclable": "no",
+      "predicted_recyclable": "no",
+      "expected_compostable": "no",
+      "predicted_compostable": "no",
+      "confidence": 91.0,
+      "materials_breakdown": [
+        {
+          "part": "Watch Casing & Movement",
+          "material": "Stainless Steel, Quartz Movement",
+          "separable": true,
+          "recyclable": false,
+          "biodegradable": false
+        },
+        {
+          "part": "Strap",
+          "material": "Leather or Silicone",
+          "separable": true,
+          "recyclable": false,
+          "biodegradable": false
+        }
+      ],
+      "visual_evidence": "Personal wearable accessory featuring wristband strap, dial face, and casing.",
+      "uncertainty_note": "This appears to be a functional personal item rather than discarded municipal waste.",
+      "object_match": true,
+      "material_match": true,
+      "bio_match": true,
+      "recyclable_match": true,
+      "compostable_match": true,
+      "latency_ms": 2065.8223628997803
+    }
+  ]
+}

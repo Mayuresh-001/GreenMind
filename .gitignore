@@ -1,0 +1,27 @@
+# OS & Temporary Files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.log
+
+# Python / Jupyter artifacts
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Local environment variables & secrets
+.env
+.env.local
+
+# SQLite database & user uploaded images
+greenmind.db
+greenmind.db-wal
+greenmind.db-shm
+uploads/
+
+# Local scripts
+run_git.ps1
+node_modules/
+.vscode/
+.idea/

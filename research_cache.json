@@ -1,0 +1,258 @@
+{
+  "water bottle_plastic": {
+    "object_name": "Plastic Water Bottle",
+    "material_composition": "Polyethylene Terephthalate (PET or PETE, Resin Identification Code #1). Light, rigid, semi-crystalline thermoplastic polyester.",
+    "applications_and_uses": "Single-use and reusable liquid beverage packaging, food condiments, cosmetic packaging, and thermoformed sheet.",
+    "biodegradability": "Non-biodegradable under natural ambient conditions. Highly resistant to biological decomposition by terrestrial bacteria and fungi.",
+    "decomposition_estimate": "450 years in sanitary landfills (estimated; photo-degrades into microplastics rather than biologically mineralizing).",
+    "recycling_possibilities": "High mechanical and chemical recyclability. Accepted in virtually 100% of municipal curbside single-stream programs (re-pelletized into rPET fiber, textiles, and bottle-to-bottle closed loops).",
+    "environmental_impact": "Embodied carbon of ~2.5 kg CO2e per kg virgin PET. Major contributor to marine microplastic ingestion and oceanic gyre accumulation if discarded into waterways.",
+    "proper_disposal": "Empty all residual liquids, lightly crush to maximize transport density, replace the screw cap tightly (modern reclamation float-sink tanks separate HDPE caps from PET), and place in yellow/blue recyclables container.",
+    "safety_precautions": "Avoid repeated heat exposure or microwave sterilization which accelerates acetaldehyde and antimony trioxide leaching into beverage contents. Never open-burn due to hazardous carbon monoxide and dioxin-like compound release.",
+    "interesting_facts": "Recycling 1 ton of PET plastic containers saves approximately 7.4 cubic yards of landfill space and 3.8 barrels of crude oil equivalent.",
+    "additional_information": "Look for resin identification code '1' embossed in the triangle on the bottle base.",
+    "sources": [
+      {
+        "title": "Frequently Asked Questions about Plastic Recycling",
+        "website": "epa.gov",
+        "url": "https://www.epa.gov/recycle/frequently-asked-questions-about-plastic-recycling",
+        "retrieved_at": "2026-12-01 03:30:00 UTC"
+      },
+      {
+        "title": "How to Recycle Plastic Bottles & Caps",
+        "website": "earth911.com",
+        "url": "https://earth911.com/recycling-guide/how-to-recycle-plastic-bottles-caps/",
+        "retrieved_at": "2026-12-01 03:30:00 UTC"
+      }
+    ],
+    "search_queries": [
+      "PET plastic bottle material composition recycling environmental impact decomposition disposal safety"
+    ],
+    "retrieved_at": "2026-12-01 03:30:00 UTC",
+    "grounding_status": "cached"
+  },
+  "banana peel_organic_food": {
+    "object_name": "Banana Peel",
+    "material_composition": "Natural biological organic matter: cellulose, hemicellulose, lignin, pectin, potassium, nitrogen, and magnesium.",
+    "applications_and_uses": "Protective fruit skin for Musa acuminata; utilized post-consumption as nutrient-dense organic soil compost or anaerobic digestion feedstock.",
+    "biodegradability": "100% biodegradable and compostable. Readily digested by aerobic soil microbes and earthworms.",
+    "decomposition_estimate": "2 to 5 weeks in active aerobic compost (estimated; up to 2 years if buried in anaerobic, oxygen-deprived landfills).",
+    "recycling_possibilities": "Organic recycling via backyard composting, industrial composting, vermiculture, or municipal anaerobic digesters yielding bio-methane and digestate.",
+    "environmental_impact": "If diverted to compost, generates nutrient-rich humus and fixes biogenic carbon. If trapped in anaerobic landfills, decomposes into methane (CH4), a potent greenhouse gas with 28x warming potential vs CO2.",
+    "proper_disposal": "Discard directly into municipal green bio-waste bin or backyard compost pile. Remove any plastic PLU stickers beforehand.",
+    "safety_precautions": "Slip hazard if left on walking surfaces. Non-toxic and non-hazardous.",
+    "interesting_facts": "Banana peels contain up to 42% potassium by dry mass ash, making them one of nature's best natural fertilizers for flowering plants.",
+    "additional_information": "Industrial composting facilities turn organic scraps into certified soil amendment within 60 to 90 days.",
+    "sources": [
+      {
+        "title": "Composting At Home: Benefits & Steps",
+        "website": "epa.gov",
+        "url": "https://www.epa.gov/recycle/composting-home",
+        "retrieved_at": "2026-12-01 03:30:00 UTC"
+      },
+      {
+        "title": "Food Waste Reduction & Organic Diversion",
+        "website": "usda.gov",
+        "url": "https://www.usda.gov/foodwaste/faqs",
+        "retrieved_at": "2026-12-01 03:30:00 UTC"
+      }
+    ],
+    "search_queries": [
+      "banana peel organic compost decomposition timeline environmental impact disposal"
+    ],
+    "retrieved_at": "2026-12-01 03:30:00 UTC",
+    "grounding_status": "cached"
+  },
+  "soda can_metal": {
+    "object_name": "Aluminum Beverage Can",
+    "material_composition": "Aluminum Alloy 3004 (can body: ~98% Al, 1% Mn, 1% Mg) with 5182 alloy lid and microscopic epoxy polymer inner coating.",
+    "applications_and_uses": "Hermetically sealed, lightweight carbonated beverage and canned food containment.",
+    "biodegradability": "Non-biodegradable. Inorganic elemental metal does not biologically rot or break down by microbial activity.",
+    "decomposition_estimate": "200 to 500 years for structural oxidation/corrosion into aluminum oxide powder (estimated; does not biodegrade).",
+    "recycling_possibilities": "100% infinitely recyclable in closed-loop systems with zero quality loss. Can be melted down, re-rolled, and returned to store shelves as a new can in 60 days.",
+    "environmental_impact": "Recycled aluminum uses 95% less energy and produces 95% fewer greenhouse gas emissions compared to smelting virgin bauxite ore.",
+    "proper_disposal": "Empty liquid contents completely. Flattening is optional (check local sorting facility guidelines; some prefer unflattened cans for optical sorters). Place in blue/yellow metal recycling bin.",
+    "safety_precautions": "Crushed or punctured aluminum can exhibit sharp jagged edges. Handle with care to prevent skin cuts.",
+    "interesting_facts": "Over 75% of all aluminum ever produced in human history is still in productive use today due to closed-loop recycling.",
+    "additional_information": "Recycling a single aluminum can saves enough electricity to power a laptop for 3 hours or a television for 2 hours.",
+    "sources": [
+      {
+        "title": "Aluminum Can Recycling Lifecycle",
+        "website": "aluminum.org",
+        "url": "https://www.aluminum.org/Recycling",
+        "retrieved_at": "2026-12-01 03:30:00 UTC"
+      },
+      {
+        "title": "Frequent Questions on Recycling Metals",
+        "website": "epa.gov",
+        "url": "https://www.epa.gov/recycle/frequently-asked-questions-about-recycling",
+        "retrieved_at": "2026-12-01 03:30:00 UTC"
+      }
+    ],
+    "search_queries": [
+      "aluminum can alloy 3004 recycling closed loop environmental impact disposal"
+    ],
+    "retrieved_at": "2026-12-01 03:30:00 UTC",
+    "grounding_status": "cached"
+  },
+  "cardboard box_paper_cardboard": {
+    "object_name": "Corrugated Cardboard Box",
+    "material_composition": "Kraft cellulose unbleached wood pulp with fluted corrugated medium paper and cornstarch adhesive.",
+    "applications_and_uses": "Secondary packaging, shipping cartons, retail display boxes, and material storage.",
+    "biodegradability": "Biodegradable in soil/compost (if unlaminated and free from synthetic plastic tape).",
+    "decomposition_estimate": "2 to 3 months in aerobic soil compost (estimated; 5+ years if tightly compressed dry in landfill cells).",
+    "recycling_possibilities": "Highly recyclable (up to 7 times before cellulose fibers become too short to bind). Accepted in nearly all municipal paper recycling programs.",
+    "environmental_impact": "Corrugated packaging has a recycling recovery rate over 90% in North America and Europe, significantly reducing virgin timber deforestation.",
+    "proper_disposal": "Flatten cartons completely to maximize recycling bin volume and collection truck efficiency. Remove excessive packing tape and bubble wrap.",
+    "safety_precautions": "Keep dry. Wet or grease-saturated cardboard (e.g. greasy pizza box bottoms) can contaminate paper recycling pulpers and should be routed to composting instead.",
+    "interesting_facts": "Recycling 1 ton of cardboard saves 17 trees, 7,000 gallons of water, and 4,000 kilowatts of electricity.",
+    "additional_information": "Corrugated containers are coded with PAP 20 under the European packaging directive.",
+    "sources": [
+      {
+        "title": "Paper and Cardboard Material-Specific Data",
+        "website": "epa.gov",
+        "url": "https://www.epa.gov/facts-and-figures-about-materials-waste-and-recycling/paper-and-paperboard-material-specific-data",
+        "retrieved_at": "2026-12-01 03:30:00 UTC"
+      },
+      {
+        "title": "How to Recycle Cardboard & Paperboard",
+        "website": "earth911.com",
+        "url": "https://earth911.com/recycling-guide/how-to-recycle-cardboard/",
+        "retrieved_at": "2026-12-01 03:30:00 UTC"
+      }
+    ],
+    "search_queries": [
+      "corrugated cardboard cellulose recycling life cycle environmental impact disposal"
+    ],
+    "retrieved_at": "2026-12-01 03:30:00 UTC",
+    "grounding_status": "cached"
+  },
+  "glass bottle_glass": {
+    "object_name": "Glass Container Bottle",
+    "material_composition": "Soda-lime-silica glass (~70% silica SiO2, 15% soda Na2O, 9% lime CaO, plus color trace minerals).",
+    "applications_and_uses": "Beverage bottles (wine, beer, soda), food jars, medicine vials, and laboratory glassware.",
+    "biodegradability": "Non-biodegradable. Highly stable amorphous inorganic mineral that does not rot or break down biologically.",
+    "decomposition_estimate": "1,000,000+ years (estimated; effectively eternal; weathers into harmless sea glass sand via physical abrasion).",
+    "recycling_possibilities": "100% infinitely recyclable without loss in purity or quality. Recycled crushed glass (cullet) melts at lower temperatures than raw silica, reducing furnace emissions.",
+    "environmental_impact": "Heavy transport weight creates transportation carbon footprint. Completely non-toxic and non-leaching in natural ecosystems.",
+    "proper_disposal": "Rinse clean, remove corks/lids, and place into glass bottle bank or curbside glass container. Separate by color (clear/flint, green, amber/brown) if mandated locally.",
+    "safety_precautions": "Breakage hazard. Never mix window pane glass, borosilicate (Pyrex), ceramics, or light bulbs with bottle glass, as they possess different melting points and ruin recycling batches.",
+    "interesting_facts": "A modern glass bottle can go from a recycling bin to a consumer store shelf as a brand new bottle in as little as 30 days.",
+    "additional_information": "For every 10% of recycled cullet utilized in glass manufacturing, energy costs drop by about 3%.",
+    "sources": [
+      {
+        "title": "Glass Material-Specific Recycling Data",
+        "website": "epa.gov",
+        "url": "https://www.epa.gov/facts-and-figures-about-materials-waste-and-recycling/glass-material-specific-data",
+        "retrieved_at": "2026-12-01 03:30:00 UTC"
+      },
+      {
+        "title": "Glass Container Recycling Facts & Closed Loop",
+        "website": "gpi.org",
+        "url": "https://www.gpi.org/glass-recycling-facts",
+        "retrieved_at": "2026-12-01 03:30:00 UTC"
+      }
+    ],
+    "search_queries": [
+      "soda lime glass bottle recycling cullet decomposition environmental impact disposal"
+    ],
+    "retrieved_at": "2026-12-01 03:30:00 UTC",
+    "grounding_status": "cached"
+  },
+  "computer keyboard_e_waste": {
+    "object_name": "Computer Keyboard & Peripheral",
+    "material_composition": "ABS/PBT polymers, printed circuit board (FR4 fiberglass), copper traces, silicone elastomer domes, and solder alloy.",
+    "applications_and_uses": "Human interface computer input peripheral hardware for desktops, terminals, and workstations.",
+    "biodegradability": "Non-biodegradable. Heavy plastics and electronic substrates resist biological degradation.",
+    "decomposition_estimate": "500+ years for outer polymer shell (estimated; electronic circuitry persists indefinitely without municipal recycling).",
+    "recycling_possibilities": "Specialized electronic recycling (E-Waste). Precious metals (gold, copper, silver) recovered from printed circuit boards; engineering plastics shredded and compounded.",
+    "environmental_impact": "High embodied carbon from microchip and PCB manufacturing. If dumped in unlined landfills, brominated flame retardants (BFRs) and heavy metals can leach into surrounding aquifers.",
+    "proper_disposal": "Do NOT discard in household curbside trash. Deliver to authorized municipal E-Waste collection points, certified R2/e-Stewards recyclers, or electronics retailer drop-off kiosks.",
+    "safety_precautions": "Do not burn or dismantle forcefully. Older keyboards may contain leaded solder residues.",
+    "interesting_facts": "Recycling 1 million laptops and computers saves the electrical equivalent of electricity consumed by over 3,500 US homes in an entire year.",
+    "additional_information": "Look for local WEEE (Waste Electrical and Electronic Equipment) drop-off depots in your municipality.",
+    "sources": [
+      {
+        "title": "Electronics Donation and Recycling Guidelines",
+        "website": "epa.gov",
+        "url": "https://www.epa.gov/recycle/electronics-donation-and-recycling",
+        "retrieved_at": "2026-12-01 03:30:00 UTC"
+      },
+      {
+        "title": "How to Recycle Computer Peripherals & Electronics",
+        "website": "earth911.com",
+        "url": "https://earth911.com/recycling-guide/how-to-recycle-computers-hardware/",
+        "retrieved_at": "2026-12-01 03:30:00 UTC"
+      }
+    ],
+    "search_queries": [
+      "computer keyboard e-waste electronics recycling PCB ABS disposal safety"
+    ],
+    "retrieved_at": "2026-12-01 03:30:00 UTC",
+    "grounding_status": "cached"
+  },
+  "battery_hazardous": {
+    "object_name": "Household / Portable Battery",
+    "material_composition": "Alkaline (zinc-manganese dioxide), Lithium-ion (cobalt/nickel/manganese cathode, graphite anode), or Lead-Acid.",
+    "applications_and_uses": "Electrochemical energy storage for portable electronics, toys, power tools, and household devices.",
+    "biodegradability": "Non-biodegradable. Corrosive electrochemical cells.",
+    "decomposition_estimate": "100+ years for steel jacket corrosion (estimated; internal toxic heavy metal electrolytes never biodegrade).",
+    "recycling_possibilities": "Hydrometallurgical and pyrometallurgical battery reclamation. Recovers nickel, cobalt, lithium, and zinc for re-manufacture into new energy storage cells.",
+    "environmental_impact": "Severe groundwater and soil contamination hazard if disposed of in landfills. Heavy metals (cadmium, lead, cobalt) bioaccumulate in trophic food webs.",
+    "proper_disposal": "Take to dedicated battery collection bins (e.g. Call2Recycle drop-off kiosks at hardware stores or municipal hazardous waste drop-off sites). Tape positive terminals of lithium batteries with clear tape to prevent short circuits.",
+    "safety_precautions": "FIRE & EXPLOSION HAZARD: Never puncture, crush, or expose lithium batteries to water or heat. Damaged lithium batteries can undergo thermal runaway causing intense chemical fires.",
+    "interesting_facts": "Over 99% of lead-acid car batteries are recycled in the United States, making them the most recycled consumer product in the world.",
+    "additional_information": "Many national jurisdictions strictly prohibit throwing rechargeable or button-cell batteries into household trash.",
+    "sources": [
+      {
+        "title": "Used Household Batteries Recycling & Management",
+        "website": "epa.gov",
+        "url": "https://www.epa.gov/recycle/used-household-batteries",
+        "retrieved_at": "2026-12-01 03:30:00 UTC"
+      },
+      {
+        "title": "Call2Recycle Safe Battery Recycling Programs",
+        "website": "call2recycle.org",
+        "url": "https://www.call2recycle.org/",
+        "retrieved_at": "2026-12-01 03:30:00 UTC"
+      }
+    ],
+    "search_queries": [
+      "household battery hazardous waste recycling disposal thermal runaway safety EPA"
+    ],
+    "retrieved_at": "2026-12-01 03:30:00 UTC",
+    "grounding_status": "cached"
+  },
+  "chemical container_hazardous": {
+    "object_name": "Chemical & Hazardous Waste Container",
+    "material_composition": "Fluorinated HDPE, steel drum, or barrier polymer container containing chemical, pesticide, solvent, or motor oil residues.",
+    "applications_and_uses": "Containment of household cleaners, solvents, paint thinners, agrochemicals, and automotive fluids.",
+    "biodegradability": "Non-biodegradable. Persistent synthetic barrier polymer and hazardous chemical residues.",
+    "decomposition_estimate": "400+ years for container (estimated; persistent chemicals can contaminate soil and aquifers indefinitely).",
+    "recycling_possibilities": "Specialized hazardous material reclamation. Cannot be placed in standard curbside municipal recycling due to toxic residue contamination and worker safety.",
+    "environmental_impact": "High ecotoxicity hazard. Volatile organic compounds (VOCs) and petroleum hydrocarbons contaminate wastewater treatment plants and aquatic life.",
+    "proper_disposal": "Take to a certified municipal Household Hazardous Waste (HHW) collection facility. Do NOT rinse residual toxic chemicals into storm drains, sinks, or toilets.",
+    "safety_precautions": "Keep tightly sealed in original labeled container. Never mix different chemical products as toxic chlorine, chloramine, or exothermic reactions may occur. Use protective gloves.",
+    "interesting_facts": "Just one quart of discarded motor oil residue can foul and contaminate over 250,000 gallons of drinking water.",
+    "additional_information": "Refer to the GHS hazard pictograms on the product container for specific toxicity and flammability precautions.",
+    "sources": [
+      {
+        "title": "Household Hazardous Waste (HHW) Management",
+        "website": "epa.gov",
+        "url": "https://www.epa.gov/hw/household-hazardous-waste-hhw",
+        "retrieved_at": "2026-12-01 03:30:00 UTC"
+      },
+      {
+        "title": "Safe Disposal of Household Chemicals and Hazardous Waste",
+        "website": "cdc.gov",
+        "url": "https://www.cdc.gov/healthy-homes-environment/safe-chemical-disposal/",
+        "retrieved_at": "2026-12-01 03:30:00 UTC"
+      }
+    ],
+    "search_queries": [
+      "household hazardous waste container chemical disposal safety precautions EPA"
+    ],
+    "retrieved_at": "2026-12-01 03:30:00 UTC",
+    "grounding_status": "cached"
+  }
+}
