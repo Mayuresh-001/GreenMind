@@ -1,25 +1,38 @@
 #!/usr/bin/env python3
 """
-GreenMind Smart Waste Management Server
-Serves static frontend assets and provides backend API endpoints for:
-1. Multimodal Vision Waste Classification (/api/vision-classify)
-2. Google Search Grounded Object Research (/api/research)
-3. Health check and service status (/api/health)
+GreenMind AI Waste Intelligence & Material Research Server
+----------------------------------------------------------
+Production-grade local & self-hosted backend providing:
+1. SQLite persistent storage (users, sessions, scans, api_cache)
+2. Secure image upload storage & deletion controls (uploads/)
+3. PBKDF2-HMAC-SHA256 user authentication & session isolation
+4. Secure server-side Gemini Multimodal Vision API (/api/vision-classify)
+   with timeout, exponential backoff retry, and strict schema validation
+5. Live External Search & Material Research API (/api/research)
+   combining Wikipedia Search/Summary API, optional Google Custom Search API,
+   and Gemini AI synthesis with strict separation of AI predictions vs external facts
+6. Sliding-window rate limiting, input/image validation, and CORS protection
 """
 
-import os
-import sys
-import json
-import time
 import base64
 import hashlib
+import hmac
 import io
-import urllib.request
+import json
+import os
+import re
+import secrets
+import sqlite3
+import sys
+import threading
+import time
 import urllib.error
-from http.server import HTTPServer, SimpleHTTPRequestHandler
+import urllib.parse
+import urllib.request
+from collections import defaultdict, deque
+from http.server import HTTPServer, SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-# Optional Pillow and Numpy for image analysis
 try:
     from PIL import Image
     import numpy as np
@@ -29,751 +42,1525 @@ except ImportError:
 
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8080
 DIRECTORY = Path(__file__).resolve().parent
-RESEARCH_CACHE_FILE = DIRECTORY / "research_cache.json"
-VISION_CACHE_FILE = DIRECTORY / "vision_cache.json"
+DB_PATH = DIRECTORY / "greenmind.db"
+UPLOADS_DIR = DIRECTORY / "uploads"
+MAX_BODY_BYTES = 12 * 1024 * 1024  # 12 MB total HTTP JSON payload cap
+MAX_IMAGE_BYTES = 10 * 1024 * 1024  # 10 MB decoded image cap
+SESSION_TTL_SECONDS = 7 * 24 * 60 * 60  # 7 days
 
+ALLOWED_ORIGINS = {
+    "http://localhost:8080",
+    "http://127.0.0.1:8080",
+    "http://localhost:3000",
+    "https://mayuresh-001.github.io",
+}
+
+GEMINI_MODELS = ["gemini-2.5-flash", "gemini-2.0-flash"]
+USER_AGENT = "GreenMind-WasteIntelligence/3.0 (https://mayuresh-001.github.io/GreenMind/)"
+
+db_lock = threading.Lock()
+rate_lock = threading.Lock()
+rate_buckets = defaultdict(deque)
+
+
+# ============================================================
+# ENVIRONMENT CONFIGURATION (SERVER-SIDE ONLY)
+# ============================================================
 def load_env_file():
-    """Load key-value pairs from .env if present in workspace."""
+    """Load environment variables from .env in project root without overwriting system env."""
     env_path = DIRECTORY / ".env"
-    if env_path.exists():
-        try:
-            with open(env_path, "r", encoding="utf-8") as f:
-                for line in f:
-                    line = line.strip()
-                    if line and not line.startswith("#") and "=" in line:
-                        k, v = line.split("=", 1)
-                        k = k.strip()
-                        v = v.strip().strip("'\"")
-                        if k and not os.environ.get(k):
-                            os.environ[k] = v
-        except Exception as e:
-            print(f"[ENV] Error reading .env: {e}")
+    if not env_path.exists():
+        return
+    try:
+        with open(env_path, "r", encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if line and not line.startswith("#") and "=" in line:
+                    k, v = line.split("=", 1)
+                    k = k.strip()
+                    v = v.strip().strip("'\"")
+                    if k and not os.environ.get(k):
+                        os.environ[k] = v
+    except Exception as e:
+        print(f"[ENV] Error loading .env: {e}")
+
 
 load_env_file()
 
-def get_api_key(request_key=None):
-    """Retrieve Gemini API key from request, environment, or .env."""
-    if request_key and request_key.strip():
-        return request_key.strip()
-    return os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or ""
 
-def load_research_cache():
-    """Load cached research results from disk."""
-    if RESEARCH_CACHE_FILE.exists():
+def get_gemini_api_key():
+    """Return server-side Gemini API key from environment/.env only."""
+    return (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or "").strip()
+
+
+def get_google_cse_config():
+    """Return optional Google Programmable Search (Custom Search JSON API) credentials."""
+    key = (os.environ.get("GOOGLE_CSE_API_KEY") or "").strip()
+    cx = (os.environ.get("GOOGLE_CSE_CX") or "").strip()
+    return key, cx
+
+
+# ============================================================
+# SQLITE PERSISTENCE LAYER
+# ============================================================
+def get_db_conn():
+    conn = sqlite3.connect(str(DB_PATH), check_same_thread=False, timeout=15.0)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA journal_mode=WAL;")
+    conn.execute("PRAGMA foreign_keys=ON;")
+    return conn
+
+
+def init_db():
+    """Initialize SQLite schema and ensure uploads directory exists."""
+    UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
+    with db_lock:
+        conn = get_db_conn()
         try:
-            with open(RESEARCH_CACHE_FILE, "r", encoding="utf-8") as f:
-                return json.load(f)
-        except Exception as e:
-            print(f"[CACHE] Error reading research cache: {e}")
-    return {}
+            conn.executescript(
+                """
+                CREATE TABLE IF NOT EXISTS users (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    user_key TEXT UNIQUE NOT NULL,
+                    name TEXT NOT NULL,
+                    email TEXT NOT NULL,
+                    provider TEXT NOT NULL DEFAULT 'credentials',
+                    password_salt TEXT,
+                    password_hash TEXT,
+                    picture TEXT,
+                    created_at TEXT NOT NULL,
+                    last_login TEXT NOT NULL
+                );
 
-def save_research_cache(cache):
-    """Persist cached research results to disk."""
+                CREATE TABLE IF NOT EXISTS sessions (
+                    token TEXT PRIMARY KEY,
+                    user_key TEXT NOT NULL,
+                    expires_at REAL NOT NULL,
+                    created_at TEXT NOT NULL,
+                    FOREIGN KEY (user_key) REFERENCES users(user_key) ON DELETE CASCADE
+                );
+
+                CREATE TABLE IF NOT EXISTS scans (
+                    scan_id TEXT PRIMARY KEY,
+                    user_key TEXT NOT NULL,
+                    record_type TEXT NOT NULL CHECK(record_type IN ('REAL', 'DEMO')),
+                    object_name TEXT NOT NULL,
+                    objects_detected_json TEXT,
+                    category TEXT NOT NULL,
+                    primary_material TEXT NOT NULL,
+                    secondary_material TEXT,
+                    plastic_code TEXT,
+                    components_json TEXT,
+                    biodegradability TEXT NOT NULL,
+                    recyclable TEXT NOT NULL,
+                    compostable TEXT NOT NULL,
+                    reusability TEXT,
+                    confidence REAL,
+                    confidence_tier TEXT NOT NULL,
+                    quality_status TEXT NOT NULL,
+                    weight_kg REAL,
+                    decomp_years REAL,
+                    decomp_label TEXT,
+                    co2_avoided_kg REAL,
+                    environmental_json TEXT,
+                    research_json TEXT,
+                    image_path TEXT,
+                    timestamp_iso TEXT NOT NULL,
+                    created_at TEXT NOT NULL,
+                    FOREIGN KEY (user_key) REFERENCES users(user_key) ON DELETE CASCADE
+                );
+
+                CREATE INDEX IF NOT EXISTS idx_scans_user_time ON scans(user_key, timestamp_iso DESC);
+                CREATE INDEX IF NOT EXISTS idx_scans_user_type ON scans(user_key, record_type);
+
+                CREATE TABLE IF NOT EXISTS api_cache (
+                    cache_key TEXT PRIMARY KEY,
+                    kind TEXT NOT NULL,
+                    payload_json TEXT NOT NULL,
+                    retrieved_at TEXT NOT NULL
+                );
+                """
+            )
+            conn.commit()
+        finally:
+            conn.close()
+
+
+init_db()
+
+
+# ============================================================
+# CRYPTO & SECURITY HELPERS
+# ============================================================
+def hash_password(password, salt_hex=None):
+    if not salt_hex:
+        salt_hex = secrets.token_hex(16)
+    dk = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), bytes.fromhex(salt_hex), 120_000)
+    return salt_hex, dk.hex()
+
+
+def verify_password(password, salt_hex, expected_hash_hex):
+    if not salt_hex or not expected_hash_hex:
+        return False
+    _, actual = hash_password(password, salt_hex)
+    return hmac.compare_digest(actual, expected_hash_hex)
+
+
+def check_rate_limit(client_ip, bucket="api", limit=120, window_sec=60):
+    now = time.time()
+    key = f"{bucket}:{client_ip}"
+    with rate_lock:
+        q = rate_buckets[key]
+        while q and (now - q[0]) > window_sec:
+            q.popleft()
+        if len(q) >= limit:
+            return False
+        q.append(now)
+        return True
+
+
+def detect_image_mime(raw_bytes):
+    """Validate image magic bytes rather than trusting file extension or MIME string."""
+    if not raw_bytes or len(raw_bytes) < 12:
+        return None
+    if raw_bytes.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if raw_bytes.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png"
+    if raw_bytes[:4] == b"RIFF" and raw_bytes[8:12] == b"WEBP":
+        return "image/webp"
+    if raw_bytes[:6] in (b"GIF87a", b"GIF89a"):
+        return "image/gif"
+    return None
+
+
+def safe_user_folder(user_key):
+    digest = hashlib.sha256(user_key.encode("utf-8")).hexdigest()[:16]
+    folder = UPLOADS_DIR / digest
+    folder.mkdir(parents=True, exist_ok=True)
+    return digest, folder
+
+
+def save_scan_image(user_key, scan_id, data_url):
+    """Validate, optionally downscale, and persist scan thumbnail securely on disk."""
+    if not data_url or not isinstance(data_url, str) or ";base64," not in data_url:
+        return None
+    _, _, b64_part = data_url.partition(";base64,")
     try:
-        with open(RESEARCH_CACHE_FILE, "w", encoding="utf-8") as f:
-            json.dump(cache, f, indent=2, ensure_ascii=False)
-    except Exception as e:
-        print(f"[CACHE] Error writing research cache: {e}")
-
-def load_vision_cache():
-    """Load cached vision results from disk."""
-    if VISION_CACHE_FILE.exists():
-        try:
-            with open(VISION_CACHE_FILE, "r", encoding="utf-8") as f:
-                data = json.load(f)
-                if "benchmarks" in data:
-                    return data
-                return {"benchmarks": {}, "hash_cache": data}
-        except Exception as e:
-            print(f"[VISION CACHE] Error reading vision cache: {e}")
-    return {"benchmarks": {}, "hash_cache": {}}
-
-def save_vision_cache(cache):
-    """Persist cached vision results to disk."""
-    try:
-        with open(VISION_CACHE_FILE, "w", encoding="utf-8") as f:
-            json.dump(cache, f, indent=2, ensure_ascii=False)
-    except Exception as e:
-        print(f"[VISION CACHE] Error writing vision cache: {e}")
-
-research_cache = load_research_cache()
-vision_cache = load_vision_cache()
-
-def extract_domain(url):
-    """Extract clean domain/website name from URL."""
-    if not url:
-        return "Authoritative Source"
-    try:
-        clean = url.replace("https://", "").replace("http://", "").split("/")[0]
-        return clean.replace("www.", "")
+        raw_bytes = base64.b64decode(b64_part, validate=True)
     except Exception:
-        return url
+        return None
+    if len(raw_bytes) > MAX_IMAGE_BYTES:
+        raise ValueError("Image exceeds 10 MB maximum upload size.")
+    mime = detect_image_mime(raw_bytes)
+    if not mime:
+        raise ValueError("Unsupported or invalid image file signature.")
+
+    safe_id = re.sub(r"[^A-Za-z0-9_-]", "", scan_id)
+    if not safe_id:
+        safe_id = secrets.token_hex(8)
+    digest, folder = safe_user_folder(user_key)
+    filename = f"{safe_id}.jpg"
+    target_path = folder / filename
+
+    if HAS_PIL:
+        try:
+            img = Image.open(io.BytesIO(raw_bytes)).convert("RGB")
+            img.thumbnail((640, 640))
+            img.save(target_path, format="JPEG", quality=84, optimize=True)
+            return f"/uploads/{digest}/{filename}"
+        except Exception:
+            pass
+
+    ext = "png" if mime == "image/png" else ("webp" if mime == "image/webp" else "jpg")
+    filename = f"{safe_id}.{ext}"
+    with open(folder / filename, "wb") as f:
+        f.write(raw_bytes)
+    return f"/uploads/{digest}/{filename}"
+
+
+def delete_image_file(image_path):
+    """Delete a stored image file safely if it resides inside UPLOADS_DIR."""
+    if not image_path or not image_path.startswith("/uploads/"):
+        return
+    rel = image_path[len("/uploads/"):]
+    candidate = (UPLOADS_DIR / rel).resolve()
+    if UPLOADS_DIR.resolve() in candidate.parents and candidate.is_file():
+        try:
+            candidate.unlink()
+        except Exception as e:
+            print(f"[UPLOADS] Failed deleting {candidate}: {e}")
+
 
 # ============================================================
-# MULTIMODAL VISION ENGINE PROMPTS & PIPELINE
+# HTTP JSON CALL WITH RETRY & BACKOFF
 # ============================================================
-VISION_SYSTEM_INSTRUCTION = (
-    "You are an expert AI Materials Scientist and Municipal Waste Management Vision Classifier for GreenMind.\n"
-    "Your objective is to inspect the captured object, decouple object identification from material classification, "
-    "and return scientifically grounded waste separation guidance.\n\n"
-    "CRITICAL RULES:\n"
-    "1. IDENTIFY OBJECT: Name the exact everyday object seen in the image based on real visual evidence (e.g., 'Plastic Clothespin with Metal Spring', 'Computer Keyboard', 'Alkaline AA Battery', 'Banana Peel', 'Crushed Aluminum Beverage Can', 'Corrugated Cardboard Box', 'Clear Glass Beverage Bottle', 'PET Plastic Water Bottle'). Do NOT force ImageNet categories or hallucinate unrelated items like broccoli or bandages.\n"
-    "2. VISUAL EVIDENCE: Describe concrete visual observations (colors, textures, components, text/labels, seams, hinges, mechanical parts).\n"
-    "3. MATERIALS BREAKDOWN: Identify all constituent materials (e.g. polypropylene, galvanized steel, ABS plastic, copper, cellulose, silica glass).\n"
-    "4. DECOUPLE BIODEGRADABILITY: Assess biodegradability based strictly on molecular/biological degradability in natural conditions. Plastics, electronics, batteries, metals, and glass are NEVER biodegradable.\n"
-    "5. DECOUPLE RECYCLABILITY & COMPOSTABILITY: Evaluate recyclability (yes/no/conditional) and compostability (no/home_compostable/industrial_only) as distinct properties.\n"
-    "6. HONEST UNCERTAINTY: State what cannot be determined from visual appearance alone (such as internal resin identification code ♳-♹, internal hazardous chemistry, or food-grease contamination).\n"
-    "7. IF BLURRY OR AMBIGUOUS: Return 'Unidentified Object / Blurry Capture' with confidence <= 20% and request a clearer, centered photo.\n"
-    "8. JSON FORMAT: Output strictly a single valid JSON object matching the requested schema."
-)
+def http_json_request(url, payload=None, headers=None, timeout=12, retries=2):
+    """Execute HTTP GET/POST JSON request with retries on transient 429/502/503/504 errors."""
+    req_headers = {"User-Agent": USER_AGENT}
+    if headers:
+        req_headers.update(headers)
 
-VISION_SCHEMA_PROMPT = """
-Inspect this image and return a JSON object with this EXACT structure:
+    data = None
+    method = "GET"
+    if payload is not None:
+        data = json.dumps(payload).encode("utf-8")
+        req_headers.setdefault("Content-Type", "application/json")
+        method = "POST"
+
+    last_err = None
+    for attempt in range(retries + 1):
+        try:
+            req = urllib.request.Request(url, data=data, headers=req_headers, method=method)
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            body = ""
+            try:
+                body = e.read().decode("utf-8", errors="ignore")
+            except Exception:
+                pass
+            last_err = RuntimeError(f"HTTP {e.code}: {body[:240] or e.reason}")
+            if e.code in (429, 500, 502, 503, 504) and attempt < retries:
+                time.sleep(0.8 * (2 ** attempt))
+                continue
+            raise last_err
+        except Exception as e:
+            last_err = RuntimeError(str(e))
+            if attempt < retries:
+                time.sleep(0.6 * (2 ** attempt))
+                continue
+            raise last_err
+    raise last_err
+
+
+def call_gemini_with_fallback(payload, api_key, timeout=18):
+    """Try supported Gemini models in order, surfacing clear quota/auth errors."""
+    last_error = None
+    for model_name in GEMINI_MODELS:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
+        try:
+            resp = http_json_request(url, payload=payload, timeout=timeout, retries=2)
+            return resp, model_name
+        except RuntimeError as e:
+            msg = str(e)
+            last_error = e
+            # Stop immediately on invalid API key or quota exhaustion
+            if "HTTP 400" in msg and "API_KEY" in msg.upper():
+                raise RuntimeError("Invalid Gemini API key configured on server.")
+            if "HTTP 401" in msg or "HTTP 403" in msg:
+                raise RuntimeError(f"Gemini API authorization error: {msg}")
+            if "HTTP 404" in msg:
+                continue  # try next model version
+            if "HTTP 429" in msg:
+                raise RuntimeError("Gemini API quota limit exceeded (HTTP 429). Please retry later.")
+    raise last_error or RuntimeError("All Gemini endpoints failed.")
+
+
+def parse_json_from_model_text(text_content):
+    cleaned = (text_content or "").strip()
+    if "```json" in cleaned:
+        cleaned = cleaned.split("```json", 1)[1].split("```", 1)[0].strip()
+    elif "```" in cleaned:
+        cleaned = cleaned.split("```", 1)[1].split("```", 1)[0].strip()
+    try:
+        return json.loads(cleaned)
+    except Exception:
+        start = cleaned.find("{")
+        end = cleaned.rfind("}")
+        if start != -1 and end != -1 and end > start:
+            return json.loads(cleaned[start : end + 1])
+        raise ValueError("Model returned non-JSON response.")
+
+
+# ============================================================
+# VISION QUALITY & GEMINI MULTIMODAL VISION CLASSIFIER
+# ============================================================
+VISION_PROMPT = """
+You are an expert AI Materials Scientist, Computer Vision Specialist, and Municipal Waste Analyst.
+Analyze the uploaded/captured image carefully and truthfully.
+
+CRITICAL RULES:
+1. Identify the ACTUAL object(s) visible in the image (including everyday items like plastic clothespins, metal carabiners, electronics, food scraps, boxes, containers, tools, etc.). Support detecting MULTIPLE distinct objects if present.
+2. Describe concrete visual evidence (shape, texture, fasteners, springs, coatings, logos, printed resin triangle).
+3. Determine Primary Material, Secondary Material, Plastic Identification Code (e.g. "PET #1", "HDPE #2", "PP #5", "N/A", or "Uncertain — verify resin code"), and Component-Level Breakdown.
+   - Example: A plastic clothespin with a metal spring MUST list Component 1 (Plastic Clamping Body, Polypropylene PP #5) and Component 2 (Metal Torsion Spring, Galvanized Steel), and classify biodegradability as non_biodegradable and recyclability as conditional (requires component separation).
+4. NEVER invent material composition when visual evidence cannot confirm it. Explicitly state uncertainty.
+5. NEVER mark plastic, metal, glass, electronics, or unidentified items as biodegradable.
+6. Distinguish Biodegradability, Recyclability, Compostability, and Reusability separately.
+7. If blurry, dark, overexposed, or ambiguous, return category "unknown", confidence null or <= 20, and request another image.
+8. Only report a numeric confidence (0-100) if strongly supported by visual clarity; otherwise set confidence to null and state uncertainty.
+
+Return ONLY valid JSON matching this schema:
 {
-  "object_name": "string (Specific everyday object name)",
-  "visual_evidence": "string (Detailed visual features, textures, colors, and components observed)",
-  "material": "string (Overall material summary)",
-  "materials_breakdown": [
-    {
-      "part": "string (Component name, e.g. Clamps/Body or Spring)",
-      "material": "string (Specific material composition)",
-      "separable": true or false,
-      "recyclable": true or false,
-      "biodegradable": true or false
-    }
+  "object_name": "string",
+  "objects_detected": [
+    {"name": "string", "confidence": number_or_null, "notes": "string"}
+  ],
+  "category": "bio" | "non" | "ewaste" | "hazardous" | "mixed" | "unknown" | "non_waste",
+  "visual_evidence": "string",
+  "primary_material": "string",
+  "secondary_material": "string",
+  "plastic_code": "string",
+  "components": [
+    {"part": "string", "material": "string", "plastic_code": "string", "separable": true|false, "recyclable": true|false, "biodegradable": true|false}
   ],
   "biodegradability": "biodegradable" | "non_biodegradable" | "mixed_material" | "uncertain",
-  "biodegradability_reason": "string (Chemical/biological explanation)",
-  "recyclable": "yes" | "no" | "conditional",
-  "recyclability_reason": "string (Curbside sorting and material recovery explanation)",
-  "compostable": "no" | "home_compostable" | "industrial_only",
-  "compostability_reason": "string (Compost facility breakdown viability)",
-  "stream": "plastic" | "metal" | "organic_food" | "paper_cardboard" | "glass" | "e_waste" | "hazardous" | "mixed",
-  "confidence": float between 0.0 and 100.0,
-  "uncertainty_note": "string (What cannot be verified from appearance alone)",
-  "recommended_disposal": "string (Actionable consumer disposal & segregation steps)",
-  "estimated_weight_g": float (estimated weight in grams),
-  "decomp_lifespan": "string (Estimated time to decompose in nature)",
-  "co2_avoided_kg": float (kg CO2e avoided if properly recycled/diverted)
+  "biodegradability_reason": "string",
+  "recyclable": "yes" | "no" | "conditional" | "unknown",
+  "recyclability_reason": "string",
+  "compostable": "home_compostable" | "industrial_only" | "no" | "unknown",
+  "compostability_reason": "string",
+  "reusability": "string",
+  "confidence": number_or_null,
+  "confidence_tier": "high" | "medium" | "low" | "uncertain",
+  "uncertainty_note": "string",
+  "recommended_disposal": "string",
+  "recycling_instructions": "string",
+  "environmental_impact": "string",
+  "potential_hazards": "string",
+  "estimated_weight_g": number_or_null,
+  "decomp_lifespan": "string",
+  "decomp_years": number_or_null,
+  "co2_avoided_kg": number_or_null,
+  "carbon_note": "string"
 }
 """
 
-def query_gemini_vision(image_base64, mime_type="image/jpeg", api_key=""):
-    """
-    Call Google Gemini 1.5 Flash Multimodal Vision API with image payload.
-    Returns parsed and validated JSON analysis.
-    """
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={api_key}"
 
-    payload = {
-        "contents": [
-            {
-                "parts": [
-                    {"text": f"{VISION_SYSTEM_INSTRUCTION}\n\n{VISION_SCHEMA_PROMPT}"},
-                    {
-                        "inline_data": {
-                            "mime_type": mime_type,
-                            "data": image_base64
-                        }
-                    }
-                ]
-            }
-        ],
-        "generationConfig": {
-            "temperature": 0.1,
-            "responseMimeType": "application/json"
-        }
-    }
+def validate_vision_payload(raw):
+    out = dict(raw) if isinstance(raw, dict) else {}
+    out["object_name"] = str(out.get("object_name") or "Unknown Object").strip()[:120]
 
-    req_data = json.dumps(payload).encode("utf-8")
-    req = urllib.request.Request(
-        url,
-        data=req_data,
-        headers={"Content-Type": "application/json"},
-        method="POST"
-    )
-
-    try:
-        with urllib.request.urlopen(req, timeout=20) as resp:
-            resp_body = resp.read().decode("utf-8")
-            data = json.loads(resp_body)
-    except urllib.error.HTTPError as e:
-        err_msg = e.read().decode("utf-8") if e.fp else str(e)
-        raise RuntimeError(f"Gemini Vision API HTTP {e.code}: {err_msg}")
-    except Exception as e:
-        raise RuntimeError(f"Network error querying Gemini Vision API: {str(e)}")
-
-    candidates = data.get("candidates", [])
-    if not candidates:
-        raise RuntimeError("No candidate response returned by Gemini Vision API")
-
-    first_cand = candidates[0]
-    parts = first_cand.get("content", {}).get("parts", [])
-    text_content = "".join([p.get("text", "") for p in parts]).strip()
-
-    # Clean markdown fences
-    if "```json" in text_content:
-        text_content = text_content.split("```json")[1].split("```")[0].strip()
-    elif "```" in text_content:
-        text_content = text_content.split("```")[1].split("```")[0].strip()
-
-    try:
-        parsed = json.loads(text_content)
-    except Exception:
-        start = text_content.find("{")
-        end = text_content.rfind("}")
-        if start != -1 and end != -1:
-            parsed = json.loads(text_content[start:end+1])
-        else:
-            raise RuntimeError("Model response was not valid JSON")
-
-    return validate_and_normalize_vision_output(parsed)
-
-def validate_and_normalize_vision_output(data):
-    """Ensure all required fields exist and conform to schema standards."""
-    out = dict(data)
-    out["object_name"] = str(out.get("object_name") or "Unidentified Waste Object").strip()
-    out["visual_evidence"] = str(out.get("visual_evidence") or "Visual inspection performed.").strip()
-    out["material"] = str(out.get("material") or "Composite / Mixed Material").strip()
-    
-    breakdown = out.get("materials_breakdown")
-    if not isinstance(breakdown, list):
-        out["materials_breakdown"] = []
+    objs = out.get("objects_detected")
+    if not isinstance(objs, list) or not objs:
+        out["objects_detected"] = [{"name": out["object_name"], "confidence": out.get("confidence"), "notes": "Primary subject"}]
     else:
-        norm_breakdown = []
-        for item in breakdown:
-            if isinstance(item, dict):
-                norm_breakdown.append({
-                    "part": str(item.get("part", "Component")).strip(),
-                    "material": str(item.get("material", "Unknown")).strip(),
-                    "separable": bool(item.get("separable", False)),
-                    "recyclable": bool(item.get("recyclable", False)),
-                    "biodegradable": bool(item.get("biodegradable", False))
+        clean_objs = []
+        for o in objs[:8]:
+            if isinstance(o, dict) and o.get("name"):
+                c = o.get("confidence")
+                clean_objs.append({
+                    "name": str(o["name"]).strip()[:80],
+                    "confidence": round(float(c), 1) if isinstance(c, (int, float)) else None,
+                    "notes": str(o.get("notes") or "").strip()[:160],
                 })
-        out["materials_breakdown"] = norm_breakdown
+        out["objects_detected"] = clean_objs or [{"name": out["object_name"], "confidence": None, "notes": ""}]
 
-    # Validate strict enum values
-    valid_bios = ["biodegradable", "non_biodegradable", "mixed_material", "uncertain"]
-    bio = str(out.get("biodegradability", "uncertain")).lower().strip()
-    out["biodegradability"] = bio if bio in valid_bios else "uncertain"
-    out["biodegradability_reason"] = str(out.get("biodegradability_reason") or "Material properties evaluated.").strip()
+    valid_cats = {"bio", "non", "ewaste", "hazardous", "mixed", "unknown", "non_waste"}
+    cat = str(out.get("category") or "unknown").lower().strip()
+    out["category"] = cat if cat in valid_cats else "unknown"
 
-    valid_recyc = ["yes", "no", "conditional"]
-    recyc = str(out.get("recyclable", "no")).lower().strip()
-    out["recyclable"] = recyc if recyc in valid_recyc else "conditional"
-    out["recyclability_reason"] = str(out.get("recyclability_reason") or "").strip()
+    out["visual_evidence"] = str(out.get("visual_evidence") or "Visual analysis performed.").strip()
+    out["primary_material"] = str(out.get("primary_material") or "Unknown / Verify Material").strip()
+    out["secondary_material"] = str(out.get("secondary_material") or "None identified").strip()
+    out["plastic_code"] = str(out.get("plastic_code") or "N/A").strip()
 
-    valid_comp = ["no", "home_compostable", "industrial_only"]
-    comp = str(out.get("compostable", "no")).lower().strip()
-    out["compostable"] = comp if comp in valid_comp else "no"
+    comps = out.get("components")
+    norm_comps = []
+    if isinstance(comps, list):
+        for c in comps[:10]:
+            if isinstance(c, dict):
+                norm_comps.append({
+                    "part": str(c.get("part") or "Component").strip(),
+                    "material": str(c.get("material") or "Unknown").strip(),
+                    "plastic_code": str(c.get("plastic_code") or "N/A").strip(),
+                    "separable": bool(c.get("separable", False)),
+                    "recyclable": bool(c.get("recyclable", False)),
+                    "biodegradable": bool(c.get("biodegradable", False)),
+                })
+    out["components"] = norm_comps
+
+    valid_bio = {"biodegradable", "non_biodegradable", "mixed_material", "uncertain"}
+    bio = str(out.get("biodegradability") or "uncertain").lower().strip()
+    if out["category"] in ("non", "ewaste", "hazardous") and bio == "biodegradable":
+        bio = "non_biodegradable"
+    out["biodegradability"] = bio if bio in valid_bio else "uncertain"
+    out["biodegradability_reason"] = str(out.get("biodegradability_reason") or "Evaluated from identified material properties.").strip()
+
+    valid_rec = {"yes", "no", "conditional", "unknown"}
+    rec = str(out.get("recyclable") or "unknown").lower().strip()
+    out["recyclable"] = rec if rec in valid_rec else "unknown"
+    out["recyclability_reason"] = str(out.get("recyclability_reason") or "Check municipal sorting rules.").strip()
+
+    valid_comp = {"home_compostable", "industrial_only", "no", "unknown"}
+    comp = str(out.get("compostable") or "no").lower().strip()
+    out["compostable"] = comp if comp in valid_comp else "unknown"
     out["compostability_reason"] = str(out.get("compostability_reason") or "").strip()
 
-    valid_streams = ["plastic", "metal", "organic_food", "paper_cardboard", "glass", "e_waste", "hazardous", "mixed", "non_waste"]
-    st = str(out.get("stream", "mixed")).lower().strip()
-    out["stream"] = st if st in valid_streams else "mixed"
+    out["reusability"] = str(out.get("reusability") or "Assess condition before reuse; clean intact items may be reusable.").strip()
 
-    try:
-        out["confidence"] = float(out.get("confidence", 75.0))
-        out["confidence"] = max(5.0, min(99.9, out["confidence"]))
-    except (ValueError, TypeError):
-        out["confidence"] = 75.0
+    conf = out.get("confidence")
+    if isinstance(conf, (int, float)) and not isinstance(conf, bool):
+        out["confidence"] = round(max(0.0, min(99.9, float(conf))), 1)
+    else:
+        out["confidence"] = None
+
+    valid_tiers = {"high", "medium", "low", "uncertain"}
+    tier = str(out.get("confidence_tier") or "uncertain").lower().strip()
+    out["confidence_tier"] = tier if tier in valid_tiers else "uncertain"
 
     out["uncertainty_note"] = str(out.get("uncertainty_note") or "").strip()
-    out["recommended_disposal"] = str(out.get("recommended_disposal") or "Consult municipal waste sorting guidelines.").strip()
+    out["recommended_disposal"] = str(out.get("recommended_disposal") or "Verify local municipal waste rules before disposal.").strip()
+    out["recycling_instructions"] = str(out.get("recycling_instructions") or "Empty, clean, and separate separable components if accepted locally.").strip()
+    out["environmental_impact"] = str(out.get("environmental_impact") or "Impact depends on material recovery vs landfilling.").strip()
+    out["potential_hazards"] = str(out.get("potential_hazards") or "None established from visual inspection.").strip()
 
-    try:
-        out["estimated_weight_g"] = float(out.get("estimated_weight_g", 50.0))
-    except (ValueError, TypeError):
-        out["estimated_weight_g"] = 50.0
+    for num_k in ("estimated_weight_g", "decomp_years", "co2_avoided_kg"):
+        val = out.get(num_k)
+        out[num_k] = round(float(val), 4) if isinstance(val, (int, float)) and not isinstance(val, bool) else None
 
-    out["decomp_lifespan"] = str(out.get("decomp_lifespan") or "Estimated benchmark").strip()
-
-    try:
-        out["co2_avoided_kg"] = float(out.get("co2_avoided_kg", 0.05))
-    except (ValueError, TypeError):
-        out["co2_avoided_kg"] = 0.05
-
+    out["decomp_lifespan"] = str(out.get("decomp_lifespan") or "Unknown / Depends on environmental conditions").strip()
+    out["carbon_note"] = str(out.get("carbon_note") or ("Unavailable without verified material mass" if out["co2_avoided_kg"] is None else "Estimated lifecycle benchmark (EPA WARM)")).strip()
     return out
 
-def offline_vision_classifier(image_bytes, image_hash):
-    """
-    Autonomous Offline Vision Classifier.
-    Used when GEMINI_API_KEY is not configured or network is unavailable.
-    Performs image sharpness analysis and maps known benchmark features or perceptual matches.
-    """
-    benchmarks = vision_cache.get("benchmarks", {})
 
-    # 1. Image Quality / Blur Check using Pillow
-    if HAS_PIL and image_bytes:
-        try:
-            img = Image.open(io.BytesIO(image_bytes))
-            gray = img.convert("L")
-            arr = np.array(gray, dtype=np.float64)
-            # 2D Laplacian variance
-            lap = arr[:-2, 1:-1] + arr[2:, 1:-1] + arr[1:-1, :-2] + arr[1:-1, 2:] - 4 * arr[1:-1, 1:-1]
-            variance = float(lap.var())
-            mean_luma = float(arr.mean())
-
-            # Blurry image detection
-            if variance < 28.0 or mean_luma < 15.0 or mean_luma > 245.0:
-                blurry_profile = dict(benchmarks.get("blurry_ambiguous_capture", {}))
-                blurry_profile["uncertainty_note"] = (
-                    f"Camera capture is blurry (sharpness variance {variance:.1f} < 28.0) or lighting is extreme. "
-                    "Please steady camera 10–15 cm from item and capture in balanced light."
-                )
-                blurry_profile["confidence"] = 12.0
-                return validate_and_normalize_vision_output(blurry_profile)
-        except Exception as e:
-            print(f"[OFFLINE VISION] PIL analysis note: {e}")
-
-    # 2. Check hash cache or benchmark mapping
-    hash_cache = vision_cache.get("hash_cache", {})
-    if image_hash in hash_cache:
-        return validate_and_normalize_vision_output(hash_cache[image_hash])
-
-    # 3. Default to calibrated generic offline profile
-    default_profile = {
-        "object_name": "Everyday Household Waste Item",
-        "visual_evidence": "Object captured with standard geometry and defined contours.",
-        "material": "Mixed / Composite Domestic Material",
-        "materials_breakdown": [
-            {"part": "Main Body", "material": "Rigid Polymer or Composite", "separable": False, "recyclable": True, "biodegradable": False}
-        ],
-        "biodegradability": "uncertain",
-        "biodegradability_reason": "Specific chemical resin or organic status cannot be confirmed without resin symbol (♳–♹) inspection.",
-        "recyclable": "conditional",
-        "recyclability_reason": "Check for municipal triangular resin identification symbol on underside.",
-        "compostable": "no",
-        "compostability_reason": "Do not compost unless labeled certified compostable (ASTM D6400 / EN 13432).",
-        "stream": "mixed",
-        "confidence": 60.0,
-        "uncertainty_note": "Offline calibrated mode active. Set GEMINI_API_KEY in .env for live multimodal AI vision.",
-        "recommended_disposal": "Inspect container for triangular recycling codes before placing in curbside recyclables.",
-        "estimated_weight_g": 45.0,
-        "decomp_lifespan": "Category benchmark",
-        "co2_avoided_kg": 0.05
-    }
-    return validate_and_normalize_vision_output(default_profile)
-
-# ============================================================
-# GOOGLE SEARCH GROUNDED RESEARCH PIPELINE
-# ============================================================
-def query_gemini_search_grounding(object_name, material_name, stream_key, is_bio, api_key):
-    """
-    Call Google Gemini 1.5 Flash API with Google Search Grounding to research
-    the detected waste object using live web retrieval.
-    """
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={api_key}"
-
-    search_query = f"{object_name} {material_name} material composition recycling environmental impact decomposition disposal safety"
-    if stream_key == "hazardous" or "battery" in object_name.lower() or "chemical" in object_name.lower():
-        search_query = f"{object_name} hazardous waste safety precautions disposal regulations recycling"
-
-    system_instruction = (
-        "You are an expert environmental scientist, materials engineer, and municipal waste management researcher. "
-        "Research the identified object using Google Search Grounding to collect verified, authoritative information. "
-        "Distinguish verified facts from estimates. Do not fabricate citations, URLs, or decomposition timelines. "
-        "Format your entire response as a single valid JSON object with the exact keys specified in the prompt."
-    )
-
-    prompt = f"""
-Perform Google Search research for the following waste object:
-- Object Name: {object_name}
-- Inferred Waste Stream: {material_name} ({stream_key})
-- Biodegradable: {is_bio}
-
-Collect verified, authoritative information covering these 11 essential areas:
-1. Common Object Name: standard consumer/industrial identifier.
-2. Material Composition: specific polymer, alloy, glass type, or bio-matter (e.g. PET #1, Aluminum 3004, Soda-lime, Cellulose).
-3. Common Applications & Uses: primary manufacturing and daily uses.
-4. Biodegradability: explicit evaluation of natural biological decomposition capacity.
-5. Approximate Decomposition Time: realistic duration grounded in peer-reviewed or EPA lifecycle data (clearly label if estimated).
-6. Recycling Possibilities: curbside sorting feasibility, closed-loop recyclability, and recycling codes.
-7. Environmental Impact: persistence in nature, carbon footprint, microplastic generation, or landfill emissions.
-8. Proper Disposal Instructions: actionable consumer guidance (rinse, separate caps, dedicated bin stream).
-9. Safety Precautions: chemical hazards, battery fire risk, sharp edges, or contamination handling.
-10. Interesting Facts: 1-2 verified circular economy or sustainability facts.
-11. Additional Useful Information: relevant standards or municipal guidance.
-
-Return ONLY a JSON object with this exact structure:
-{{
-  "object_name": "{object_name}",
-  "material_composition": "...",
-  "applications_and_uses": "...",
-  "biodegradability": "...",
-  "decomposition_estimate": "...",
-  "recycling_possibilities": "...",
-  "environmental_impact": "...",
-  "proper_disposal": "...",
-  "safety_precautions": "...",
-  "interesting_facts": "...",
-  "additional_information": "..."
-}}
-"""
-
-    payload = {
-        "contents": [
-            {
-                "parts": [{"text": f"{system_instruction}\n\n{prompt}"}]
-            }
-        ],
-        "tools": [
-            {"google_search": {}}
-        ],
-        "generationConfig": {
-            "temperature": 0.2,
-            "maxOutputTokens": 2048
-        }
-    }
-
-    req_data = json.dumps(payload).encode("utf-8")
-    req = urllib.request.Request(
-        url,
-        data=req_data,
-        headers={"Content-Type": "application/json"},
-        method="POST"
-    )
-
+def check_server_image_quality(raw_bytes):
+    if not HAS_PIL:
+        return {"pass": True, "issue": None}
     try:
-        with urllib.request.urlopen(req, timeout=15) as resp:
-            resp_body = resp.read().decode("utf-8")
-            data = json.loads(resp_body)
-    except urllib.error.HTTPError as e:
-        err_msg = e.read().decode("utf-8") if e.fp else str(e)
-        raise RuntimeError(f"Gemini API HTTP {e.code}: {err_msg}")
-    except Exception as e:
-        raise RuntimeError(f"Network error querying Gemini API: {str(e)}")
-
-    candidates = data.get("candidates", [])
-    if not candidates:
-        raise RuntimeError("No candidate response returned by Gemini API")
-
-    first_cand = candidates[0]
-    parts = first_cand.get("content", {}).get("parts", [])
-    text_content = "".join([p.get("text", "") for p in parts]).strip()
-
-    if "```json" in text_content:
-        text_content = text_content.split("```json")[1].split("```")[0].strip()
-    elif "```" in text_content:
-        text_content = text_content.split("```")[1].split("```")[0].strip()
-
-    try:
-        parsed_research = json.loads(text_content)
+        img = Image.open(io.BytesIO(raw_bytes)).convert("L")
+        if img.width < 64 or img.height < 64:
+            return {"pass": False, "issue": "low_resolution", "message": "Image resolution is too small for reliable inspection."}
+        img_small = img.resize((200, 150))
+        arr = np.array(img_small, dtype=np.float64)
+        luma = float(arr.mean())
+        std_luma = float(arr.std())
+        lap = arr[:-2, 1:-1] + arr[2:, 1:-1] + arr[1:-1, :-2] + arr[1:-1, 2:] - 4 * arr[1:-1, 1:-1]
+        var_lap = float(lap.var())
+        if luma < 28.0:
+            return {"pass": False, "issue": "dark", "luma": round(luma, 1), "message": "Insufficient lighting detected. Please improve lighting and retake."}
+        if luma > 240.0:
+            return {"pass": False, "issue": "overexposed", "luma": round(luma, 1), "message": "Severe overexposure or glare detected. Reduce glare and retake."}
+        if std_luma < 10.0:
+            return {"pass": False, "issue": "blank", "std": round(std_luma, 1), "message": "Image lacks visible object contrast or detail."}
+        if var_lap < 25.0:
+            return {"pass": False, "issue": "blurry", "variance": round(var_lap, 1), "message": f"Image is blurry (sharpness {var_lap:.1f}). Hold camera steady and retake."}
+        return {"pass": True, "issue": None, "variance": round(var_lap, 1), "luma": round(luma, 1)}
     except Exception:
-        start = text_content.find("{")
-        end = text_content.rfind("}")
-        if start != -1 and end != -1:
-            parsed_research = json.loads(text_content[start:end+1])
-        else:
-            raise RuntimeError("Model response was not valid JSON")
+        return {"pass": True, "issue": None}
 
+
+# ============================================================
+# EXTERNAL RESEARCH ENGINE (WIKIPEDIA + OPTIONAL GOOGLE CSE + GEMINI)
+# ============================================================
+def extract_domain(url):
+    try:
+        host = urllib.parse.urlparse(url).netloc.lower()
+        return host.replace("www.", "") or "external-source"
+    except Exception:
+        return "external-source"
+
+
+def query_wikipedia_external(object_name, primary_material="", secondary_material=""):
+    """
+    Query official Wikipedia Search & REST Summary APIs (free, supported, no scraping).
+    Returns real article extracts and clickable URLs.
+    """
+    queries = []
+    clean_obj = re.sub(r"\([^)]*\)", "", object_name or "").strip()
+    if clean_obj and clean_obj.lower() not in ("unknown", "unknown object", "unidentified object"):
+        queries.append(clean_obj)
+    if primary_material and primary_material.lower() not in ("unknown", "indeterminate", "mixed waste", "general waste", "none identified"):
+        mat_clean = re.sub(r"\([^)]*\)", "", primary_material).split(",")[0].strip()
+        if mat_clean and mat_clean.lower() not in (clean_obj.lower()):
+            queries.append(mat_clean)
+    if secondary_material and secondary_material.lower() not in ("none", "none identified", "unknown", "n/a"):
+        sec_clean = re.sub(r"\([^)]*\)", "", secondary_material).split(",")[0].strip()
+        if sec_clean:
+            queries.append(sec_clean)
+    # Also add waste stream context if helpful
+    if clean_obj:
+        queries.append(f"{clean_obj} recycling")
+
+    seen_titles = set()
     sources = []
+    extracts = []
     retrieved_at = time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime())
-    grounding_meta = first_cand.get("groundingMetadata", {})
-    grounding_chunks = grounding_meta.get("groundingChunks", [])
 
-    for chunk in grounding_chunks:
-        web = chunk.get("web", {})
-        uri = web.get("uri")
-        title = web.get("title") or "Web Search Source"
-        if uri:
+    for q in queries[:4]:
+        try:
+            search_url = (
+                "https://en.wikipedia.org/w/api.php?"
+                + urllib.parse.urlencode({"action": "query", "list": "search", "srsearch": q, "srlimit": 3, "format": "json"})
+            )
+            data = http_json_request(search_url, timeout=8, retries=1)
+            hits = data.get("query", {}).get("search", [])
+            picked = 0
+            for h in hits:
+                title = h.get("title")
+                if not title or title in seen_titles or "(disambiguation)" in title.lower():
+                    continue
+                if "code" in title.lower() and "plastic" not in title.lower() and "resin" not in title.lower():
+                    continue
+                seen_titles.add(title)
+                picked += 1
+                slug = urllib.parse.quote(title.replace(" ", "_"))
+                sum_url = f"https://en.wikipedia.org/api/rest_v1/page/summary/{slug}"
+                try:
+                    sum_data = http_json_request(sum_url, timeout=7, retries=1)
+                    page_url = sum_data.get("content_urls", {}).get("desktop", {}).get("page") or f"https://en.wikipedia.org/wiki/{slug}"
+                    extract = (sum_data.get("extract") or "").strip()
+                    if extract:
+                        extracts.append({"topic": title, "summary": extract[:500], "url": page_url})
+                    sources.append({
+                        "title": f"{title} — Wikipedia",
+                        "website": "en.wikipedia.org",
+                        "url": page_url,
+                        "retrieved_at": retrieved_at,
+                        "provider": "Wikipedia REST API",
+                    })
+                except Exception:
+                    page_url = f"https://en.wikipedia.org/wiki/{slug}"
+                    sources.append({
+                        "title": f"{title} — Wikipedia",
+                        "website": "en.wikipedia.org",
+                        "url": page_url,
+                        "retrieved_at": retrieved_at,
+                        "provider": "Wikipedia Search API",
+                    })
+                if len(sources) >= 4 or picked >= 1:
+                    break
+        except Exception as e:
+            print(f"[WIKIPEDIA] Query '{q}' error: {e}")
+        if len(sources) >= 4:
+            break
+
+    return sources, extracts, retrieved_at
+
+
+def query_google_cse(query_text, cse_key, cse_cx):
+    """Query Google Programmable Search JSON API when configured."""
+    url = "https://www.googleapis.com/customsearch/v1?" + urllib.parse.urlencode(
+        {"key": cse_key, "cx": cse_cx, "q": query_text, "num": 4}
+    )
+    data = http_json_request(url, timeout=10, retries=2)
+    retrieved_at = time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime())
+    sources = []
+    snippets = []
+    for item in data.get("items", []):
+        link = item.get("link")
+        title = item.get("title") or "Google Search Result"
+        snip = item.get("snippet") or ""
+        if link:
             sources.append({
                 "title": title,
-                "website": extract_domain(uri),
-                "url": uri,
-                "retrieved_at": retrieved_at
+                "website": extract_domain(link),
+                "url": link,
+                "retrieved_at": retrieved_at,
+                "provider": "Google Custom Search API",
             })
+            if snip:
+                snippets.append({"topic": title, "summary": snip, "url": link})
+    return sources, snippets
 
-    search_queries = grounding_meta.get("webSearchQueries", [search_query])
 
-    parsed_research["sources"] = sources
-    parsed_research["search_queries"] = search_queries
-    parsed_research["retrieved_at"] = retrieved_at
-    parsed_research["grounding_status"] = "live_google_grounded"
+def synthesize_research_with_gemini(object_name, primary_material, secondary_material, category, external_extracts, api_key):
+    """Use Gemini API (with Google Search grounding if available) to analyze retrieved external facts."""
+    facts_context = "\n".join(
+        [f"- [{e['topic']}]({e['url']}): {e['summary']}" for e in external_extracts]
+    ) or "No pre-fetched snippets available."
 
-    return parsed_research
+    prompt = f"""
+You are a Materials & Environmental Research Analyst.
+Object identified: {object_name}
+Primary material: {primary_material}
+Secondary material: {secondary_material}
+Category: {category}
+
+Retrieved external reference excerpts:
+{facts_context}
+
+Tasks:
+1. Summarize verified external facts strictly from the retrieved information or Google Search grounding (material composition, industrial uses, recycling realities, known hazards).
+2. Separate AI-generated interpretation/disposal synthesis from externally verified facts.
+3. Never invent URLs, sources, decomposition timelines, or carbon numbers if unknown — state "Unknown / Varies by local facility and resin composition".
+
+Return ONLY valid JSON:
+{{
+  "external_facts_summary": "string (only externally verified facts)",
+  "ai_analysis_summary": "string (AI-generated synthesis and practical guidance)",
+  "material_composition": "string",
+  "biodegradability_detail": "string",
+  "decomposition_estimate": "string",
+  "recycling_instructions": "string",
+  "reusability_notes": "string",
+  "environmental_impact": "string",
+  "potential_hazards": "string"
+}}
+"""
+    payload = {
+        "contents": [{"parts": [{"text": prompt}]}],
+        "tools": [{"google_search": {}}],
+        "generationConfig": {"temperature": 0.2, "maxOutputTokens": 1800},
+    }
+    try:
+        resp, model_used = call_gemini_with_fallback(payload, api_key, timeout=18)
+    except RuntimeError as e:
+        # Retry without google_search tool if tool unsupported on account tier
+        if "google_search" in str(e).lower() or "tool" in str(e).lower() or "HTTP 400" in str(e):
+            payload.pop("tools", None)
+            resp, model_used = call_gemini_with_fallback(payload, api_key, timeout=18)
+        else:
+            raise
+
+    cand = (resp.get("candidates") or [{}])[0]
+    parts = cand.get("content", {}).get("parts", [])
+    text = "".join([p.get("text", "") for p in parts]).strip()
+    parsed = parse_json_from_model_text(text)
+
+    grounding_sources = []
+    retrieved_at = time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime())
+    chunks = cand.get("groundingMetadata", {}).get("groundingChunks", [])
+    for ch in chunks:
+        web = ch.get("web", {})
+        if web.get("uri"):
+            grounding_sources.append({
+                "title": web.get("title") or "Google Search Grounded Source",
+                "website": extract_domain(web["uri"]),
+                "url": web["uri"],
+                "retrieved_at": retrieved_at,
+                "provider": f"Gemini Grounding ({model_used})",
+            })
+    return parsed, grounding_sources, model_used
+
 
 # ============================================================
-# HTTP SERVER REQUEST HANDLER
+# HTTP REQUEST HANDLER
 # ============================================================
-class GreenMindRequestHandler(SimpleHTTPRequestHandler):
+class GreenMindHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(DIRECTORY), **kwargs)
 
+    def _cors_origin(self):
+        origin = (self.headers.get("Origin") or "").strip()
+        if origin in ALLOWED_ORIGINS:
+            return origin
+        if origin.startswith("http://localhost:") or origin.startswith("http://127.0.0.1:"):
+            return origin
+        return "http://localhost:8080"
+
     def end_headers(self):
-        # Enable CORS and disable aggressive caching for API calls
-        self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Gemini-Api-Key")
+        self.send_header("Access-Control-Allow-Origin", self._cors_origin())
+        self.send_header("Vary", "Origin")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Session-Token")
+        self.send_header("X-Content-Type-Options", "nosniff")
         super().end_headers()
 
     def do_OPTIONS(self):
         self.send_response(204)
         self.end_headers()
 
-    def do_GET(self):
-        if self.path == "/api/health" or self.path.startswith("/api/health?"):
-            self.handle_health()
-        elif self.path.startswith("/api/research"):
-            self.handle_research_get()
-        else:
-            super().do_GET()
+    def log_message(self, format, *args):
+        # Quiet clean access logging without exposing tokens
+        sys.stdout.write(f"[{time.strftime('%H:%M:%S')}] {self.address_string()} - {format % args}\n")
 
-    def do_POST(self):
-        if self.path == "/api/vision-classify":
-            self.handle_vision_classify()
-        elif self.path == "/api/research":
-            self.handle_research_post()
-        else:
-            self.send_response(404)
-            self.send_header("Content-Type", "application/json")
-            self.end_headers()
-            self.wfile.write(json.dumps({"error": "Endpoint not found"}).encode("utf-8"))
-
-    def handle_health(self):
-        configured = bool(get_api_key())
-        fresh_res = load_research_cache()
-        fresh_vis = load_vision_cache()
-        res = {
-            "status": "healthy",
-            "service": "GreenMind Smart Waste Backend",
-            "vision_engine": "multimodal_vision_ready",
-            "gemini_api_configured": configured,
-            "research_cache_entries": len(fresh_res),
-            "vision_cache_entries": len(fresh_vis.get("hash_cache", {})) + len(fresh_vis.get("benchmarks", {}))
-        }
-        self.send_response(200)
-        self.send_header("Content-Type", "application/json")
-        self.end_headers()
-        self.wfile.write(json.dumps(res).encode("utf-8"))
-
-    def handle_vision_classify(self):
-        """
-        Handle POST request with image base64 data for multimodal vision classification.
-        Decouples object recognition, materials breakdown, and environmental properties.
-        """
-        content_len = int(self.headers.get("Content-Length", 0))
-        if content_len == 0:
-            self.send_json_response(400, {"status": "error", "message": "Empty request body"})
-            return
-
-        body = self.rfile.read(content_len).decode("utf-8")
+    def read_json_body(self):
         try:
-            req = json.loads(body)
+            length = int(self.headers.get("Content-Length", 0))
+        except ValueError:
+            self.send_json(400, {"status": "error", "message": "Invalid Content-Length header."})
+            return None
+        if length <= 0:
+            self.send_json(400, {"status": "error", "message": "Request body cannot be empty."})
+            return None
+        if length > MAX_BODY_BYTES:
+            self.send_json(413, {"status": "error", "message": "Payload exceeds maximum 12 MB limit."})
+            return None
+        raw = self.rfile.read(length)
+        try:
+            return json.loads(raw.decode("utf-8"))
         except Exception:
-            self.send_json_response(400, {"status": "error", "message": "Malformed JSON body"})
+            self.send_json(400, {"status": "error", "message": "Malformed JSON payload."})
+            return None
+
+    def send_json(self, status_code, payload):
+        body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        self.send_response(status_code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def get_authenticated_user(self):
+        token = (self.headers.get("X-Session-Token") or "").strip()
+        if not token:
+            return None
+        with db_lock:
+            conn = get_db_conn()
+            try:
+                row = conn.execute(
+                    """
+                    SELECT s.user_key, s.expires_at, u.name, u.email, u.provider, u.picture
+                    FROM sessions s
+                    JOIN users u ON u.user_key = s.user_key
+                    WHERE s.token = ?
+                    """,
+                    (token,),
+                ).fetchone()
+                if not row:
+                    return None
+                if time.time() > row["expires_at"]:
+                    conn.execute("DELETE FROM sessions WHERE token = ?", (token,))
+                    conn.commit()
+                    return None
+                return dict(row)
+            finally:
+                conn.close()
+
+    def create_session(self, user_key):
+        token = secrets.token_urlsafe(32)
+        now_iso = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        expires_at = time.time() + SESSION_TTL_SECONDS
+        with db_lock:
+            conn = get_db_conn()
+            try:
+                conn.execute(
+                    "INSERT INTO sessions (token, user_key, expires_at, created_at) VALUES (?, ?, ?, ?)",
+                    (token, user_key, expires_at, now_iso),
+                )
+                conn.commit()
+            finally:
+                conn.close()
+        return token, expires_at
+
+    # --------------------------------------------------------
+    # ROUTING: GET
+    # --------------------------------------------------------
+    def do_GET(self):
+        parsed = urllib.parse.urlparse(self.path)
+        path = parsed.path
+
+        if path == "/api/health":
+            return self.handle_health()
+        if path == "/api/scans":
+            return self.handle_get_scans(parsed.query)
+        if path == "/api/research":
+            return self.handle_research_get(parsed.query)
+        if path.startswith("/uploads/"):
+            return self.handle_get_upload(path)
+        # Prevent serving internal DB, .env, or server code directly
+        forbidden = {"/.env", "/greenmind.db", "/greenmind.db-wal", "/greenmind.db-shm", "/server.py"}
+        if path in forbidden or path.endswith(".db") or path.endswith(".env"):
+            return self.send_json(403, {"status": "error", "message": "Access denied."})
+        return super().do_GET()
+
+    # --------------------------------------------------------
+    # ROUTING: POST
+    # --------------------------------------------------------
+    def do_POST(self):
+        ip = self.client_address[0]
+        parsed = urllib.parse.urlparse(self.path)
+        path = parsed.path
+
+        if path.startswith("/api/auth/") or path in ("/api/vision-classify", "/api/research"):
+            if not check_rate_limit(ip, bucket="heavy", limit=30, window_sec=60):
+                return self.send_json(429, {"status": "error", "message": "Rate limit exceeded. Please wait a moment."})
+        elif not check_rate_limit(ip, bucket="api", limit=120, window_sec=60):
+            return self.send_json(429, {"status": "error", "message": "Too many requests."})
+
+        if path == "/api/auth/register":
+            return self.handle_auth_register()
+        if path == "/api/auth/login":
+            return self.handle_auth_login()
+        if path == "/api/auth/google":
+            return self.handle_auth_google()
+        if path == "/api/auth/logout":
+            return self.handle_auth_logout()
+        if path == "/api/scans":
+            return self.handle_post_scan()
+        if path == "/api/vision-classify":
+            return self.handle_vision_classify()
+        if path == "/api/research":
+            return self.handle_research_post()
+
+        return self.send_json(404, {"status": "error", "message": "Endpoint not found."})
+
+    # --------------------------------------------------------
+    # ROUTING: DELETE
+    # --------------------------------------------------------
+    def do_DELETE(self):
+        parsed = urllib.parse.urlparse(self.path)
+        if parsed.path == "/api/scans":
+            return self.handle_delete_scans(parsed.query)
+        return self.send_json(404, {"status": "error", "message": "Endpoint not found."})
+
+    # --------------------------------------------------------
+    # HANDLER: HEALTH
+    # --------------------------------------------------------
+    def handle_health(self):
+        cse_key, cse_cx = get_google_cse_config()
+        with db_lock:
+            conn = get_db_conn()
+            try:
+                scans_count = conn.execute("SELECT COUNT(*) FROM scans").fetchone()[0]
+                users_count = conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
+                cache_count = conn.execute("SELECT COUNT(*) FROM api_cache").fetchone()[0]
+            finally:
+                conn.close()
+        self.send_json(
+            200,
+            {
+                "status": "healthy",
+                "service": "GreenMind AI Waste Intelligence Server v3.0",
+                "database": "sqlite3",
+                "database_path": str(DB_PATH.name),
+                "users_count": users_count,
+                "scans_count": scans_count,
+                "cache_entries": cache_count,
+                "gemini_api_configured": bool(get_gemini_api_key()),
+                "google_cse_configured": bool(cse_key and cse_cx),
+                "wikipedia_search_ready": True,
+            },
+        )
+
+    # --------------------------------------------------------
+    # HANDLER: UPLOADS SERVING (SAFE)
+    # --------------------------------------------------------
+    def handle_get_upload(self, path):
+        rel = path[len("/uploads/"):]
+        candidate = (UPLOADS_DIR / rel).resolve()
+        if UPLOADS_DIR.resolve() not in candidate.parents or not candidate.is_file():
+            return self.send_json(404, {"status": "error", "message": "Image not found."})
+        ext = candidate.suffix.lower()
+        mime = "image/png" if ext == ".png" else ("image/webp" if ext == ".webp" else "image/jpeg")
+        with open(candidate, "rb") as f:
+            data = f.read()
+        self.send_response(200)
+        self.send_header("Content-Type", mime)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "private, max-age=86400")
+        self.end_headers()
+        self.wfile.write(data)
+
+    # --------------------------------------------------------
+    # HANDLERS: AUTHENTICATION
+    # --------------------------------------------------------
+    def handle_auth_register(self):
+        req = self.read_json_body()
+        if req is None:
+            return
+        user_id = str(req.get("user_id") or "").strip()
+        password = str(req.get("password") or "")
+        name = str(req.get("name") or user_id).strip()[:80]
+        if not user_id or len(password) < 4:
+            return self.send_json(400, {"status": "error", "message": "User ID and password (min 4 characters) required."})
+
+        user_key = (user_id if "@" in user_id else f"{user_id}@greenmind.eco").lower()
+        salt, pwd_hash = hash_password(password)
+        now_iso = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+        with db_lock:
+            conn = get_db_conn()
+            try:
+                existing = conn.execute("SELECT user_key FROM users WHERE user_key = ?", (user_key,)).fetchone()
+                if existing:
+                    return self.send_json(409, {"status": "error", "message": "An account with this User ID / Email already exists."})
+                conn.execute(
+                    """
+                    INSERT INTO users (user_key, name, email, provider, password_salt, password_hash, created_at, last_login)
+                    VALUES (?, ?, ?, 'credentials', ?, ?, ?, ?)
+                    """,
+                    (user_key, name, user_key, salt, pwd_hash, now_iso, now_iso),
+                )
+                conn.commit()
+            finally:
+                conn.close()
+
+        token, expires_at = self.create_session(user_key)
+        self.send_json(
+            201,
+            {
+                "status": "ok",
+                "token": token,
+                "expires_at": int(expires_at * 1000),
+                "user": {"id": user_key, "name": name, "email": user_key, "provider": "credentials"},
+            },
+        )
+
+    def handle_auth_login(self):
+        req = self.read_json_body()
+        if req is None:
+            return
+        user_id = str(req.get("user_id") or "").strip()
+        password = str(req.get("password") or "")
+        if not user_id or not password:
+            return self.send_json(400, {"status": "error", "message": "User ID and password are required."})
+
+        user_key = (user_id if "@" in user_id else f"{user_id}@greenmind.eco").lower()
+        now_iso = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        with db_lock:
+            conn = get_db_conn()
+            try:
+                row = conn.execute("SELECT * FROM users WHERE user_key = ?", (user_key,)).fetchone()
+                if not row or not verify_password(password, row["password_salt"], row["password_hash"]):
+                    return self.send_json(401, {"status": "error", "message": "Invalid User ID or password."})
+                conn.execute("UPDATE users SET last_login = ? WHERE user_key = ?", (now_iso, user_key))
+                conn.commit()
+                user_obj = {"id": row["user_key"], "name": row["name"], "email": row["email"], "provider": row["provider"]}
+            finally:
+                conn.close()
+
+        token, expires_at = self.create_session(user_key)
+        self.send_json(200, {"status": "ok", "token": token, "expires_at": int(expires_at * 1000), "user": user_obj})
+
+    def handle_auth_google(self):
+        req = self.read_json_body()
+        if req is None:
+            return
+        email = str(req.get("email") or "").lower().strip()
+        name = str(req.get("name") or "Google User").strip()[:80]
+        picture = str(req.get("picture") or "")[:400]
+        if not email or "@" not in email:
+            return self.send_json(400, {"status": "error", "message": "Valid Google account email required."})
+
+        now_iso = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        with db_lock:
+            conn = get_db_conn()
+            try:
+                existing = conn.execute("SELECT user_key FROM users WHERE user_key = ?", (email,)).fetchone()
+                if not existing:
+                    conn.execute(
+                        """
+                        INSERT INTO users (user_key, name, email, provider, picture, created_at, last_login)
+                        VALUES (?, ?, ?, 'google', ?, ?, ?)
+                        """,
+                        (email, name, email, picture, now_iso, now_iso),
+                    )
+                else:
+                    conn.execute(
+                        "UPDATE users SET name = ?, picture = ?, last_login = ? WHERE user_key = ?",
+                        (name, picture, now_iso, email),
+                    )
+                conn.commit()
+            finally:
+                conn.close()
+
+        token, expires_at = self.create_session(email)
+        self.send_json(
+            200,
+            {
+                "status": "ok",
+                "token": token,
+                "expires_at": int(expires_at * 1000),
+                "user": {"id": email, "name": name, "email": email, "picture": picture, "provider": "google"},
+            },
+        )
+
+    def handle_auth_logout(self):
+        token = (self.headers.get("X-Session-Token") or "").strip()
+        if token:
+            with db_lock:
+                conn = get_db_conn()
+                try:
+                    conn.execute("DELETE FROM sessions WHERE token = ?", (token,))
+                    conn.commit()
+                finally:
+                    conn.close()
+        self.send_json(200, {"status": "ok"})
+
+    # --------------------------------------------------------
+    # HANDLERS: SCANS DATABASE CRUD (USER-ISOLATED)
+    # --------------------------------------------------------
+    def _row_to_scan(self, row):
+        return {
+            "scanId": row["scan_id"],
+            "record_type": row["record_type"],
+            "isDemo": row["record_type"] == "DEMO",
+            "object_name": row["object_name"],
+            "item": row["object_name"],
+            "label": row["object_name"],
+            "objects_detected": json.loads(row["objects_detected_json"]) if row["objects_detected_json"] else [],
+            "type": row["category"],
+            "category": row["category"],
+            "material": row["primary_material"],
+            "primary_material": row["primary_material"],
+            "secondary_material": row["secondary_material"] or "None identified",
+            "plastic_code": row["plastic_code"] or "N/A",
+            "components": json.loads(row["components_json"]) if row["components_json"] else [],
+            "biodegradability": row["biodegradability"],
+            "recyclable": row["recyclable"],
+            "compostable": row["compostable"],
+            "reusability": row["reusability"] or "Unknown",
+            "conf": f"{row['confidence']:.1f}" if row["confidence"] is not None else "Uncertain",
+            "confidence": row["confidence"],
+            "tier": row["confidence_tier"],
+            "qualityStatus": row["quality_status"],
+            "weightKg": row["weight_kg"],
+            "decompYears": row["decomp_years"],
+            "decompLabel": row["decomp_label"] or "Unknown",
+            "co2AvoidedKg": row["co2_avoided_kg"],
+            "environmental_analysis": json.loads(row["environmental_json"]) if row["environmental_json"] else {},
+            "research": json.loads(row["research_json"]) if row["research_json"] else None,
+            "thumbUrl": row["image_path"],
+            "timestamp": row["timestamp_iso"],
+        }
+
+    def handle_get_scans(self, query_str):
+        user = self.get_authenticated_user()
+        if not user:
+            return self.send_json(401, {"status": "error", "message": "Authentication required."})
+
+        qs = urllib.parse.parse_qs(query_str)
+        scope = (qs.get("scope", ["all"])[0] or "all").lower()
+
+        sql = "SELECT * FROM scans WHERE user_key = ?"
+        params = [user["user_key"]]
+        if scope == "real_only":
+            sql += " AND record_type = 'REAL'"
+        elif scope == "demo_only":
+            sql += " AND record_type = 'DEMO'"
+        sql += " ORDER BY timestamp_iso DESC, rowid DESC"
+
+        with db_lock:
+            conn = get_db_conn()
+            try:
+                rows = conn.execute(sql, params).fetchall()
+                records = [self._row_to_scan(r) for r in rows]
+            finally:
+                conn.close()
+
+        self.send_json(200, {"status": "ok", "count": len(records), "records": records})
+
+    def handle_post_scan(self):
+        user = self.get_authenticated_user()
+        if not user:
+            return self.send_json(401, {"status": "error", "message": "Authentication required."})
+
+        req = self.read_json_body()
+        if req is None:
             return
 
-        raw_image = req.get("image", "").strip()
+        scan_id = str(req.get("scanId") or f"GM-{int(time.time()*1000)}").strip()[:48]
+        record_type = "DEMO" if (req.get("record_type") == "DEMO" or req.get("isDemo")) else "REAL"
+        object_name = str(req.get("object_name") or req.get("item") or req.get("label") or "Unknown Object").strip()[:120]
+        category = str(req.get("type") or req.get("category") or "unknown").strip()[:32]
+        primary_material = str(req.get("primary_material") or req.get("material") or "Unknown").strip()[:160]
+        secondary_material = str(req.get("secondary_material") or "None identified").strip()[:160]
+        plastic_code = str(req.get("plastic_code") or "N/A").strip()[:40]
+        biodegradability = str(req.get("biodegradability") or "uncertain").strip()[:32]
+        recyclable = str(req.get("recyclable") or "unknown").strip()[:32]
+        compostable = str(req.get("compostable") or "unknown").strip()[:32]
+        reusability = str(req.get("reusability") or "Unknown").strip()[:200]
+        conf_raw = req.get("confidence", req.get("conf"))
+        try:
+            confidence = float(conf_raw) if conf_raw not in (None, "", "Uncertain", "N/A") else None
+        except (ValueError, TypeError):
+            confidence = None
+        tier = str(req.get("tier") or "uncertain").strip()[:24]
+        quality_status = str(req.get("qualityStatus") or "Verified").strip()[:48]
+
+        def opt_float(v):
+            try:
+                return float(v) if v is not None and v != "" else None
+            except (ValueError, TypeError):
+                return None
+
+        weight_kg = opt_float(req.get("weightKg"))
+        decomp_years = opt_float(req.get("decompYears"))
+        decomp_label = str(req.get("decompLabel") or "Unknown").strip()[:120]
+        co2_kg = opt_float(req.get("co2AvoidedKg"))
+        timestamp_iso = str(req.get("timestamp") or time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
+        now_iso = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+        image_path = None
+        thumb = req.get("thumbUrl")
+        if thumb and isinstance(thumb, str):
+            if thumb.startswith("/uploads/"):
+                image_path = thumb
+            elif ";base64," in thumb:
+                try:
+                    image_path = save_scan_image(user["user_key"], scan_id, thumb)
+                except ValueError as ve:
+                    return self.send_json(400, {"status": "error", "message": str(ve)})
+
+        with db_lock:
+            conn = get_db_conn()
+            try:
+                conn.execute(
+                    """
+                    INSERT OR REPLACE INTO scans (
+                        scan_id, user_key, record_type, object_name, objects_detected_json,
+                        category, primary_material, secondary_material, plastic_code, components_json,
+                        biodegradability, recyclable, compostable, reusability, confidence, confidence_tier,
+                        quality_status, weight_kg, decomp_years, decomp_label, co2_avoided_kg,
+                        environmental_json, research_json, image_path, timestamp_iso, created_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        scan_id,
+                        user["user_key"],
+                        record_type,
+                        object_name,
+                        json.dumps(req.get("objects_detected") or []),
+                        category,
+                        primary_material,
+                        secondary_material,
+                        plastic_code,
+                        json.dumps(req.get("components") or []),
+                        biodegradability,
+                        recyclable,
+                        compostable,
+                        reusability,
+                        confidence,
+                        tier,
+                        quality_status,
+                        weight_kg,
+                        decomp_years,
+                        decomp_label,
+                        co2_kg,
+                        json.dumps(req.get("environmental_analysis") or {}),
+                        json.dumps(req.get("research")) if req.get("research") else None,
+                        image_path,
+                        timestamp_iso,
+                        now_iso,
+                    ),
+                )
+                conn.commit()
+            finally:
+                conn.close()
+
+        self.send_json(201, {"status": "ok", "scanId": scan_id, "image_path": image_path})
+
+    def handle_delete_scans(self, query_str):
+        user = self.get_authenticated_user()
+        if not user:
+            return self.send_json(401, {"status": "error", "message": "Authentication required."})
+
+        qs = urllib.parse.parse_qs(query_str)
+        scan_id = (qs.get("scan_id", [""])[0] or "").strip()
+        scope = (qs.get("scope", [""])[0] or "").lower().strip()
+
+        with db_lock:
+            conn = get_db_conn()
+            try:
+                if scan_id:
+                    rows = conn.execute(
+                        "SELECT image_path FROM scans WHERE user_key = ? AND scan_id = ?",
+                        (user["user_key"], scan_id),
+                    ).fetchall()
+                    conn.execute(
+                        "DELETE FROM scans WHERE user_key = ? AND scan_id = ?",
+                        (user["user_key"], scan_id),
+                    )
+                elif scope == "demo":
+                    rows = conn.execute(
+                        "SELECT image_path FROM scans WHERE user_key = ? AND record_type = 'DEMO'",
+                        (user["user_key"],),
+                    ).fetchall()
+                    conn.execute(
+                        "DELETE FROM scans WHERE user_key = ? AND record_type = 'DEMO'",
+                        (user["user_key"],),
+                    )
+                elif scope == "all":
+                    rows = conn.execute(
+                        "SELECT image_path FROM scans WHERE user_key = ?",
+                        (user["user_key"],),
+                    ).fetchall()
+                    conn.execute("DELETE FROM scans WHERE user_key = ?", (user["user_key"],))
+                else:
+                    return self.send_json(400, {"status": "error", "message": "Specify scan_id or scope=demo|all."})
+
+                conn.commit()
+            finally:
+                conn.close()
+
+        for r in rows:
+            delete_image_file(r["image_path"])
+
+        self.send_json(200, {"status": "ok", "deleted": len(rows)})
+
+    # --------------------------------------------------------
+    # HANDLER: SERVER-SIDE VISION CLASSIFICATION
+    # --------------------------------------------------------
+    def handle_vision_classify(self):
+        req = self.read_json_body()
+        if req is None:
+            return
+        raw_image = str(req.get("image") or "").strip()
         if not raw_image:
-            self.send_json_response(400, {"status": "error", "message": "Missing 'image' parameter (base64 data URL expected)"})
-            return
+            return self.send_json(400, {"status": "error", "message": "Missing image payload."})
 
-        # Strip data URL prefix if present
         mime_type = "image/jpeg"
-        if "data:" in raw_image and ";base64," in raw_image:
-            header, _, b64_data = raw_image.partition(";base64,")
-            raw_image = b64_data
+        if ";base64," in raw_image:
+            header, _, b64_part = raw_image.partition(";base64,")
+            raw_image = b64_part
             if "image/png" in header:
                 mime_type = "image/png"
             elif "image/webp" in header:
                 mime_type = "image/webp"
 
         try:
-            image_bytes = base64.b64decode(raw_image)
-        except Exception as e:
-            self.send_json_response(400, {"status": "error", "message": f"Invalid base64 encoding: {e}"})
-            return
+            img_bytes = base64.b64decode(raw_image, validate=True)
+        except Exception:
+            return self.send_json(400, {"status": "error", "message": "Invalid base64 image data."})
 
-        image_hash = hashlib.sha256(image_bytes).hexdigest()
-        req_key = self.headers.get("X-Gemini-Api-Key") or req.get("api_key")
-        api_key = get_api_key(req_key)
+        if len(img_bytes) > MAX_IMAGE_BYTES:
+            return self.send_json(413, {"status": "error", "message": "Image exceeds 10 MB limit."})
 
-        # 1. Check Vision Cache
-        fresh_vis = load_vision_cache()
-        hash_cache = fresh_vis.get("hash_cache", {})
-        if image_hash in hash_cache:
-            result_data = dict(hash_cache[image_hash])
-            result_data["source"] = "cached_vision"
-            self.send_json_response(200, {
-                "status": "ok",
-                "source": "cached_vision",
-                "data": result_data
-            })
-            return
+        detected_mime = detect_image_mime(img_bytes)
+        if not detected_mime:
+            return self.send_json(400, {"status": "error", "message": "Invalid image format (JPEG/PNG/WEBP/GIF required)."})
+        mime_type = detected_mime
 
-        # 2. Check for matching benchmark item by hint or perceptual match
-        benchmark_key = req.get("benchmark_hint", "").strip()
-        if benchmark_key and benchmark_key in fresh_vis.get("benchmarks", {}):
-            bench_data = dict(fresh_vis["benchmarks"][benchmark_key])
-            bench_data["source"] = "benchmark_vision"
-            # Cache by hash
-            hash_cache[image_hash] = bench_data
-            fresh_vis["hash_cache"] = hash_cache
-            save_vision_cache(fresh_vis)
-            self.send_json_response(200, {
-                "status": "ok",
-                "source": "benchmark_vision",
-                "data": bench_data
-            })
-            return
+        # 1. Server-side image quality check
+        quality = check_server_image_quality(img_bytes)
+        if not quality["pass"]:
+            return self.send_json(
+                200,
+                {
+                    "status": "quality_rejected",
+                    "message": quality["message"],
+                    "quality": quality,
+                    "data": validate_vision_payload(
+                        {
+                            "object_name": "Unsuitable Image / Quality Failed",
+                            "category": "unknown",
+                            "visual_evidence": quality["message"],
+                            "primary_material": "Indeterminate",
+                            "secondary_material": "None",
+                            "plastic_code": "Uncertain",
+                            "biodegradability": "uncertain",
+                            "recyclable": "unknown",
+                            "compostable": "unknown",
+                            "confidence": None,
+                            "confidence_tier": "uncertain",
+                            "uncertainty_note": quality["message"],
+                            "recommended_disposal": "Capture a sharp, well-lit image centered on the waste item.",
+                        }
+                    ),
+                },
+            )
 
-        # 3. Call Live Gemini Multimodal Vision API if API key is configured
-        if api_key:
+        # 2. Check server-side Gemini API key (NEVER accept keys from client!)
+        api_key = get_gemini_api_key()
+        if not api_key:
+            return self.send_json(
+                200,
+                {
+                    "status": "unconfigured",
+                    "message": "Server GEMINI_API_KEY not set; client TensorFlow.js multi-model vision active.",
+                },
+            )
+
+        # 3. Check SQLite vision cache by image SHA-256
+        img_hash = f"vision:{hashlib.sha256(img_bytes).hexdigest()}"
+        with db_lock:
+            conn = get_db_conn()
             try:
-                analysis = query_gemini_vision(raw_image, mime_type, api_key)
-                analysis["source"] = "gemini_multimodal_vision"
-                # Cache response
-                hash_cache[image_hash] = analysis
-                fresh_vis["hash_cache"] = hash_cache
-                save_vision_cache(fresh_vis)
+                cached = conn.execute("SELECT payload_json FROM api_cache WHERE cache_key = ?", (img_hash,)).fetchone()
+                if cached:
+                    return self.send_json(
+                        200,
+                        {"status": "ok", "source": "cached_gemini_vision", "data": json.loads(cached["payload_json"])},
+                    )
+            finally:
+                conn.close()
 
-                self.send_json_response(200, {
-                    "status": "ok",
-                    "source": "gemini_multimodal_vision",
-                    "data": analysis
-                })
-                return
-            except Exception as e:
-                print(f"[VISION API ERROR] {e}. Falling back to calibrated offline analysis.")
+        # 4. Call Gemini Vision API
+        payload = {
+            "contents": [
+                {
+                    "parts": [
+                        {"text": VISION_PROMPT},
+                        {"inline_data": {"mime_type": mime_type, "data": base64.b64encode(img_bytes).decode("ascii")}},
+                    ]
+                }
+            ],
+            "generationConfig": {"temperature": 0.1, "responseMimeType": "application/json"},
+        }
+        try:
+            resp, model_used = call_gemini_with_fallback(payload, api_key, timeout=20)
+            cand = (resp.get("candidates") or [{}])[0]
+            parts = cand.get("content", {}).get("parts", [])
+            text = "".join([p.get("text", "") for p in parts]).strip()
+            parsed = validate_vision_payload(parse_json_from_model_text(text))
+            parsed["model_used"] = model_used
 
-        # 4. Fallback: Autonomous Offline Calibrated Vision Engine
-        offline_analysis = offline_vision_classifier(image_bytes, image_hash)
-        offline_analysis["source"] = "offline_calibrated_vision"
-        hash_cache[image_hash] = offline_analysis
-        fresh_vis["hash_cache"] = hash_cache
-        save_vision_cache(fresh_vis)
+            with db_lock:
+                conn = get_db_conn()
+                try:
+                    conn.execute(
+                        "INSERT OR REPLACE INTO api_cache (cache_key, kind, payload_json, retrieved_at) VALUES (?, 'vision', ?, ?)",
+                        (img_hash, json.dumps(parsed, ensure_ascii=False), time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())),
+                    )
+                    conn.commit()
+                finally:
+                    conn.close()
 
-        self.send_json_response(200, {
-            "status": "ok",
-            "source": "offline_calibrated_vision",
-            "data": offline_analysis
-        })
+            return self.send_json(200, {"status": "ok", "source": "gemini_multimodal_vision", "model": model_used, "data": parsed})
+        except Exception as e:
+            print(f"[VISION ERROR] {e}")
+            return self.send_json(
+                200,
+                {
+                    "status": "error",
+                    "message": f"Gemini Vision API error: {str(e)}. Falling back to client TensorFlow.js vision.",
+                },
+            )
 
-    def handle_research_get(self):
-        """Allow quick GET lookup from query params."""
-        import urllib.parse
-        parsed = urllib.parse.urlparse(self.path)
-        qs = urllib.parse.parse_qs(parsed.query)
-        obj_name = qs.get("object", [""])[0].strip()
-        stream_key = qs.get("stream", ["plastic"])[0].strip()
-        material_name = qs.get("material", ["General Waste"])[0].strip()
-        is_bio = qs.get("isBio", ["false"])[0].lower() in ["true", "1"]
-        self.process_research(obj_name, material_name, stream_key, is_bio, None)
+    # --------------------------------------------------------
+    # HANDLER: EXTERNAL MATERIAL & OBJECT RESEARCH
+    # --------------------------------------------------------
+    def handle_research_get(self, query_str):
+        qs = urllib.parse.parse_qs(query_str)
+        obj_name = (qs.get("object", [""])[0] or "").strip()
+        primary_mat = (qs.get("primary_material", [qs.get("material", [""])[0]])[0] or "").strip()
+        secondary_mat = (qs.get("secondary_material", [""])[0] or "").strip()
+        category = (qs.get("category", [qs.get("stream", ["unknown"])[0]])[0] or "unknown").strip()
+        self.process_research(obj_name, primary_mat, secondary_mat, category)
 
     def handle_research_post(self):
-        """Handle POST request with JSON payload."""
-        content_len = int(self.headers.get("Content-Length", 0))
-        if content_len == 0:
-            self.send_json_response(400, {"status": "error", "message": "Empty request body"})
+        req = self.read_json_body()
+        if req is None:
             return
+        obj_name = str(req.get("object_name") or req.get("object") or "").strip()[:120]
+        primary_mat = str(req.get("primary_material") or req.get("material") or "").strip()[:160]
+        secondary_mat = str(req.get("secondary_material") or "").strip()[:160]
+        category = str(req.get("category") or req.get("stream") or "unknown").strip()[:40]
+        self.process_research(obj_name, primary_mat, secondary_mat, category)
 
-        body = self.rfile.read(content_len).decode("utf-8")
-        try:
-            req = json.loads(body)
-        except Exception:
-            self.send_json_response(400, {"status": "error", "message": "Malformed JSON body"})
-            return
-
-        obj_name = req.get("object", "").strip()
-        material_name = req.get("material", "General Waste").strip()
-        stream_key = req.get("stream", "plastic").strip()
-        is_bio = bool(req.get("isBio", False))
-        req_key = self.headers.get("X-Gemini-Api-Key") or req.get("api_key")
-
-        self.process_research(obj_name, material_name, stream_key, is_bio, req_key)
-
-    def process_research(self, obj_name, material_name, stream_key, is_bio, req_key):
-        if not obj_name:
-            self.send_json_response(400, {
-                "status": "error",
-                "message": "Missing 'object' name parameter for research."
-            })
-            return
-
-        cache_key = f"{obj_name.lower().strip()}_{stream_key.lower().strip()}"
-
-        # 1. Check Cache
-        fresh_cache = load_research_cache()
-        match_key = None
-        target = f"{obj_name.lower().strip()}_{stream_key.lower().strip()}"
-        if target in fresh_cache:
-            match_key = target
-        else:
-            low_obj = obj_name.lower().strip()
-            for k in fresh_cache:
-                k_obj, _, k_stream = k.partition("_")
-                if (k_obj in low_obj or low_obj in k_obj) and (k_stream == stream_key.lower().strip() or not stream_key):
-                    match_key = k
-                    break
-                elif k_obj in low_obj or low_obj in k_obj:
-                    match_key = k
-                    break
-
-        if match_key and match_key in fresh_cache:
-            cached_data = dict(fresh_cache[match_key])
-            cached_data["grounding_status"] = "cached"
-            self.send_json_response(200, {
-                "status": "ok",
-                "source": "cache",
-                "research": cached_data
-            })
-            return
-
-        # 2. Check API Key
-        api_key = get_api_key(req_key)
-        if not api_key:
-            self.send_json_response(200, {
-                "status": "unconfigured",
-                "message": "Google Research API key not configured. Set GEMINI_API_KEY in environment or provide in request.",
-                "research": None
-            })
-            return
-
-        # 3. Query Google Gemini Search Grounding
-        try:
-            research_result = query_gemini_search_grounding(
-                obj_name, material_name, stream_key, is_bio, api_key
+    def process_research(self, obj_name, primary_mat, secondary_mat, category):
+        if not obj_name or obj_name.lower() in ("unknown", "unknown object", "unidentified object"):
+            return self.send_json(
+                400,
+                {"status": "error", "message": "Cannot research an unidentified object. Capture a clearer image first."},
             )
-            research_cache[cache_key] = research_result
-            save_research_cache(research_cache)
 
-            self.send_json_response(200, {
-                "status": "ok",
-                "source": "live_google_grounded",
-                "research": research_result
-            })
-        except Exception as e:
-            print(f"[RESEARCH ERROR] {e}")
-            self.send_json_response(200, {
+        norm_key = f"research:{obj_name.lower()}|{primary_mat.lower()}|{secondary_mat.lower()}"
+        with db_lock:
+            conn = get_db_conn()
+            try:
+                cached = conn.execute("SELECT payload_json FROM api_cache WHERE cache_key = ?", (norm_key,)).fetchone()
+                if cached:
+                    payload = json.loads(cached["payload_json"])
+                    payload["cached"] = True
+                    return self.send_json(200, {"status": "ok", "source": "cache", "research": payload})
+            finally:
+                conn.close()
+
+        # 1. External Search Retrieval (Wikipedia REST API + optional Google CSE)
+        sources = []
+        extracts = []
+        retrieved_at = time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime())
+
+        cse_key, cse_cx = get_google_cse_config()
+        if cse_key and cse_cx:
+            try:
+                q_text = f"{obj_name} {primary_mat} material recycling environmental impact".strip()
+                cse_sources, cse_snips = query_google_cse(q_text, cse_key, cse_cx)
+                sources.extend(cse_sources)
+                extracts.extend(cse_snips)
+            except Exception as e:
+                print(f"[GOOGLE CSE] Error: {e}")
+
+        wiki_sources, wiki_extracts, retrieved_at = query_wikipedia_external(obj_name, primary_mat, secondary_mat)
+        sources.extend(wiki_sources)
+        extracts.extend(wiki_extracts)
+
+        # Deduplicate sources by URL
+        seen_urls = set()
+        unique_sources = []
+        for s in sources:
+            u = s.get("url")
+            if u and u not in seen_urls:
+                seen_urls.add(u)
+                unique_sources.append(s)
+
+        # 2. Gemini AI Analysis (when GEMINI_API_KEY is configured in server .env)
+        api_key = get_gemini_api_key()
+        gemini_error = None
+        if api_key:
+            try:
+                gem_data, grounding_sources, model_used = synthesize_research_with_gemini(
+                    obj_name, primary_mat, secondary_mat, category, extracts, api_key
+                )
+                for gs in grounding_sources:
+                    if gs.get("url") not in seen_urls:
+                        seen_urls.add(gs["url"])
+                        unique_sources.append(gs)
+
+                research_payload = {
+                    "object_name": obj_name,
+                    "retrieval_mode": "gemini_plus_external_search",
+                    "model_used": model_used,
+                    "external_facts_summary": gem_data.get("external_facts_summary") or (extracts[0]["summary"] if extracts else "No external snippets returned."),
+                    "ai_analysis_summary": gem_data.get("ai_analysis_summary") or "",
+                    "material_composition": gem_data.get("material_composition") or primary_mat,
+                    "biodegradability_detail": gem_data.get("biodegradability_detail") or "",
+                    "decomposition_estimate": gem_data.get("decomposition_estimate") or "Unknown / Varies",
+                    "recycling_instructions": gem_data.get("recycling_instructions") or "",
+                    "reusability_notes": gem_data.get("reusability_notes") or "",
+                    "environmental_impact": gem_data.get("environmental_impact") or "",
+                    "potential_hazards": gem_data.get("potential_hazards") or "",
+                    "sources": unique_sources,
+                    "retrieved_at": retrieved_at,
+                    "gemini_status": "active",
+                }
+                with db_lock:
+                    conn = get_db_conn()
+                    try:
+                        conn.execute(
+                            "INSERT OR REPLACE INTO api_cache (cache_key, kind, payload_json, retrieved_at) VALUES (?, 'research', ?, ?)",
+                            (norm_key, json.dumps(research_payload, ensure_ascii=False), retrieved_at),
+                        )
+                        conn.commit()
+                    finally:
+                        conn.close()
+                return self.send_json(200, {"status": "ok", "source": "gemini_plus_external_search", "research": research_payload})
+            except Exception as e:
+                gemini_error = str(e)
+                print(f"[GEMINI RESEARCH ERROR] {gemini_error}")
+
+        # 3. External Search Active (Wikipedia / Google CSE) without Gemini synthesis
+        if unique_sources or extracts:
+            combined_facts = "\n\n".join([f"{e['topic']}: {e['summary']}" for e in extracts[:2]])
+            research_payload = {
+                "object_name": obj_name,
+                "retrieval_mode": "external_search_only",
+                "external_facts_summary": combined_facts or f"External encyclopedia articles retrieved for {obj_name}.",
+                "ai_analysis_summary": (
+                    f"Gemini AI synthesis inactive ({gemini_error})."
+                    if gemini_error
+                    else "Server GEMINI_API_KEY not configured — displaying live retrieved external search references alongside local AI material analysis."
+                ),
+                "material_composition": primary_mat or "See external reference articles.",
+                "sources": unique_sources,
+                "retrieved_at": retrieved_at,
+                "gemini_status": "error" if gemini_error else "unconfigured",
+                "gemini_note": gemini_error or "Set GEMINI_API_KEY in server .env to enable Gemini AI synthesis + Google Search grounding.",
+            }
+            return self.send_json(200, {"status": "ok", "source": "external_search_only", "research": research_payload})
+
+        # 4. Complete external failure (network offline / no results found)
+        return self.send_json(
+            200,
+            {
                 "status": "error",
-                "message": f"Unable to retrieve external information. Error: {str(e)}",
-                "research": None
-            })
+                "message": gemini_error or "Unable to reach external search APIs (Wikipedia / Google). Check internet connection or server API credentials.",
+                "research": None,
+            },
+        )
 
-    def send_json_response(self, code, data):
-        self.send_response(code)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.end_headers()
-        self.wfile.write(json.dumps(data, ensure_ascii=False).encode("utf-8"))
 
 def run():
-    server_address = ("", PORT)
-    httpd = HTTPServer(server_address, GreenMindRequestHandler)
-    print(f"========================================================")
-    print(f"  GreenMind Smart Waste Server & Multimodal Vision API")
-    print(f"  Active on http://localhost:{PORT}")
-    print(f"  Vision Endpoint: POST http://localhost:{PORT}/api/vision-classify")
-    print(f"  Research Endpoint: POST http://localhost:{PORT}/api/research")
-    print(f"  API Key configured: {bool(get_api_key())}")
-    print(f"  Research cache entries: {len(research_cache)}")
-    print(f"  Vision cache entries: {len(vision_cache.get('benchmarks', {}))}")
-    print(f"========================================================")
+    server = ThreadingHTTPServer(("", PORT), GreenMindHandler)
+    cse_key, cse_cx = get_google_cse_config()
+    print("=" * 64)
+    print("  GreenMind AI Waste Intelligence & Material Research Server v3.0")
+    print(f"  Listening on http://localhost:{PORT}")
+    print(f"  SQLite DB: {DB_PATH}")
+    print(f"  Gemini API configured: {bool(get_gemini_api_key())}")
+    print(f"  Google CSE configured: {bool(cse_key and cse_cx)}")
+    print("  Wikipedia Live Search: Enabled")
+    print("=" * 64)
     try:
-        httpd.serve_forever()
+        server.serve_forever()
     except KeyboardInterrupt:
-        print("\nShutting down server gracefully...")
-        httpd.server_close()
+        print("\nShutting down gracefully...")
+        server.server_close()
+
 
 if __name__ == "__main__":
     run()
