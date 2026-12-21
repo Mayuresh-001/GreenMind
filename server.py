@@ -381,14 +381,14 @@ You are an expert AI Materials Scientist, Computer Vision Specialist, and Munici
 Analyze the uploaded/captured image carefully and truthfully.
 
 CRITICAL RULES:
-1. Identify the ACTUAL object(s) visible in the image (including everyday items like plastic clothespins, metal carabiners, electronics, food scraps, boxes, containers, tools, etc.). Support detecting MULTIPLE distinct objects if present.
+1. Identify the ACTUAL object(s) visible in the image (including apples, bananas, wireless earbuds, clothespins, plastic bottles, paper/cardboard, metal cans, glass jars, textiles, electronics, tools). Support detecting MULTIPLE distinct objects if present.
 2. Describe concrete visual evidence (shape, texture, fasteners, springs, coatings, logos, printed resin triangle).
-3. Determine Primary Material, Secondary Material, Plastic Identification Code (e.g. "PET #1", "HDPE #2", "PP #5", "N/A", or "Uncertain — verify resin code"), and Component-Level Breakdown.
-   - Example: A plastic clothespin with a metal spring MUST list Component 1 (Plastic Clamping Body, Polypropylene PP #5) and Component 2 (Metal Torsion Spring, Galvanized Steel), and classify biodegradability as non_biodegradable and recyclability as conditional (requires component separation).
-4. NEVER invent material composition when visual evidence cannot confirm it. Explicitly state uncertainty.
-5. NEVER mark plastic, metal, glass, electronics, or unidentified items as biodegradable.
+3. Determine Primary Material, Secondary Material, Material Certainty ("verified_visual" | "inferred_from_object" | "uncertain"), Plastic Identification Code (e.g. "PET #1", "HDPE #2", "PP #5", "N/A", or "Uncertain — verify resin code"), and Component-Level Breakdown.
+   - Do NOT assume single material. E.g. a wireless Bluetooth earbud is an electronic device ("ewaste") with ABS/polycarbonate shell + internal lithium-ion battery + copper/PCB; a clothespin with steel coil is "mixed" (PP #5 body + galvanized steel spring).
+4. NEVER invent material composition, recycling codes, decomposition periods, or carbon footprints when visual evidence cannot confirm them. Explicitly state uncertainty.
+5. NEVER mark plastic, metal, glass, textiles, electronics, or unidentified items as biodegradable.
 6. Distinguish Biodegradability, Recyclability, Compostability, and Reusability separately.
-7. If blurry, dark, overexposed, or ambiguous, return category "unknown", confidence null or <= 20, and request another image.
+7. If blurry, dark, overexposed, or ambiguous, return category "unknown", confidence null or <= 20, material_certainty "uncertain", and request another image.
 8. Only report a numeric confidence (0-100) if strongly supported by visual clarity; otherwise set confidence to null and state uncertainty.
 
 Return ONLY valid JSON matching this schema:
@@ -397,10 +397,11 @@ Return ONLY valid JSON matching this schema:
   "objects_detected": [
     {"name": "string", "confidence": number_or_null, "notes": "string"}
   ],
-  "category": "bio" | "non" | "ewaste" | "hazardous" | "mixed" | "unknown" | "non_waste",
+  "category": "bio" | "plastic" | "paper" | "metal" | "glass" | "textile" | "ewaste" | "hazardous" | "mixed" | "unknown" | "non_waste",
   "visual_evidence": "string",
   "primary_material": "string",
   "secondary_material": "string",
+  "material_certainty": "verified_visual" | "inferred_from_object" | "uncertain",
   "plastic_code": "string",
   "components": [
     {"part": "string", "material": "string", "plastic_code": "string", "separable": true|false, "recyclable": true|false, "biodegradable": true|false}
@@ -447,9 +448,13 @@ def validate_vision_payload(raw):
                 })
         out["objects_detected"] = clean_objs or [{"name": out["object_name"], "confidence": None, "notes": ""}]
 
-    valid_cats = {"bio", "non", "ewaste", "hazardous", "mixed", "unknown", "non_waste"}
+    valid_cats = {"bio", "non", "plastic", "paper", "metal", "glass", "textile", "ewaste", "hazardous", "mixed", "unknown", "non_waste"}
     cat = str(out.get("category") or "unknown").lower().strip()
     out["category"] = cat if cat in valid_cats else "unknown"
+
+    valid_mc = {"verified_visual", "inferred_from_object", "uncertain"}
+    mc = str(out.get("material_certainty") or ("uncertain" if out["category"] == "unknown" else "inferred_from_object")).lower().strip()
+    out["material_certainty"] = mc if mc in valid_mc else "uncertain"
 
     out["visual_evidence"] = str(out.get("visual_evidence") or "Visual analysis performed.").strip()
     out["primary_material"] = str(out.get("primary_material") or "Unknown / Verify Material").strip()
@@ -473,7 +478,7 @@ def validate_vision_payload(raw):
 
     valid_bio = {"biodegradable", "non_biodegradable", "mixed_material", "uncertain"}
     bio = str(out.get("biodegradability") or "uncertain").lower().strip()
-    if out["category"] in ("non", "ewaste", "hazardous") and bio == "biodegradable":
+    if out["category"] in ("non", "plastic", "metal", "glass", "textile", "ewaste", "hazardous") and bio == "biodegradable":
         bio = "non_biodegradable"
     out["biodegradability"] = bio if bio in valid_bio else "uncertain"
     out["biodegradability_reason"] = str(out.get("biodegradability_reason") or "Evaluated from identified material properties.").strip()
