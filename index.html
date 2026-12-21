@@ -475,6 +475,12 @@ video.mirrored, canvas.mirrored{
 .result.on{display:block}
 .result.bio .res-head{background:var(--bio);color:#fff}
 .result.non .res-head{background:var(--non);color:#fff}
+.result.plastic .res-head{background:#0284c7;color:#fff}
+.result.paper .res-head{background:#b45309;color:#fff}
+.result.metal .res-head{background:#475569;color:#fff}
+.result.glass .res-head{background:#0d9488;color:#fff}
+.result.textile .res-head{background:#be185d;color:#fff}
+.result.mixed .res-head{background:#7c3aed;color:#fff}
 .result.ewaste .res-head{background:#6b21a8;color:#fff}
 .result.unknown .res-head{background:#475569;color:#fff}
 .result.hazardous .res-head{background:#dc2626;color:#fff}
@@ -482,6 +488,12 @@ video.mirrored, canvas.mirrored{
 
 .result.bio .res-body{background:var(--bio-light);border:1px solid rgba(45,122,45,.2);border-top:none}
 .result.non .res-body{background:var(--non-light);border:1px solid rgba(192,57,43,.15);border-top:none}
+.result.plastic .res-body{background:#f0f9ff;border:1px solid rgba(2,132,199,.2);border-top:none}
+.result.paper .res-body{background:#fffbeb;border:1px solid rgba(180,83,9,.2);border-top:none}
+.result.metal .res-body{background:#f1f5f9;border:1px solid rgba(71,85,105,.2);border-top:none}
+.result.glass .res-body{background:#f0fdfa;border:1px solid rgba(13,148,136,.2);border-top:none}
+.result.textile .res-body{background:#fdf2f8;border:1px solid rgba(190,24,93,.2);border-top:none}
+.result.mixed .res-body{background:#f5f3ff;border:1px solid rgba(124,58,237,.2);border-top:none}
 .result.ewaste .res-body{background:#f5f3ff;border:1px solid rgba(107,33,168,.2);border-top:none}
 .result.unknown .res-body{background:#f8fafc;border:1px solid rgba(71,85,105,.2);border-top:none}
 .result.hazardous .res-body{background:#fef2f2;border:1px solid rgba(220,38,38,.2);border-top:none}
@@ -583,6 +595,8 @@ video.mirrored, canvas.mirrored{
 .pred-tag.metal{background:rgba(75,85,99,.15);color:#374151}
 .pred-tag.glass{background:rgba(13,148,136,.12);color:#0d9488}
 .pred-tag.paper{background:rgba(217,119,6,.12);color:#b45309}
+.pred-tag.textile{background:rgba(190,24,93,.12);color:#be185d}
+.pred-tag.mixed{background:rgba(124,58,237,.12);color:#7c3aed}
 .pred-tag.hazardous{background:rgba(220,38,38,.12);color:#dc2626}
 .pred-tag.unknown{background:rgba(100,116,139,.12);color:#475569}
 .pred-tag.non_waste{background:rgba(51,65,85,.12);color:#334155}
@@ -2879,7 +2893,7 @@ footer strong{color:var(--bio)}
 /* ============================================================
    CACHE-BUSTING BUILD ENFORCER & VERSION CHECK
 ============================================================ */
-const GREENMIND_APP_BUILD = '3.0.0';
+const GREENMIND_APP_BUILD = '3.1.0';
 (function enforceBuildVersion(){
   try {
     const params = new URLSearchParams(window.location.search);
@@ -3073,6 +3087,35 @@ function analyzeImageQuality(canvas) {
 ============================================================ */
 const OBJECT_COMPONENT_PROFILES = [
   {
+    match: ['airpod', 'airpods', 'earbud', 'earbuds', 'earphone', 'earphones', 'headphone', 'headphones', 'headset', 'bluetooth'],
+    object_name: 'Wireless Earbuds / Electronic Audio Device',
+    category: 'ewaste',
+    primary_material: 'ABS / Polycarbonate Acoustic Enclosure',
+    secondary_material: 'Lithium-Ion Rechargeable Micro-Cell, Copper Voice Coil & FR-4 PCB',
+    plastic_code: 'ABS / PC (E-Waste Composite — NOT curbside plastic)',
+    components: [
+      { part: 'Outer Acoustic Shell & Charging Case', material: 'ABS / Polycarbonate Polymer', plastic_code: 'Other #7 (ABS/PC)', separable: false, recyclable: false, biodegradable: false },
+      { part: 'Internal Battery', material: 'Lithium-Ion Coin / Pouch Cell', plastic_code: 'N/A', separable: false, recyclable: true, biodegradable: false },
+      { part: 'Transducer & Electronics', material: 'Copper Wire, Neodymium Magnet, FR-4 PCB & Solder', plastic_code: 'N/A', separable: false, recyclable: true, biodegradable: false }
+    ],
+    biodegradability: 'non_biodegradable',
+    biodegradability_reason: 'Composite electronics contain synthetic polymers, lithium cells, rare-earth magnets, and printed circuits that never biodegrade.',
+    recyclable: 'yes',
+    recyclability_reason: 'Must be recycled strictly at certified E-Waste / WEEE or electronics retailer take-back points — NEVER curbside plastic or trash.',
+    compostable: 'no',
+    compostability_reason: 'Contains lithium-ion battery & heavy-metal electronics.',
+    reusability: 'Check warranty, battery replacement, or refurbishment options if functional.',
+    recommended_disposal: 'Deliver to a certified E-Waste / battery recycling drop-off (e.g., Call2Recycle, Best Buy, or municipal WEEE kiosk). Do NOT place in household trash or plastic recycling.',
+    recycling_instructions: 'Keep earbuds inside their case if intact to protect internal Li-ion batteries from crushing.',
+    environmental_impact: 'Prevents sanitation truck battery fires and recovers scarce copper, cobalt, and lithium.',
+    potential_hazards: 'FIRE HAZARD: Internal lithium-ion cells can short-circuit or ignite if crushed in waste compactors.',
+    estimated_weight_g: 48,
+    decomp_years: null,
+    decomp_label: 'Indefinite (>500+ years for ABS/PC + persistent metals)',
+    co2_avoided_kg: null,
+    uncertainty_note: 'Exact internal battery capacity and solder composition vary by manufacturer/model.'
+  },
+  {
     match: ['clothespin', 'clothespeg', 'peg'],
     object_name: 'Clothespin',
     category: 'mixed',
@@ -3103,7 +3146,7 @@ const OBJECT_COMPONENT_PROFILES = [
   {
     match: ['carabiner', 'buckle', 'padlock', 'chain', 'hook', 'key', 'wrench', 'screwdriver', 'hammer', 'scissors', 'knife', 'cleaver', 'can opener', 'corkscrew', 'nail', 'screw', 'safety pin', 'paperclip'],
     object_name: null,
-    category: 'non',
+    category: 'metal',
     primary_material: 'Metal Alloy (Aluminum or Steel)',
     secondary_material: 'Spring Mechanism / Surface Anodization (if present)',
     plastic_code: 'N/A',
@@ -3130,7 +3173,7 @@ const OBJECT_COMPONENT_PROFILES = [
   {
     match: ['can', 'tin', 'soda can', 'pop can', 'beer can'],
     object_name: null,
-    category: 'non',
+    category: 'metal',
     primary_material: 'Aluminum Alloy (3004/5182) or Tinplate Steel',
     secondary_material: 'Microscopic Internal Polymer Food Liner',
     plastic_code: 'N/A (Metal #40/#41)',
@@ -3158,7 +3201,7 @@ const OBJECT_COMPONENT_PROFILES = [
   {
     match: ['water bottle', 'pop bottle', 'soda bottle', 'bottle'],
     object_name: null,
-    category: 'non',
+    category: 'plastic',
     primary_material: 'Polyethylene Terephthalate (PET #1) or Soda-Lime Glass (Verify)',
     secondary_material: 'HDPE #2 Screw Cap & BOPP Film Label',
     plastic_code: 'PET #1 (or Glass #70 if glass)',
@@ -3187,7 +3230,7 @@ const OBJECT_COMPONENT_PROFILES = [
   {
     match: ['beer bottle', 'wine bottle', 'jar', 'goblet', 'vase'],
     object_name: null,
-    category: 'non',
+    category: 'glass',
     primary_material: 'Soda-Lime Silica Glass',
     secondary_material: 'Metal Crown Cap / Cork / Paper Label',
     plastic_code: 'N/A (Glass)',
@@ -3213,9 +3256,9 @@ const OBJECT_COMPONENT_PROFILES = [
     uncertainty_note: 'Color separation (clear, green, amber) may be required by local bottle banks.'
   },
   {
-    match: ['plastic bag', 'shopping bag', 'wrapper', 'packet', 'pill bottle', 'soap dispenser', 'bucket', 'pail', 'cup', 'bowl', 'sunglasses', 'eraser', 'toothbrush'],
+    match: ['plastic bag', 'shopping bag', 'wrapper', 'packet', 'pill bottle', 'soap dispenser', 'bucket', 'pail', 'cup', 'sunglasses', 'eraser', 'toothbrush'],
     object_name: null,
-    category: 'non',
+    category: 'plastic',
     primary_material: 'Synthetic Polymer (Plastic — HDPE/LDPE/PP/PS)',
     secondary_material: 'Colorants, Adhesives, or Metal Springs (if dispenser)',
     plastic_code: 'Verify Stamped Code (#2 / #4 / #5 / #6)',
@@ -3323,9 +3366,9 @@ const OBJECT_COMPONENT_PROFILES = [
     uncertainty_note: 'Meat/dairy or oily cooked foods should go to municipal organics rather than backyard piles.'
   },
   {
-    match: ['carton', 'cardboard', 'book', 'newspaper', 'envelope', 'notebook', 'paper', 'paper towel', 'tissue', 'box', 'crate'],
+    match: ['carton', 'cardboard', 'book', 'newspaper', 'envelope', 'notebook', 'paper', 'paper towel', 'tissue', 'toilet tissue', 'box', 'crate', 'menu', 'folder'],
     object_name: null,
-    category: 'non',
+    category: 'paper',
     primary_material: 'Wood Cellulose Fiber Pulp',
     secondary_material: 'Acrylic Packing Tape, Ink, or Wax/Plastic Laminate (if present)',
     plastic_code: 'N/A (PAP 20/21/22)',
@@ -3376,6 +3419,34 @@ const OBJECT_COMPONENT_PROFILES = [
     decomp_label: 'Indefinite (>1,000 years)',
     co2_avoided_kg: null,
     uncertainty_note: 'Confirm whether item is ceramic, tempered glass, or melamine plastic.'
+  },
+  {
+    match: ['textile', 'fabric', 'cloth', 'clothing', 'shirt', 't-shirt', 'tee shirt', 'jersey', 'sweatshirt', 'hoodie', 'sweater', 'jacket', 'coat', 'jean', 'denim', 'trouser', 'pants', 'skirt', 'dress', 'sock', 'glove', 'scarf', 'towel', 'blanket', 'sheet', 'curtain', 'pillow', 'shoe', 'sneaker', 'running shoe', 'backpack', 'handbag', 'purse'],
+    object_name: null,
+    category: 'textile',
+    primary_material: 'Woven / Knitted Textile Fiber (Natural Cotton/Wool or Synthetic Polyester/Nylon)',
+    secondary_material: 'Elastane Thread, Metal Zippers, or Plastic Buttons (if present)',
+    plastic_code: 'N/A (Microsynthetic Polyester blends may shed microfibers)',
+    components: [
+      { part: 'Primary Fabric Body', material: 'Natural / Synthetic Fiber Blend', plastic_code: 'Verify Garment Tag', separable: false, recyclable: true, biodegradable: false },
+      { part: 'Hardware / Trim (if present)', material: 'Metal Zipper or Polymer Buttons', plastic_code: 'N/A', separable: true, recyclable: true, biodegradable: false }
+    ],
+    biodegradability: 'mixed_material',
+    biodegradability_reason: '100% untreated cotton/wool/linen fibers biodegrade slowly, whereas polyester, nylon, and acrylic blends are synthetic plastics that do not biodegrade.',
+    recyclable: 'conditional',
+    recyclability_reason: 'NOT accepted in curbside single-stream recycling bins (tangles sorting machinery). Donate clean wearable items or use dedicated textile drop-off bins.',
+    compostable: 'no',
+    compostability_reason: 'Blended fibers, dyes, and synthetic stitching prevent safe home composting unless 100% undyed natural fiber.',
+    reusability: 'High reuse value — donate clean garments/shoes or repurpose worn cotton cloth as cleaning rags.',
+    recommended_disposal: 'Donate usable items to charity; take worn textiles to municipal fabric/clothing drop-off kiosks. NEVER put clothing or shoes into curbside recycling.',
+    recycling_instructions: 'Bag clean dry textiles separately for textile-recovery drop-off; keep out of curbside MRF carts.',
+    environmental_impact: 'Textile reuse saves substantial agricultural water and avoids synthetic microfiber landfill waste.',
+    potential_hazards: 'Synthetic textiles release plastic microfibers during breakdown.',
+    estimated_weight_g: 220,
+    decomp_years: null,
+    decomp_label: 'Varies (months for pure cotton; 20–200+ years for polyester/nylon)',
+    co2_avoided_kg: null,
+    uncertainty_note: 'Inspect the woven care label inside the garment to verify natural vs synthetic fiber composition.'
   }
 ];
 
@@ -3386,6 +3457,11 @@ const NON_WASTE_EXCLUSION_SET = [
   'flatworm', 'nematode', 'earthworm', 'spider', 'scorpion', 'centipede', 'fish', 'shark', 'whale',
   'car', 'truck', 'bus', 'train', 'airplane', 'church', 'castle', 'mosque', 'palace', 'bridge'
 ];
+
+// Large room/furniture surfaces often detected behind tabletop waste objects by COCO-SSD
+const COCO_BACKGROUND_SURFACE_SET = new Set([
+  'dining table', 'couch', 'bed', 'chair', 'bench', 'toilet', 'sink', 'refrigerator', 'oven', 'surfboard', 'boat'
+]);
 
 function isExplicitLivingOrLargeNonWaste(name){
   if(!name) return false;
@@ -3401,9 +3477,10 @@ function getStreamForName(name){
   if(profile.category === 'bio') return 'organic_food';
   if(profile.category === 'ewaste') return 'e_waste';
   if(profile.category === 'hazardous') return 'hazardous';
-  if(low.includes('cardboard') || low.includes('paper') || low.includes('book') || low.includes('carton')) return 'paper_cardboard';
-  if(low.includes('beer bottle') || low.includes('wine bottle') || low.includes('jar') || low.includes('glass')) return 'glass';
-  if(low.includes('can') || low.includes('carabiner') || low.includes('metal') || low.includes('steel') || low.includes('key') || low.includes('buckle')) return 'metal';
+  if(profile.category === 'paper') return 'paper_cardboard';
+  if(profile.category === 'glass') return 'glass';
+  if(profile.category === 'metal') return 'metal';
+  if(profile.category === 'textile') return 'textile';
   if(profile.category === 'mixed') return 'mixed';
   return 'plastic';
 }
@@ -3461,6 +3538,82 @@ function createUnknownVisionResult(reason, quality, detections = []){
   };
 }
 
+function extractNaturalCanvas(src, maxDim = 800){
+  const w = src.videoWidth || src.naturalWidth || src.width || 320;
+  const h = src.videoHeight || src.naturalHeight || src.height || 240;
+  const scale = Math.min(1, maxDim / Math.max(w, h));
+  const cw = Math.max(1, Math.round(w * scale));
+  const ch = Math.max(1, Math.round(h * scale));
+  const cv = document.createElement('canvas');
+  cv.width = cw;
+  cv.height = ch;
+  const ctx = cv.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(src, 0, 0, cw, ch);
+  return cv;
+}
+
+function extractCenterCropCanvas(natCanvas, scaleFrac = 0.72, outSize = 224){
+  const w = natCanvas.width;
+  const h = natCanvas.height;
+  const side = Math.max(24, Math.floor(Math.min(w, h) * scaleFrac));
+  const sx = Math.max(0, Math.floor((w - side) / 2));
+  const sy = Math.max(0, Math.floor((h - side) / 2));
+  const cv = document.createElement('canvas');
+  cv.width = outSize;
+  cv.height = outSize;
+  cv.getContext('2d').drawImage(natCanvas, sx, sy, side, side, 0, 0, outSize, outSize);
+  return cv;
+}
+
+function extractSquarePadCanvas(natCanvas, outSize = 224){
+  const w = natCanvas.width;
+  const h = natCanvas.height;
+  const cv = document.createElement('canvas');
+  cv.width = outSize;
+  cv.height = outSize;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#808080';
+  ctx.fillRect(0, 0, outSize, outSize);
+  const scale = outSize / Math.max(w, h);
+  const dw = Math.round(w * scale);
+  const dh = Math.round(h * scale);
+  ctx.drawImage(natCanvas, 0, 0, w, h, Math.floor((outSize - dw) / 2), Math.floor((outSize - dh) / 2), dw, dh);
+  return cv;
+}
+
+async function runMultiCropMobileNet(natCanvas){
+  if(!mobileModel || typeof mobileModel.classify !== 'function') return { combined: [], rawFull: [] };
+  const views = [
+    { canvas: extractSquarePadCanvas(natCanvas, 224), weight: 0.40, tag: 'full' },
+    { canvas: extractCenterCropCanvas(natCanvas, 0.72, 224), weight: 0.35, tag: 'center-72%' },
+    { canvas: extractCenterCropCanvas(natCanvas, 0.50, 224), weight: 0.25, tag: 'center-50%' }
+  ];
+  let rawFull = [];
+  const scoreMap = new Map();
+  for(let i = 0; i < views.length; i++){
+    try {
+      const preds = await mobileModel.classify(views[i].canvas, 5);
+      if(i === 0) rawFull = preds || [];
+      (preds || []).forEach(p => {
+        const key = (p.className || '').trim();
+        if(!key) return;
+        const prev = scoreMap.get(key) || { className: key, weightedSum: 0, maxProb: 0, hits: 0 };
+        prev.weightedSum += p.probability * views[i].weight;
+        prev.maxProb = Math.max(prev.maxProb, p.probability);
+        if(p.probability >= 0.14) prev.hits += 1;
+        scoreMap.set(key, prev);
+      });
+    } catch(e){}
+  }
+  const combined = Array.from(scoreMap.values()).map(item => ({
+    className: item.className,
+    probability: item.hits >= 2 ? Math.max(item.weightedSum, item.maxProb * 0.92) : item.weightedSum,
+    maxProb: item.maxProb,
+    hits: item.hits
+  })).sort((a, b) => b.probability - a.probability);
+  return { combined, rawFull };
+}
+
 async function cropAndClassifyBox(src, bbox){
   if(!mobileModel || !bbox || bbox.length < 4) return null;
   try {
@@ -3487,40 +3640,45 @@ async function runClientTensorFlowVision(src, quality){
     return createUnknownVisionResult(quality.message, quality, []);
   }
 
+  // CRITICAL: Always extract aspect-ratio-preserving canvas using naturalWidth x naturalHeight.
+  // Passing CSS-styled <img id="upPreview"> directly makes tf.browser.fromPixels read distorted CSS width/height!
+  const natCanvas = extractNaturalCanvas(src, 800);
+
   let cocoDetections = [];
-  let mobilePreds = [];
+  let mobileEnsemble = { combined: [], rawFull: [] };
 
   try {
     if(cocoModel && typeof cocoModel.detect === 'function'){
-      cocoDetections = await cocoModel.detect(src, 8);
+      cocoDetections = await cocoModel.detect(natCanvas, 10, 0.24);
     }
   } catch(e){ console.warn('COCO-SSD detect warning:', e); }
 
   try {
-    if(mobileModel && typeof mobileModel.classify === 'function'){
-      mobilePreds = await mobileModel.classify(src, 5);
-    }
-  } catch(e){ console.warn('MobileNet classify warning:', e); }
+    mobileEnsemble = await runMultiCropMobileNet(natCanvas);
+  } catch(e){ console.warn('MobileNet multi-crop warning:', e); }
 
-  // Filter out explicit person/large-animal detections from COCO-SSD if other objects exist, or report non-waste
   const validCoco = (cocoDetections || [])
-    .filter(d => d.score >= 0.38)
+    .filter(d => d.score >= 0.24)
     .sort((a, b) => b.score - a.score);
 
-  const objectCoco = validCoco.filter(d => !isExplicitLivingOrLargeNonWaste(d.class));
+  const isBackgroundOrWeakOutdoor = d => COCO_BACKGROUND_SURFACE_SET.has((d.class || '').toLowerCase()) && d.score < 0.72;
+  const strongCoco = validCoco.filter(d => d.score >= 0.35 && !isExplicitLivingOrLargeNonWaste(d.class) && !isBackgroundOrWeakOutdoor(d));
+  const softCoco = validCoco.filter(d => d.score >= 0.24 && !isExplicitLivingOrLargeNonWaste(d.class) && !isBackgroundOrWeakOutdoor(d));
+  const allNonWasteCoco = validCoco.filter(d => isExplicitLivingOrLargeNonWaste(d.class));
 
-  const validMobile = (mobilePreds || []).filter(p => !isExplicitLivingOrLargeNonWaste(p.className));
+  const validMobile = (mobileEnsemble.combined || []).filter(p => !isExplicitLivingOrLargeNonWaste(p.className));
   const topMobile = validMobile[0] || null;
-  const topRawMobile = (mobilePreds && mobilePreds[0]) ? mobilePreds[0] : null;
+  const topRawMobile = (mobileEnsemble.rawFull && mobileEnsemble.rawFull[0]) ? mobileEnsemble.rawFull[0] : (validMobile[0] || null);
 
   // Case A: Non-waste living organism/person clearly dominates
-  if(validCoco.length > 0 && objectCoco.length === 0 && validCoco[0].score >= 0.55){
-    const nwName = titleCaseClean(validCoco[0].class);
+  if(allNonWasteCoco.length > 0 && strongCoco.length === 0 && allNonWasteCoco[0].score >= 0.55){
+    const nwName = titleCaseClean(allNonWasteCoco[0].class);
     return {
       object_name: `${nwName} (Non-Waste)`,
       objects_detected: validCoco.map(d => ({ name: titleCaseClean(d.class), confidence: +(d.score * 100).toFixed(1), notes: 'COCO-SSD detection' })),
       category: 'non_waste',
-      visual_evidence: `COCO-SSD identified "${nwName}" (${(validCoco[0].score * 100).toFixed(1)}%), which is a non-waste living subject or vehicle.`,
+      material_certainty: 'verified_visual',
+      visual_evidence: `COCO-SSD identified "${nwName}" (${(allNonWasteCoco[0].score * 100).toFixed(1)}%), which is a non-waste living subject or vehicle.`,
       primary_material: 'Non-Waste Subject',
       secondary_material: 'N/A',
       plastic_code: 'N/A',
@@ -3532,7 +3690,7 @@ async function runClientTensorFlowVision(src, quality){
       compostable: 'no',
       compostability_reason: 'Not applicable.',
       reusability: 'Not applicable.',
-      confidence: +(validCoco[0].score * 100).toFixed(1),
+      confidence: +(allNonWasteCoco[0].score * 100).toFixed(1),
       confidence_tier: 'high',
       uncertainty_note: 'GreenMind analyzes discarded items, packaging, food scraps, and e-waste.',
       recommended_disposal: 'Aim camera at a waste item or packaging container.',
@@ -3549,50 +3707,63 @@ async function runClientTensorFlowVision(src, quality){
     };
   }
 
-  // Case B: Refine primary COCO-SSD detection using cropped MobileNet if generic container
+  // Case B: COCO-SSD detection (strong >=35%, or soft >=24% corroborated by MobileNet)
+  let chosenCoco = strongCoco[0] || null;
+  if(!chosenCoco && softCoco.length > 0 && validMobile.length > 0){
+    const mTokens = validMobile.slice(0, 3).map(m => m.className.toLowerCase()).join(' ');
+    chosenCoco = softCoco.find(c => mTokens.includes(c.class.toLowerCase())) || null;
+  }
+
   let primaryLabel = null;
   let primaryScore = null;
   let modelEvidence = [];
   let multiObjects = [];
 
-  if(objectCoco.length > 0){
-    const primaryBox = objectCoco[0];
-    primaryLabel = titleCaseClean(primaryBox.class);
-    primaryScore = +(primaryBox.score * 100).toFixed(1);
-    modelEvidence.push(`COCO-SSD detected "${primaryLabel}" (${primaryScore}%)`);
+  if(chosenCoco){
+    primaryLabel = titleCaseClean(chosenCoco.class);
+    primaryScore = +(chosenCoco.score * 100).toFixed(1);
+    modelEvidence.push(`COCO-SSD (MobileNetV2) detected "${primaryLabel}" (${primaryScore}%) on natural ${natCanvas.width}x${natCanvas.height} frame`);
 
-    multiObjects = objectCoco.map(d => ({
+    // Group repeated multi-object detections cleanly (e.g., multiple apples)
+    const objList = softCoco.length > 0 ? softCoco : [chosenCoco];
+    multiObjects = objList.slice(0, 6).map(d => ({
       name: titleCaseClean(d.class),
       confidence: +(d.score * 100).toFixed(1),
-      notes: 'Detected bounding object'
+      notes: 'COCO-SSD bounding box'
     }));
 
-    // Refine generic containers ('Bottle', 'Cup', 'Bowl') via crop + MobileNet
-    if(['bottle', 'cup', 'bowl', 'vase'].includes(primaryBox.class.toLowerCase())){
-      const cropPreds = await cropAndClassifyBox(src, primaryBox.bbox);
+    // Refine generic containers ('Bottle', 'Cup', 'Bowl', 'Vase') via crop + MobileNet if confident
+    if(['bottle', 'cup', 'bowl', 'vase'].includes(chosenCoco.class.toLowerCase())){
+      const cropPreds = await cropAndClassifyBox(natCanvas, chosenCoco.bbox);
       const validCrop = (cropPreds || []).filter(p => !isExplicitLivingOrLargeNonWaste(p.className));
-      if(validCrop.length > 0 && validCrop[0].probability >= 0.25){
+      if(validCrop.length > 0 && validCrop[0].probability >= 0.30){
         const refined = titleCaseClean(validCrop[0].className);
-        modelEvidence.push(`Cropped MobileNet v2 refinement: "${refined}" (${(validCrop[0].probability * 100).toFixed(1)}%)`);
+        modelEvidence.push(`Box crop MobileNet v2 detail: "${refined}" (${(validCrop[0].probability * 100).toFixed(1)}%)`);
         primaryLabel = refined;
       }
     }
-  } else if(topMobile && topMobile.probability >= 0.18){
+  } else if(topMobile && (topMobile.probability >= 0.24 || (topMobile.hits >= 2 && topMobile.maxProb >= 0.22))){
     primaryLabel = titleCaseClean(topMobile.className);
-    primaryScore = +(topMobile.probability * 100).toFixed(1);
-    modelEvidence.push(`MobileNet v2 identified "${primaryLabel}" (${primaryScore}%)`);
+    primaryScore = +(Math.max(topMobile.probability, topMobile.hits >= 2 ? topMobile.maxProb * 0.90 : topMobile.probability) * 100).toFixed(1);
+    modelEvidence.push(`MobileNet v2 multi-crop (${topMobile.hits}/3 views) identified "${primaryLabel}" (${primaryScore}%)`);
     multiObjects = validMobile.slice(0, 3).map(p => ({
       name: titleCaseClean(p.className),
       confidence: +(p.probability * 100).toFixed(1),
-      notes: 'MobileNet candidate'
+      notes: `MobileNet multi-crop (${p.hits}/3 views)`
     }));
   } else {
-    // Weak or noisy predictions (e.g., <18% flat noise like 1.2% broccoli): refuse to hallucinate!
-    const topHint = topRawMobile ? `Top raw guess was "${titleCaseClean(topRawMobile.className)}" at ${(topRawMobile.probability * 100).toFixed(1)}% (below reliability threshold).` : 'No reliable object classes matched.';
+    // Weak or noisy predictions (e.g., 1% flat noise across 1000 ImageNet classes): refuse to hallucinate!
+    const topHint = topRawMobile
+      ? `Highest raw browser guess was "${titleCaseClean(topRawMobile.className)}" at ${(topRawMobile.probability * 100).toFixed(1)}% (below reliability threshold — not treated as a verified object).`
+      : 'No reliable object classes matched.';
     return createUnknownVisionResult(
-      `Browser models could not confidently identify this object. ${topHint}`,
+      `Browser models (COCO-SSD + MobileNet v2) could not reliably identify this object. ${topHint}`,
       quality,
-      validMobile.slice(0, 3).map(p => ({ name: titleCaseClean(p.className), confidence: +(p.probability * 100).toFixed(1), notes: 'Low-confidence candidate' }))
+      validMobile.slice(0, 3).map(p => ({
+        name: titleCaseClean(p.className),
+        confidence: +(p.probability * 100).toFixed(1),
+        notes: 'Below confidence threshold'
+      }))
     );
   }
 
@@ -3604,7 +3775,8 @@ async function runClientTensorFlowVision(src, quality){
       object_name: profile.object_name || primaryLabel,
       objects_detected: multiObjects,
       category: profile.category,
-      visual_evidence: `${modelEvidence.join(' · ')}. Material profile inferred from recognized object class; verify physical markings where noted.`,
+      material_certainty: 'inferred_from_object',
+      visual_evidence: `${modelEvidence.join(' · ')}. Material composition estimated from recognized object class — verify physical stamps/labels where noted.`,
       primary_material: profile.primary_material,
       secondary_material: profile.secondary_material,
       plastic_code: profile.plastic_code,
@@ -3638,13 +3810,14 @@ async function runClientTensorFlowVision(src, quality){
     object_name: primaryLabel,
     objects_detected: multiObjects,
     category: 'unknown',
-    visual_evidence: `${modelEvidence.join(' · ')}. Object recognized, but material composition cannot be reliably confirmed from appearance alone.`,
+    material_certainty: 'uncertain',
+    visual_evidence: `${modelEvidence.join(' · ')}. Object class detected, but material composition cannot be confirmed from visual pixels alone.`,
     primary_material: 'Uncertain — verify material / resin code on item',
     secondary_material: 'Unknown',
     plastic_code: 'Uncertain',
     components: [],
     biodegradability: 'uncertain',
-    biodegradability_reason: `Cannot reliably determine biodegradability for "${primaryLabel}" without confirming whether it is plastic, metal, wood, ceramic, or composite.`,
+    biodegradability_reason: `Cannot reliably determine biodegradability for "${primaryLabel}" without confirming whether it is plastic, metal, wood, textile, or composite.`,
     recyclable: 'unknown',
     recyclability_reason: 'Check local municipal guidelines and inspect physical recycling symbols before placing in recycling.',
     compostable: 'unknown',
@@ -3652,7 +3825,7 @@ async function runClientTensorFlowVision(src, quality){
     reusability: 'Consider donating or reusing if item is intact and functional.',
     confidence: primaryScore,
     confidence_tier: primaryScore >= 60 ? 'medium' : 'low',
-    uncertainty_note: 'Client TensorFlow.js recognized the object class but cannot inspect surface resin stamps or chemical composition. See External Research below for material details.',
+    uncertainty_note: 'Browser TF.js recognized the object class but cannot confirm material composition or unseen electronics/coatings. Configure a Gemini Vision backend or inspect physical labels.',
     recommended_disposal: 'Inspect item labels/stamps before sorting. Place in general waste if non-recyclable or check specialized reuse/drop-off.',
     recycling_instructions: 'Check local sorting directory for "' + primaryLabel + '".',
     environmental_impact: 'Depends on true material makeup; see external reference sources below.',
@@ -3669,7 +3842,12 @@ async function runClientTensorFlowVision(src, quality){
 
 function formatVisionResult(v, quality){
   const catMap = {
-    bio: { type: 'bio', emoji: '🍌', label: 'Biodegradable Organic' },
+    bio: { type: 'bio', emoji: '🍌', label: 'Organic Waste (Biodegradable)' },
+    plastic: { type: 'plastic', emoji: '🧴', label: 'Plastic Waste' },
+    paper: { type: 'paper', emoji: '📦', label: 'Paper & Cardboard' },
+    metal: { type: 'metal', emoji: '🥫', label: 'Metal Waste' },
+    glass: { type: 'glass', emoji: '🍾', label: 'Glass Waste' },
+    textile: { type: 'textile', emoji: '👕', label: 'Textile & Fabric' },
     non: { type: 'non', emoji: '♻️', label: 'Non-Biodegradable' },
     ewaste: { type: 'ewaste', emoji: '⚡', label: 'Electronic E-Waste' },
     hazardous: { type: 'hazardous', emoji: '☣️', label: 'Hazardous Waste' },
@@ -3690,6 +3868,10 @@ function formatVisionResult(v, quality){
   }
 
   const confNum = (typeof v.confidence === 'number' && !isNaN(v.confidence)) ? v.confidence : null;
+  const mcRaw = (v.material_certainty || (cat === 'unknown' ? 'uncertain' : 'inferred_from_object')).toLowerCase();
+  const mcLabel = mcRaw === 'verified_visual'
+    ? 'Verified Visually'
+    : (mcRaw === 'inferred_from_object' ? 'Inferred from Object Class (Verify Labels)' : 'Uncertain — Physical Check Needed');
 
   return {
     isVisionAI: true,
@@ -3698,6 +3880,8 @@ function formatVisionResult(v, quality){
     label: meta.label,
     categoryLabel: meta.label,
     visual_evidence: v.visual_evidence || 'Visual inspection performed.',
+    material_certainty: mcRaw,
+    material_certainty_label: mcLabel,
     material: v.primary_material || 'Unknown',
     primary_material: v.primary_material || 'Unknown',
     secondary_material: v.secondary_material || 'None identified',
@@ -3750,19 +3934,32 @@ function sourceToResizedDataUrl(src, maxDim = 960){
   }
 }
 
+function getVisionApiEndpoint(){
+  try {
+    const custom = (localStorage.getItem('greenmind_vision_endpoint') || '').trim();
+    if(custom && /^https?:\/\//i.test(custom)) return custom;
+  } catch(e){}
+  const host = (location.hostname || '').toLowerCase();
+  if(host === 'localhost' || host === '127.0.0.1'){
+    return '/api/vision-classify';
+  }
+  return '';
+}
+
 async function analyzeVisionWaste(src, quality = { pass: true }, opts = {}){
   if(!quality.pass){
     return formatVisionResult(createUnknownVisionResult(quality.message, quality, []), quality);
   }
 
   let visionData = null;
-  if(!opts.skipBackend){
+  const visionEndpoint = getVisionApiEndpoint();
+  if(!opts.skipBackend && visionEndpoint){
     const dataUrl = sourceToResizedDataUrl(src, 960);
     if(dataUrl){
       try {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 16000);
-        const resp = await fetch('/api/vision-classify', {
+        const resp = await fetch(visionEndpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ image: dataUrl }),
@@ -3886,7 +4083,7 @@ function buildResult(r){
           <div style="flex:1;min-width:200px">
             <div style="font-size:.95rem;font-weight:700;color:var(--ink)">${escapeHtml(r.object_name)}</div>
             <div style="font-size:.8rem;color:var(--ink-mid);margin-top:.15rem">
-              <strong>Category:</strong> ${escapeHtml(r.categoryLabel)} · <strong>Confidence:</strong> ${escapeHtml(confDisplay)} (${escapeHtml(r.tier || 'uncertain')})
+              <strong>Waste Category:</strong> ${escapeHtml(r.categoryLabel)} · <strong>Object Confidence:</strong> ${escapeHtml(confDisplay)} (${escapeHtml(r.tier || 'uncertain')}) · <strong>Material Certainty:</strong> ${escapeHtml(r.material_certainty_label || 'Uncertain')}
             </div>
             <div style="font-size:.78rem;color:var(--ink-soft);margin-top:.25rem">${escapeHtml(r.visual_evidence)}</div>
             ${multiObjHtml}
@@ -4277,7 +4474,11 @@ async function loadModel(){
       tasks.push(mobilenet.load({ version: 2, alpha: 1.0 }).then(m => { mobileModel = m; }));
     }
     if(typeof cocoSsd !== 'undefined'){
-      tasks.push(cocoSsd.load().then(c => { cocoModel = c; }));
+      tasks.push(
+        cocoSsd.load({ base: 'mobilenet_v2' })
+          .catch(() => cocoSsd.load())
+          .then(c => { cocoModel = c; })
+      );
     }
     await Promise.allSettled(tasks);
     model = mobileModel || cocoModel;
@@ -5075,12 +5276,8 @@ async function upClassify(){
     await new Promise(res => { p.onload = res; setTimeout(res, 1000); });
   }
 
-  // Analyze quality of uploaded image
-  const tempCv = document.createElement('canvas');
-  tempCv.width = Math.min(960, p.naturalWidth || p.width || 320);
-  tempCv.height = Math.min(960, p.naturalHeight || p.height || 240);
-  const tctx = tempCv.getContext('2d');
-  tctx.drawImage(p, 0, 0, tempCv.width, tempCv.height);
+  // Analyze quality and classify on aspect-ratio-preserved natural canvas (prevents CSS #upPreview distortion)
+  const tempCv = extractNaturalCanvas(p, 960);
   const quality = analyzeImageQuality(tempCv);
 
   const upBanner = document.getElementById('upQualityBanner');
@@ -5106,8 +5303,8 @@ async function upClassify(){
   const rwUp = document.getElementById('researchWrapUp');
   if(rwUp) rwUp.innerHTML = '';
   try{
-    const result = await analyzeVisionWaste(p, quality);
-    result.thumbUrl = sourceToResizedDataUrl(p, 220) || p.src;
+    const result = await analyzeVisionWaste(tempCv, quality);
+    result.thumbUrl = sourceToResizedDataUrl(tempCv, 220) || p.src;
     showResult('resUp', result);
   }catch(e){ alert('Error: '+e.message); console.error(e); }
   finally{ document.getElementById('loaderUp').classList.remove('on'); }
@@ -6021,11 +6218,12 @@ function renderAnalyticsCharts(subset = null){
   }
 
   // 2. Material Category Distribution
-  const matBuckets = { Plastic: 0, Metal: 0, Organic: 0, 'Paper/Cardboard': 0, Glass: 0, 'E-Waste/Hazard': 0, 'Other/Uncertain': 0 };
+  const matBuckets = { Plastic: 0, Metal: 0, Organic: 0, 'Paper/Cardboard': 0, Glass: 0, Textile: 0, 'E-Waste/Hazard': 0, 'Other/Uncertain': 0 };
   records.forEach(h => {
     const m = ((h.primary_material || h.material || '') + ' ' + h.type).toLowerCase();
     if(h.type === 'ewaste' || h.type === 'hazardous' || m.includes('pcb') || m.includes('battery')) matBuckets['E-Waste/Hazard']++;
-    else if(m.includes('organic') || m.includes('cellulose') && h.type === 'bio') matBuckets['Organic']++;
+    else if(h.type === 'textile' || m.includes('textile') || m.includes('fabric') || m.includes('cotton') || m.includes('polyester')) matBuckets['Textile']++;
+    else if(m.includes('organic') || (m.includes('cellulose') && h.type === 'bio')) matBuckets['Organic']++;
     else if(m.includes('plastic') || m.includes('poly') || m.includes('pet') || m.includes('hdpe')) matBuckets['Plastic']++;
     else if(m.includes('metal') || m.includes('aluminum') || m.includes('steel')) matBuckets['Metal']++;
     else if(m.includes('paper') || m.includes('cardboard') || m.includes('cellulose')) matBuckets['Paper/Cardboard']++;
