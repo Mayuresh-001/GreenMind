@@ -34,11 +34,20 @@ from http.server import HTTPServer, SimpleHTTPRequestHandler, ThreadingHTTPServe
 from pathlib import Path
 
 try:
-    from PIL import Image
+    from PIL import Image, ImageOps
     import numpy as np
     HAS_PIL = True
 except ImportError:
     HAS_PIL = False
+
+try:
+    from google import genai
+    from google.genai import types as genai_types
+    HAS_GENAI = True
+except ImportError:
+    genai = None
+    genai_types = None
+    HAS_GENAI = False
 
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8080
 DIRECTORY = Path(__file__).resolve().parent
@@ -53,6 +62,7 @@ ALLOWED_ORIGINS = {
     "http://127.0.0.1:8080",
     "http://localhost:3000",
     "https://mayuresh-001.github.io",
+    "https://mayureshpolke36-sketch.github.io",
 }
 
 GEMINI_MODELS = ["gemini-2.5-flash", "gemini-2.0-flash"]
@@ -373,49 +383,126 @@ def parse_json_from_model_text(text_content):
         raise ValueError("Model returned non-JSON response.")
 
 
+def call_gemini_vision_with_sdk(img_bytes, mime_type, api_key, timeout=25):
+    """Call Gemini multimodal vision using the official google-genai SDK (or REST fallback)."""
+    if not HAS_GENAI:
+        payload = {
+            "contents": [
+                {
+                    "parts": [
+                        {"text": VISION_PROMPT},
+                        {"inline_data": {"mime_type": mime_type, "data": base64.b64encode(img_bytes).decode("ascii")}},
+                    ]
+                }
+            ],
+            "generationConfig": {"temperature": 0.1, "responseMimeType": "application/json"},
+        }
+        resp, model_used = call_gemini_with_fallback(payload, api_key, timeout=timeout)
+        cand = (resp.get("candidates") or [{}])[0]
+        parts = cand.get("content", {}).get("parts", [])
+        text = "".join([p.get("text", "") for p in parts]).strip()
+        return text, model_used
+
+    client = genai.Client(api_key=api_key, http_options={"timeout": int(timeout * 1000)})
+    last_error = None
+    for model_name in GEMINI_MODELS:
+        try:
+            response = client.models.generate_content(
+                model=model_name,
+                contents=[
+                    VISION_PROMPT,
+                    genai_types.Part.from_bytes(data=img_bytes, mime_type=mime_type),
+                ],
+                config=genai_types.GenerateContentConfig(
+                    temperature=0.1,
+                    response_mime_type="application/json",
+                ),
+            )
+            text = (getattr(response, "text", None) or "").strip()
+            if not text and getattr(response, "candidates", None):
+                parts = getattr(response.candidates[0].content, "parts", []) or []
+                text = "".join([getattr(p, "text", "") or "" for p in parts]).strip()
+            if not text:
+                raise ValueError("Gemini Vision returned an empty response.")
+            return text, model_name
+        except Exception as e:
+            last_error = e
+            msg = str(e)
+            up = msg.upper()
+            if "API_KEY" in up or "API KEY" in up or "401" in msg or "403" in msg or "PERMISSION_DENIED" in up:
+                raise RuntimeError("Invalid or unauthorized Gemini API key configured on server.")
+            if "429" in msg or "RESOURCE_EXHAUSTED" in up or "QUOTA" in up:
+                raise RuntimeError("Gemini API quota limit exceeded (HTTP 429). Please retry later.")
+            if "404" in msg or "NOT_FOUND" in up:
+                continue
+            if "TIMEOUT" in up or "TIMED OUT" in up or "DEADLINE_EXCEEDED" in up:
+                raise TimeoutError(f"Gemini Vision request timed out: {msg}")
+    raise last_error or RuntimeError("All Gemini Vision endpoints failed.")
+
+
 # ============================================================
 # VISION QUALITY & GEMINI MULTIMODAL VISION CLASSIFIER
 # ============================================================
 VISION_PROMPT = """
-You are an expert AI Materials Scientist, Computer Vision Specialist, and Municipal Waste Analyst.
-Analyze the uploaded/captured image carefully and truthfully.
+You are an expert Multimodal AI Vision Assistant, Materials Scientist, and Waste Analyst.
+Analyze the ACTUAL photograph carefully and truthfully.
 
 CRITICAL RULES:
-1. Identify the ACTUAL object(s) visible in the image (including apples, bananas, wireless earbuds, clothespins, plastic bottles, paper/cardboard, metal cans, glass jars, textiles, electronics, tools). Support detecting MULTIPLE distinct objects if present.
-2. Describe concrete visual evidence (shape, texture, fasteners, springs, coatings, logos, printed resin triangle).
-3. Determine Primary Material, Secondary Material, Material Certainty ("verified_visual" | "inferred_from_object" | "uncertain"), Plastic Identification Code (e.g. "PET #1", "HDPE #2", "PP #5", "N/A", or "Uncertain — verify resin code"), and Component-Level Breakdown.
-   - Do NOT assume single material. E.g. a wireless Bluetooth earbud is an electronic device ("ewaste") with ABS/polycarbonate shell + internal lithium-ion battery + copper/PCB; a clothespin with steel coil is "mixed" (PP #5 body + galvanized steel spring).
-4. NEVER invent material composition, recycling codes, decomposition periods, or carbon footprints when visual evidence cannot confirm them. Explicitly state uncertainty.
+1. Identify the ACTUAL object(s) shown in the photograph (never restrict to a fixed list — recognize everyday items, tools, stationery, clothing/textiles, electronics, appliances, packaging, containers, food items, furniture, or mixed objects).
+2. Provide BOTH the everyday common_name and an accurate technical_name, plus a concise visual description referencing visible details (shape, texture, stitching, labels, ports, hinges, springs, optical finish).
+3. Break down every visible component:
+   - component_name, material, material_code (e.g. "PP #5", "PET #1", "N/A", "Unknown"), certainty ("Visually Supported" | "Likely / Unverified" | "Requires Physical Verification"), evidence, separable (true|false), recyclable (true|false), biodegradable (true|false).
+   - Never assume an item has only one material (e.g. a plastic clothespin has a PP/polymer body AND a galvanized steel spring; a wireless earbud has ABS/PC housing AND internal Li-ion battery + PCB + copper coil; a charging cable has PVC/TPE insulation AND copper conductors + aluminum/steel connectors).
+   - Never claim exact chemical composition is verified from a photograph alone when markings are unseen.
+4. Choose category from: "bio" | "plastic" | "paper" | "metal" | "glass" | "textile" | "ewaste" | "hazardous" | "mixed" | "unknown" | "non_waste".
 5. NEVER mark plastic, metal, glass, textiles, electronics, or unidentified items as biodegradable.
-6. Distinguish Biodegradability, Recyclability, Compostability, and Reusability separately.
-7. If blurry, dark, overexposed, or ambiguous, return category "unknown", confidence null or <= 20, material_certainty "uncertain", and request another image.
-8. Only report a numeric confidence (0-100) if strongly supported by visual clarity; otherwise set confidence to null and state uncertainty.
+6. If blurry, too dark, obstructed, or ambiguous, return category "unknown", confidence null, uncertainties explaining why, and request a clearer photograph.
+7. NEVER invent numerical confidence percentages — set "confidence" to null unless an objective visual match certainty is strictly warranted, and ALWAYS explain certainty honestly in "confidence_explanation".
 
 Return ONLY valid JSON matching this schema:
 {
   "object_name": "string",
-  "objects_detected": [
-    {"name": "string", "confidence": number_or_null, "notes": "string"}
-  ],
+  "common_name": "string",
+  "technical_name": "string",
   "category": "bio" | "plastic" | "paper" | "metal" | "glass" | "textile" | "ewaste" | "hazardous" | "mixed" | "unknown" | "non_waste",
+  "description": "string",
+  "objects_detected": [
+    {"name": "string", "confidence": null, "notes": "string"}
+  ],
   "visual_evidence": "string",
   "primary_material": "string",
   "secondary_material": "string",
   "material_certainty": "verified_visual" | "inferred_from_object" | "uncertain",
   "plastic_code": "string",
+  "is_mixed_material": true | false,
+  "possible_uses": ["string"],
   "components": [
-    {"part": "string", "material": "string", "plastic_code": "string", "separable": true|false, "recyclable": true|false, "biodegradable": true|false}
+    {
+      "component_name": "string",
+      "part": "string",
+      "material": "string",
+      "material_code": "string",
+      "plastic_code": "string",
+      "certainty": "Visually Supported" | "Likely / Unverified" | "Requires Physical Verification",
+      "evidence": "string",
+      "separable": true | false,
+      "recyclable": true | false,
+      "biodegradable": true | false
+    }
   ],
   "biodegradability": "biodegradable" | "non_biodegradable" | "mixed_material" | "uncertain",
   "biodegradability_reason": "string",
+  "recyclability": "string",
   "recyclable": "yes" | "no" | "conditional" | "unknown",
   "recyclability_reason": "string",
   "compostable": "home_compostable" | "industrial_only" | "no" | "unknown",
   "compostability_reason": "string",
   "reusability": "string",
-  "confidence": number_or_null,
+  "confidence": null,
   "confidence_tier": "high" | "medium" | "low" | "uncertain",
-  "uncertainty_note": "string",
+  "confidence_explanation": "string",
+  "uncertainties": ["string"],
+  "disposal_recommendation": "string",
   "recommended_disposal": "string",
   "recycling_instructions": "string",
   "environmental_impact": "string",
@@ -431,7 +518,10 @@ Return ONLY valid JSON matching this schema:
 
 def validate_vision_payload(raw):
     out = dict(raw) if isinstance(raw, dict) else {}
-    out["object_name"] = str(out.get("object_name") or "Unknown Object").strip()[:120]
+    out["object_name"] = str(out.get("object_name") or out.get("common_name") or "Unknown Object").strip()[:120]
+    out["common_name"] = str(out.get("common_name") or out["object_name"]).strip()[:120]
+    out["technical_name"] = str(out.get("technical_name") or out["common_name"]).strip()[:140]
+    out["description"] = str(out.get("description") or out.get("visual_evidence") or "Visual inspection performed.").strip()[:500]
 
     objs = out.get("objects_detected")
     if not isinstance(objs, list) or not objs:
@@ -443,7 +533,7 @@ def validate_vision_payload(raw):
                 c = o.get("confidence")
                 clean_objs.append({
                     "name": str(o["name"]).strip()[:80],
-                    "confidence": round(float(c), 1) if isinstance(c, (int, float)) else None,
+                    "confidence": round(float(c), 1) if isinstance(c, (int, float)) and not isinstance(c, bool) else None,
                     "notes": str(o.get("notes") or "").strip()[:160],
                 })
         out["objects_detected"] = clean_objs or [{"name": out["object_name"], "confidence": None, "notes": ""}]
@@ -456,7 +546,7 @@ def validate_vision_payload(raw):
     mc = str(out.get("material_certainty") or ("uncertain" if out["category"] == "unknown" else "inferred_from_object")).lower().strip()
     out["material_certainty"] = mc if mc in valid_mc else "uncertain"
 
-    out["visual_evidence"] = str(out.get("visual_evidence") or "Visual analysis performed.").strip()
+    out["visual_evidence"] = str(out.get("visual_evidence") or out["description"]).strip()
     out["primary_material"] = str(out.get("primary_material") or "Unknown / Verify Material").strip()
     out["secondary_material"] = str(out.get("secondary_material") or "None identified").strip()
     out["plastic_code"] = str(out.get("plastic_code") or "N/A").strip()
@@ -466,15 +556,25 @@ def validate_vision_payload(raw):
     if isinstance(comps, list):
         for c in comps[:10]:
             if isinstance(c, dict):
+                cname = str(c.get("component_name") or c.get("part") or "Component").strip()
+                mcode = str(c.get("material_code") or c.get("plastic_code") or "N/A").strip()
                 norm_comps.append({
-                    "part": str(c.get("part") or "Component").strip(),
+                    "component_name": cname,
+                    "part": cname,
                     "material": str(c.get("material") or "Unknown").strip(),
-                    "plastic_code": str(c.get("plastic_code") or "N/A").strip(),
+                    "material_code": mcode,
+                    "plastic_code": mcode,
+                    "certainty": str(c.get("certainty") or "Likely / Unverified").strip(),
+                    "evidence": str(c.get("evidence") or "Visual appearance").strip(),
                     "separable": bool(c.get("separable", False)),
                     "recyclable": bool(c.get("recyclable", False)),
                     "biodegradable": bool(c.get("biodegradable", False)),
                 })
     out["components"] = norm_comps
+    out["is_mixed_material"] = bool(out.get("is_mixed_material")) if "is_mixed_material" in out else (len(norm_comps) > 1 or out["category"] in ("mixed", "ewaste"))
+
+    uses = out.get("possible_uses")
+    out["possible_uses"] = [str(u).strip()[:120] for u in uses[:6] if str(u).strip()] if isinstance(uses, list) else []
 
     valid_bio = {"biodegradable", "non_biodegradable", "mixed_material", "uncertain"}
     bio = str(out.get("biodegradability") or "uncertain").lower().strip()
@@ -485,8 +585,19 @@ def validate_vision_payload(raw):
 
     valid_rec = {"yes", "no", "conditional", "unknown"}
     rec = str(out.get("recyclable") or "unknown").lower().strip()
-    out["recyclable"] = rec if rec in valid_rec else "unknown"
-    out["recyclability_reason"] = str(out.get("recyclability_reason") or "Check municipal sorting rules.").strip()
+    if rec not in valid_rec:
+        rec_text = str(out.get("recyclability") or "").lower()
+        if "conditional" in rec_text or "separate" in rec_text:
+            rec = "conditional"
+        elif "non-recycl" in rec_text or "not recycl" in rec_text or rec_text.startswith("no"):
+            rec = "no"
+        elif "yes" in rec_text or "recycl" in rec_text:
+            rec = "yes"
+        else:
+            rec = "unknown"
+    out["recyclable"] = rec
+    out["recyclability"] = str(out.get("recyclability") or out.get("recyclability_reason") or rec).strip()
+    out["recyclability_reason"] = str(out.get("recyclability_reason") or out["recyclability"] or "Check municipal sorting rules.").strip()
 
     valid_comp = {"home_compostable", "industrial_only", "no", "unknown"}
     comp = str(out.get("compostable") or "no").lower().strip()
@@ -505,8 +616,21 @@ def validate_vision_payload(raw):
     tier = str(out.get("confidence_tier") or "uncertain").lower().strip()
     out["confidence_tier"] = tier if tier in valid_tiers else "uncertain"
 
-    out["uncertainty_note"] = str(out.get("uncertainty_note") or "").strip()
-    out["recommended_disposal"] = str(out.get("recommended_disposal") or "Verify local municipal waste rules before disposal.").strip()
+    unc_list = out.get("uncertainties")
+    if isinstance(unc_list, list):
+        clean_unc = [str(u).strip()[:200] for u in unc_list[:6] if str(u).strip()]
+    else:
+        clean_unc = []
+    note_str = str(out.get("uncertainty_note") or "").strip()
+    if not clean_unc and note_str:
+        clean_unc = [note_str]
+    out["uncertainties"] = clean_unc
+    out["uncertainty_note"] = note_str or (" · ".join(clean_unc) if clean_unc else "")
+    out["confidence_explanation"] = str(out.get("confidence_explanation") or out["visual_evidence"] or "Visual assessment without invented probability.").strip()
+
+    disp = str(out.get("disposal_recommendation") or out.get("recommended_disposal") or "Verify local municipal waste rules before disposal.").strip()
+    out["disposal_recommendation"] = disp
+    out["recommended_disposal"] = disp
     out["recycling_instructions"] = str(out.get("recycling_instructions") or "Empty, clean, and separate separable components if accepted locally.").strip()
     out["environmental_impact"] = str(out.get("environmental_impact") or "Impact depends on material recovery vs landfilling.").strip()
     out["potential_hazards"] = str(out.get("potential_hazards") or "None established from visual inspection.").strip()
@@ -518,6 +642,46 @@ def validate_vision_payload(raw):
     out["decomp_lifespan"] = str(out.get("decomp_lifespan") or "Unknown / Depends on environmental conditions").strip()
     out["carbon_note"] = str(out.get("carbon_note") or ("Unavailable without verified material mass" if out["co2_avoided_kg"] is None else "Estimated lifecycle benchmark (EPA WARM)")).strip()
     return out
+
+
+def prepare_vision_image(raw_bytes):
+    """Verify image integrity, apply EXIF orientation, preserve high resolution, and normalize JPEG/PNG/WebP."""
+    detected_mime = detect_image_mime(raw_bytes)
+    if detected_mime not in ("image/jpeg", "image/png", "image/webp"):
+        raise ValueError("Unsupported image format. Please upload a JPEG, PNG, or WebP image.")
+    if not HAS_PIL:
+        return raw_bytes, detected_mime, {}
+
+    try:
+        probe = Image.open(io.BytesIO(raw_bytes))
+        probe.verify()
+    except Exception:
+        raise ValueError("Corrupted or unreadable image file.")
+
+    img = Image.open(io.BytesIO(raw_bytes))
+    orig_orientation = img.getexif().get(274, 1) if hasattr(img, "getexif") else 1
+    img = ImageOps.exif_transpose(img)
+    if img.width < 32 or img.height < 32:
+        raise ValueError("Image dimensions are too small (< 32x32). Upload a clearer photo.")
+
+    needs_reencode = (orig_orientation != 1) or max(img.width, img.height) > 1600 or len(raw_bytes) > 3_500_000
+    meta = {"width": img.width, "height": img.height, "exif_rotated": orig_orientation != 1, "compressed": needs_reencode}
+
+    if not needs_reencode:
+        return raw_bytes, detected_mime, meta
+
+    if img.mode not in ("RGB", "L"):
+        img = img.convert("RGB")
+    elif img.mode == "L":
+        img = img.convert("RGB")
+    if max(img.width, img.height) > 1600:
+        resample = Image.Resampling.LANCZOS if hasattr(Image, "Resampling") else Image.LANCZOS
+        img.thumbnail((1600, 1600), resample)
+        meta["width"], meta["height"] = img.width, img.height
+
+    buf = io.BytesIO()
+    img.save(buf, format="JPEG", quality=90, optimize=True)
+    return buf.getvalue(), "image/jpeg", meta
 
 
 def check_server_image_quality(raw_bytes):
@@ -753,8 +917,17 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         super().end_headers()
 
+    def send_cors_headers(self):
+        origin = (self.headers.get("Origin") or "").strip()
+        if origin in ALLOWED_ORIGINS:
+            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Vary", "Origin")
+            self.send_header("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS")
+            self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Session-Token")
+
     def do_OPTIONS(self):
         self.send_response(204)
+        self.send_cors_headers()
         self.end_headers()
 
     def log_message(self, format, *args):
@@ -785,6 +958,7 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
         self.send_response(status_code)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Cache-Control", "no-store")
+        self.send_cors_headers()
         self.end_headers()
         self.wfile.write(body)
 
@@ -908,12 +1082,13 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
             200,
             {
                 "status": "healthy",
-                "service": "GreenMind AI Waste Intelligence Server v3.0",
+                "service": "GreenMind AI Waste Intelligence Server v3.2",
                 "database": "sqlite3",
                 "database_path": str(DB_PATH.name),
                 "users_count": users_count,
                 "scans_count": scans_count,
                 "cache_entries": cache_count,
+                "google_genai_sdk": HAS_GENAI,
                 "gemini_api_configured": bool(get_gemini_api_key()),
                 "google_cse_configured": bool(cse_key and cse_cx),
                 "wikipedia_search_ready": True,
@@ -1302,12 +1477,14 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
             return self.send_json(400, {"status": "error", "message": "Invalid base64 image data."})
 
         if len(img_bytes) > MAX_IMAGE_BYTES:
-            return self.send_json(413, {"status": "error", "message": "Image exceeds 10 MB limit."})
+            return self.send_json(413, {"status": "error", "error_type": "payload_too_large", "message": "Image exceeds 10 MB limit."})
 
-        detected_mime = detect_image_mime(img_bytes)
-        if not detected_mime:
-            return self.send_json(400, {"status": "error", "message": "Invalid image format (JPEG/PNG/WEBP/GIF required)."})
-        mime_type = detected_mime
+        try:
+            img_bytes, mime_type, img_meta = prepare_vision_image(img_bytes)
+        except ValueError as ve:
+            err_msg = str(ve)
+            etype = "unsupported_format" if "Unsupported" in err_msg else "corrupted_image"
+            return self.send_json(400, {"status": "error", "error_type": etype, "message": err_msg})
 
         # 1. Server-side image quality check
         quality = check_server_image_quality(img_bytes)
@@ -1318,21 +1495,27 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
                     "status": "quality_rejected",
                     "message": quality["message"],
                     "quality": quality,
+                    "image_meta": img_meta,
                     "data": validate_vision_payload(
                         {
                             "object_name": "Unsuitable Image / Quality Failed",
+                            "common_name": "Unsuitable Image",
+                            "technical_name": "Quality Rejected Capture",
                             "category": "unknown",
+                            "description": quality["message"],
                             "visual_evidence": quality["message"],
                             "primary_material": "Indeterminate",
                             "secondary_material": "None",
+                            "material_certainty": "uncertain",
                             "plastic_code": "Uncertain",
                             "biodegradability": "uncertain",
                             "recyclable": "unknown",
                             "compostable": "unknown",
                             "confidence": None,
                             "confidence_tier": "uncertain",
-                            "uncertainty_note": quality["message"],
-                            "recommended_disposal": "Capture a sharp, well-lit image centered on the waste item.",
+                            "confidence_explanation": quality["message"],
+                            "uncertainties": [quality["message"]],
+                            "disposal_recommendation": "Capture a sharp, well-lit image centered on the waste item.",
                         }
                     ),
                 },
@@ -1342,15 +1525,16 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
         api_key = get_gemini_api_key()
         if not api_key:
             return self.send_json(
-                200,
+                503,
                 {
                     "status": "unconfigured",
-                    "message": "Server GEMINI_API_KEY not set; client TensorFlow.js multi-model vision active.",
+                    "error_type": "missing_api_key",
+                    "message": "Gemini Vision API key (GEMINI_API_KEY) is not configured on the backend server. Add GEMINI_API_KEY to .env and restart server.py.",
                 },
             )
 
-        # 3. Check SQLite vision cache by image SHA-256
-        img_hash = f"vision:{hashlib.sha256(img_bytes).hexdigest()}"
+        # 3. Check SQLite vision cache by normalized image SHA-256
+        img_hash = f"vision_v32:{hashlib.sha256(img_bytes).hexdigest()}"
         with db_lock:
             conn = get_db_conn()
             try:
@@ -1358,30 +1542,17 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
                 if cached:
                     return self.send_json(
                         200,
-                        {"status": "ok", "source": "cached_gemini_vision", "data": json.loads(cached["payload_json"])},
+                        {"status": "ok", "source": "cached_gemini_vision", "image_meta": img_meta, "data": json.loads(cached["payload_json"])},
                     )
             finally:
                 conn.close()
 
-        # 4. Call Gemini Vision API
-        payload = {
-            "contents": [
-                {
-                    "parts": [
-                        {"text": VISION_PROMPT},
-                        {"inline_data": {"mime_type": mime_type, "data": base64.b64encode(img_bytes).decode("ascii")}},
-                    ]
-                }
-            ],
-            "generationConfig": {"temperature": 0.1, "responseMimeType": "application/json"},
-        }
+        # 4. Call Gemini Multimodal Vision via Official Google Gen AI SDK
         try:
-            resp, model_used = call_gemini_with_fallback(payload, api_key, timeout=20)
-            cand = (resp.get("candidates") or [{}])[0]
-            parts = cand.get("content", {}).get("parts", [])
-            text = "".join([p.get("text", "") for p in parts]).strip()
+            text, model_used = call_gemini_vision_with_sdk(img_bytes, mime_type, api_key, timeout=25)
             parsed = validate_vision_payload(parse_json_from_model_text(text))
             parsed["model_used"] = model_used
+            parsed["sdk"] = "google-genai" if HAS_GENAI else "rest"
 
             with db_lock:
                 conn = get_db_conn()
@@ -1394,14 +1565,51 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
                 finally:
                     conn.close()
 
-            return self.send_json(200, {"status": "ok", "source": "gemini_multimodal_vision", "model": model_used, "data": parsed})
-        except Exception as e:
-            print(f"[VISION ERROR] {e}")
             return self.send_json(
                 200,
                 {
+                    "status": "ok",
+                    "source": "gemini_multimodal_vision",
+                    "model": model_used,
+                    "sdk": parsed["sdk"],
+                    "image_meta": img_meta,
+                    "data": parsed,
+                },
+            )
+        except TimeoutError as te:
+            print(f"[VISION TIMEOUT] {te}")
+            return self.send_json(
+                504,
+                {
                     "status": "error",
-                    "message": f"Gemini Vision API error: {str(e)}. Falling back to client TensorFlow.js vision.",
+                    "error_type": "timeout",
+                    "message": "Gemini Vision API request timed out. Please retry with a stable connection.",
+                },
+            )
+        except ValueError as ve:
+            print(f"[VISION MALFORMED] {ve}")
+            return self.send_json(
+                502,
+                {
+                    "status": "error",
+                    "error_type": "malformed_response",
+                    "message": "Gemini Vision returned an unreadable or malformed response. Please retry.",
+                },
+            )
+        except Exception as e:
+            msg = str(e)
+            up = msg.upper()
+            print(f"[VISION ERROR] {msg}")
+            if "QUOTA" in up or "429" in msg:
+                return self.send_json(429, {"status": "error", "error_type": "quota_exceeded", "message": "Gemini API quota exceeded (HTTP 429). Please wait or check billing/quota limits."})
+            if "API KEY" in up or "UNAUTHORIZED" in up or "401" in msg or "403" in msg:
+                return self.send_json(401, {"status": "error", "error_type": "invalid_api_key", "message": "Server Gemini API key is invalid or unauthorized. Verify GEMINI_API_KEY in .env."})
+            return self.send_json(
+                502,
+                {
+                    "status": "error",
+                    "error_type": "network_or_api_error",
+                    "message": f"Gemini Vision service unavailable: {msg}",
                 },
             )
 

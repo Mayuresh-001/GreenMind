@@ -21,33 +21,37 @@ const ALLOWED_ORIGINS = [
 const GEMINI_MODELS = ["gemini-2.5-flash", "gemini-2.0-flash"];
 
 const VISION_PROMPT = `
-You are an expert AI Materials Scientist and Municipal Waste Analyst.
-Identify the visible object(s) carefully, determine component materials without assuming single-material items, and classify into one of:
-"bio" | "plastic" | "paper" | "metal" | "glass" | "textile" | "ewaste" | "hazardous" | "mixed" | "unknown" | "non_waste".
-Distinguish object confidence (0-100 or null) from material_certainty ("verified_visual" | "inferred_from_object" | "uncertain").
-If blurry, dark, or unidentifiable, return category "unknown", confidence null, and request a clearer image.
-Never invent resin codes, weights, decomposition periods, or carbon metrics when unsupported.
+You are an expert Multimodal AI Vision Assistant, Materials Scientist, and Waste Analyst.
+Analyze the ACTUAL photograph carefully and identify everyday objects (never restrict to a fixed list), visible components, materials, and disposal guidance.
 Return ONLY valid JSON:
 {
   "object_name": "string",
-  "objects_detected": [{"name": "string", "confidence": number_or_null, "notes": "string"}],
+  "common_name": "string",
+  "technical_name": "string",
   "category": "bio" | "plastic" | "paper" | "metal" | "glass" | "textile" | "ewaste" | "hazardous" | "mixed" | "unknown" | "non_waste",
+  "description": "string",
+  "objects_detected": [{"name": "string", "confidence": null, "notes": "string"}],
   "visual_evidence": "string",
   "primary_material": "string",
   "secondary_material": "string",
   "material_certainty": "verified_visual" | "inferred_from_object" | "uncertain",
   "plastic_code": "string",
-  "components": [{"part": "string", "material": "string", "plastic_code": "string", "separable": true, "recyclable": true, "biodegradable": false}],
+  "is_mixed_material": true | false,
+  "possible_uses": ["string"],
+  "components": [{"component_name": "string", "part": "string", "material": "string", "material_code": "string", "plastic_code": "string", "certainty": "Visually Supported" | "Likely / Unverified" | "Requires Physical Verification", "evidence": "string", "separable": true, "recyclable": true, "biodegradable": false}],
   "biodegradability": "biodegradable" | "non_biodegradable" | "mixed_material" | "uncertain",
   "biodegradability_reason": "string",
+  "recyclability": "string",
   "recyclable": "yes" | "no" | "conditional" | "unknown",
   "recyclability_reason": "string",
   "compostable": "home_compostable" | "industrial_only" | "no" | "unknown",
   "compostability_reason": "string",
   "reusability": "string",
-  "confidence": number_or_null,
+  "confidence": null,
   "confidence_tier": "high" | "medium" | "low" | "uncertain",
-  "uncertainty_note": "string",
+  "confidence_explanation": "string",
+  "uncertainties": ["string"],
+  "disposal_recommendation": "string",
   "recommended_disposal": "string",
   "recycling_instructions": "string",
   "environmental_impact": "string",
@@ -96,8 +100,8 @@ export default {
 
     if (!env.GEMINI_API_KEY) {
       return new Response(
-        JSON.stringify({ status: "unconfigured", message: "Worker GEMINI_API_KEY secret is not configured." }),
-        { status: 200, headers }
+        JSON.stringify({ status: "unconfigured", error_type: "missing_api_key", message: "Worker GEMINI_API_KEY secret is not configured." }),
+        { status: 503, headers }
       );
     }
 
