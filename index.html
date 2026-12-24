@@ -4087,7 +4087,7 @@ async function analyzeVisionWaste(src, quality = { pass: true }, opts = {}){
   setVisionLoaderStep(loaderId, 'Sending image to Gemini Vision…');
   try {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 28000);
+    const timeoutId = setTimeout(() => controller.abort(), 45000);
     const respPromise = fetch(visionEndpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

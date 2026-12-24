@@ -18,7 +18,7 @@ const ALLOWED_ORIGINS = [
   "http://127.0.0.1:8080",
 ];
 
-const GEMINI_MODELS = ["gemini-2.5-flash", "gemini-2.0-flash"];
+const GEMINI_MODELS = ["gemini-3.1-flash-lite", "gemini-3.6-flash", "gemini-3.5-flash", "gemini-3.8-flash", "gemini-3.7-flash"];
 
 const VISION_PROMPT = `
 You are an expert Multimodal AI Vision Assistant, Materials Scientist, and Waste Analyst.
@@ -144,7 +144,7 @@ export default {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      if (resp.status === 404) continue;
+      if (resp.status === 404 || resp.status === 503) continue;
       if (!resp.ok) {
         const errTxt = await resp.text();
         return new Response(

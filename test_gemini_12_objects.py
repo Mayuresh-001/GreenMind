@@ -60,7 +60,7 @@ def http_json(method, path, body=None, headers=None):
     data = json.dumps(body).encode("utf-8") if body is not None else None
     req = urllib.request.Request(f"{BASE}{path}", data=data, method=method, headers=hdrs)
     try:
-        with urllib.request.urlopen(req, timeout=35) as resp:
+        with urllib.request.urlopen(req, timeout=60) as resp:
             return resp.status, json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as e:
         raw = e.read().decode("utf-8", errors="ignore")
@@ -68,6 +68,8 @@ def http_json(method, path, body=None, headers=None):
             return e.code, json.loads(raw)
         except Exception:
             return e.code, {"message": raw}
+    except Exception as exc:
+        return 0, {"message": str(exc)}
 
 
 def run_suite():
@@ -87,6 +89,8 @@ def run_suite():
     failures = 0
 
     for idx, (label, fname) in enumerate(TEST_CASES, start=1):
+        if idx > 1:
+            time.sleep(1.5)
         fpath = PHOTOS_DIR / fname
         if not fpath.exists():
             print(f"[SKIP/MISSING] {label} -> missing file {fpath}")
@@ -144,7 +148,8 @@ def run_suite():
 
     # Verify DB persistence
     g_st, g_res = http_json("GET", "/api/scans?scope=real_only", headers={"X-Session-Token": token})
-    print(f"[DB CHECK] HTTP {g_st}, saved real scans={len(g_res.get('scans', []))}")
+    saved_records = g_res.get("records", [])
+    print(f"[DB CHECK] HTTP {g_st}, saved real scans={len(saved_records)}")
 
     report_path = Path(__file__).resolve().parent / "gemini_12_test_report.json"
     report_path.write_text(json.dumps(results, indent=2, ensure_ascii=False), encoding="utf-8")

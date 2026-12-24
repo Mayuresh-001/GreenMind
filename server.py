@@ -65,7 +65,7 @@ ALLOWED_ORIGINS = {
     "https://mayureshpolke36-sketch.github.io",
 }
 
-GEMINI_MODELS = ["gemini-2.5-flash", "gemini-2.0-flash"]
+GEMINI_MODELS = ["gemini-3.1-flash-lite", "gemini-3.6-flash", "gemini-3.5-flash", "gemini-3.8-flash", "gemini-3.7-flash"]
 USER_AGENT = "GreenMind-WasteIntelligence/3.0 (https://mayuresh-001.github.io/GreenMind/)"
 
 db_lock = threading.Lock()
@@ -344,13 +344,13 @@ def http_json_request(url, payload=None, headers=None, timeout=12, retries=2):
     raise last_err
 
 
-def call_gemini_with_fallback(payload, api_key, timeout=18):
+def call_gemini_with_fallback(payload, api_key, timeout=10):
     """Try supported Gemini models in order, surfacing clear quota/auth errors."""
     last_error = None
     for model_name in GEMINI_MODELS:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
         try:
-            resp = http_json_request(url, payload=payload, timeout=timeout, retries=2)
+            resp = http_json_request(url, payload=payload, timeout=timeout, retries=0)
             return resp, model_name
         except RuntimeError as e:
             msg = str(e)
@@ -360,8 +360,8 @@ def call_gemini_with_fallback(payload, api_key, timeout=18):
                 raise RuntimeError("Invalid Gemini API key configured on server.")
             if "HTTP 401" in msg or "HTTP 403" in msg:
                 raise RuntimeError(f"Gemini API authorization error: {msg}")
-            if "HTTP 404" in msg:
-                continue  # try next model version
+            if "HTTP 404" in msg or "HTTP 503" in msg or "HTTP 500" in msg or "timed out" in msg.lower():
+                continue  # try next model version on deprecation, latency spike, or demand spike
             if "HTTP 429" in msg:
                 raise RuntimeError("Gemini API quota limit exceeded (HTTP 429). Please retry later.")
     raise last_error or RuntimeError("All Gemini endpoints failed.")
@@ -405,38 +405,51 @@ def call_gemini_vision_with_sdk(img_bytes, mime_type, api_key, timeout=25):
 
     client = genai.Client(api_key=api_key, http_options={"timeout": int(timeout * 1000)})
     last_error = None
+    saw_timeout = False
     for model_name in GEMINI_MODELS:
-        try:
-            response = client.models.generate_content(
-                model=model_name,
-                contents=[
-                    VISION_PROMPT,
-                    genai_types.Part.from_bytes(data=img_bytes, mime_type=mime_type),
-                ],
-                config=genai_types.GenerateContentConfig(
-                    temperature=0.1,
-                    response_mime_type="application/json",
-                ),
-            )
-            text = (getattr(response, "text", None) or "").strip()
-            if not text and getattr(response, "candidates", None):
-                parts = getattr(response.candidates[0].content, "parts", []) or []
-                text = "".join([getattr(p, "text", "") or "" for p in parts]).strip()
-            if not text:
-                raise ValueError("Gemini Vision returned an empty response.")
-            return text, model_name
-        except Exception as e:
-            last_error = e
-            msg = str(e)
-            up = msg.upper()
-            if "API_KEY" in up or "API KEY" in up or "401" in msg or "403" in msg or "PERMISSION_DENIED" in up:
-                raise RuntimeError("Invalid or unauthorized Gemini API key configured on server.")
-            if "429" in msg or "RESOURCE_EXHAUSTED" in up or "QUOTA" in up:
-                raise RuntimeError("Gemini API quota limit exceeded (HTTP 429). Please retry later.")
-            if "404" in msg or "NOT_FOUND" in up:
-                continue
-            if "TIMEOUT" in up or "TIMED OUT" in up or "DEADLINE_EXCEEDED" in up:
-                raise TimeoutError(f"Gemini Vision request timed out: {msg}")
+        for use_thinking_zero in (True, False):
+            try:
+                cfg_kwargs = {"temperature": 0.1, "response_mime_type": "application/json"}
+                if use_thinking_zero and hasattr(genai_types, "ThinkingConfig"):
+                    cfg_kwargs["thinking_config"] = genai_types.ThinkingConfig(thinking_budget=0)
+                response = client.models.generate_content(
+                    model=model_name,
+                    contents=[
+                        VISION_PROMPT,
+                        genai_types.Part.from_bytes(data=img_bytes, mime_type=mime_type),
+                    ],
+                    config=genai_types.GenerateContentConfig(**cfg_kwargs),
+                )
+                text = (getattr(response, "text", None) or "").strip()
+                if not text and getattr(response, "candidates", None):
+                    parts = getattr(response.candidates[0].content, "parts", []) or []
+                    text = "".join([getattr(p, "text", "") or "" for p in parts]).strip()
+                if not text:
+                    raise ValueError("Gemini Vision returned an empty response.")
+                return text, model_name
+            except Exception as e:
+                last_error = e
+                msg = str(e)
+                up = msg.upper()
+                if "API_KEY" in up or "API KEY" in up or "401" in msg or "403" in msg or "PERMISSION_DENIED" in up:
+                    raise RuntimeError("Invalid or unauthorized Gemini API key configured on server.")
+                if "429" in msg or "RESOURCE_EXHAUSTED" in up or "QUOTA" in up:
+                    raise RuntimeError("Gemini API quota limit exceeded (HTTP 429). Please retry later.")
+                if ("400" in msg or "INVALID_ARGUMENT" in up) and use_thinking_zero:
+                    continue  # retry same model without thinking_budget=0
+                if "404" in msg or "NOT_FOUND" in up or "500" in msg:
+                    break  # move on to next fallback model
+                if "503" in msg or "UNAVAILABLE" in up:
+                    if use_thinking_zero:
+                        time.sleep(1.5)
+                        continue  # one brief retry on transient demand spike before next fallback model
+                    break
+                if "TIMEOUT" in up or "TIMED OUT" in up or "DEADLINE_EXCEEDED" in up:
+                    saw_timeout = True
+                    break  # try faster fallback model
+                break
+    if saw_timeout and last_error and ("TIMEOUT" in str(last_error).upper() or "TIMED OUT" in str(last_error).upper()):
+        raise TimeoutError(f"Gemini Vision request timed out: {last_error}")
     raise last_error or RuntimeError("All Gemini Vision endpoints failed.")
 
 
@@ -861,15 +874,15 @@ Return ONLY valid JSON:
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
         "tools": [{"google_search": {}}],
-        "generationConfig": {"temperature": 0.2, "maxOutputTokens": 1800},
+        "generationConfig": {"temperature": 0.2, "maxOutputTokens": 1400},
     }
     try:
-        resp, model_used = call_gemini_with_fallback(payload, api_key, timeout=18)
+        resp, model_used = call_gemini_with_fallback(payload, api_key, timeout=10)
     except RuntimeError as e:
         # Retry without google_search tool if tool unsupported on account tier
         if "google_search" in str(e).lower() or "tool" in str(e).lower() or "HTTP 400" in str(e):
             payload.pop("tools", None)
-            resp, model_used = call_gemini_with_fallback(payload, api_key, timeout=18)
+            resp, model_used = call_gemini_with_fallback(payload, api_key, timeout=10)
         else:
             raise
 
@@ -1549,7 +1562,7 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
 
         # 4. Call Gemini Multimodal Vision via Official Google Gen AI SDK
         try:
-            text, model_used = call_gemini_vision_with_sdk(img_bytes, mime_type, api_key, timeout=25)
+            text, model_used = call_gemini_vision_with_sdk(img_bytes, mime_type, api_key, timeout=18)
             parsed = validate_vision_payload(parse_json_from_model_text(text))
             parsed["model_used"] = model_used
             parsed["sdk"] = "google-genai" if HAS_GENAI else "rest"
