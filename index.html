@@ -2893,7 +2893,7 @@ footer strong{color:var(--bio)}
 /* ============================================================
    CACHE-BUSTING BUILD ENFORCER & VERSION CHECK
 ============================================================ */
-const GREENMIND_APP_BUILD = '3.1.0';
+const GREENMIND_APP_BUILD = '3.2.0';
 (function enforceBuildVersion(){
   try {
     const params = new URLSearchParams(window.location.search);
@@ -3870,27 +3870,53 @@ function formatVisionResult(v, quality){
   const confNum = (typeof v.confidence === 'number' && !isNaN(v.confidence)) ? v.confidence : null;
   const mcRaw = (v.material_certainty || (cat === 'unknown' ? 'uncertain' : 'inferred_from_object')).toLowerCase();
   const mcLabel = mcRaw === 'verified_visual'
-    ? 'Verified Visually'
-    : (mcRaw === 'inferred_from_object' ? 'Inferred from Object Class (Verify Labels)' : 'Uncertain — Physical Check Needed');
+    ? 'Visually Supported'
+    : (mcRaw === 'inferred_from_object' ? 'Likely / Unverified (Verify Markings)' : 'Uncertain — Physical Check Needed');
+
+  const comps = Array.isArray(v.components) ? v.components : (Array.isArray(v.materials_breakdown) ? v.materials_breakdown : []);
+  const normComps = comps.map(c => ({
+    component_name: c.component_name || c.part || 'Component',
+    part: c.part || c.component_name || 'Component',
+    material: c.material || 'Unknown',
+    material_code: c.material_code || c.plastic_code || 'N/A',
+    plastic_code: c.plastic_code || c.material_code || 'N/A',
+    certainty: c.certainty || 'Likely / Unverified',
+    evidence: c.evidence || 'Visual appearance',
+    separable: Boolean(c.separable),
+    recyclable: Boolean(c.recyclable),
+    biodegradable: Boolean(c.biodegradable)
+  }));
+
+  const uncList = Array.isArray(v.uncertainties) ? v.uncertainties.filter(Boolean) : [];
+  const uncNote = v.uncertainty_note || (uncList.length > 0 ? uncList.join(' · ') : null);
 
   return {
     isVisionAI: true,
-    object_name: v.object_name || 'Unknown Object',
+    isVisionError: Boolean(v.isVisionError),
+    error_type: v.error_type || null,
+    error_message: v.error_message || null,
+    object_name: v.object_name || v.common_name || 'Unknown Object',
+    common_name: v.common_name || v.object_name || 'Unknown Object',
+    technical_name: v.technical_name || v.object_name || 'Unclassified Item',
+    description: v.description || v.visual_evidence || 'Visual inspection performed.',
     objects_detected: Array.isArray(v.objects_detected) ? v.objects_detected : [],
     label: meta.label,
     categoryLabel: meta.label,
-    visual_evidence: v.visual_evidence || 'Visual inspection performed.',
+    visual_evidence: v.visual_evidence || v.description || 'Visual inspection performed.',
     material_certainty: mcRaw,
     material_certainty_label: mcLabel,
+    is_mixed_material: typeof v.is_mixed_material === 'boolean' ? v.is_mixed_material : (normComps.length > 1 || cat === 'mixed' || cat === 'ewaste'),
+    possible_uses: Array.isArray(v.possible_uses) ? v.possible_uses : [],
     material: v.primary_material || 'Unknown',
     primary_material: v.primary_material || 'Unknown',
     secondary_material: v.secondary_material || 'None identified',
     plastic_code: v.plastic_code || 'N/A',
-    materials_breakdown: Array.isArray(v.components) ? v.components : (Array.isArray(v.materials_breakdown) ? v.materials_breakdown : []),
+    materials_breakdown: normComps,
     biodegradability: v.biodegradability || 'uncertain',
     biodegradability_reason: v.biodegradability_reason || '',
     recyclable: v.recyclable || 'unknown',
-    recyclability_reason: v.recyclability_reason || '',
+    recyclability: v.recyclability || v.recyclability_reason || '',
+    recyclability_reason: v.recyclability_reason || v.recyclability || '',
     compostable: v.compostable || 'unknown',
     compostability_reason: v.compostability_reason || '',
     reusability: v.reusability || 'Unknown',
@@ -3898,9 +3924,11 @@ function formatVisionResult(v, quality){
     emoji: emoji,
     stream: cat,
     streamKey: cat,
-    conf: confNum !== null ? confNum.toFixed(1) : 'Uncertain',
+    conf: confNum !== null ? confNum.toFixed(1) : 'Not Assigned',
     confidence: confNum,
-    tier: v.confidence_tier || (confNum === null ? 'uncertain' : (confNum >= 65 ? 'high' : (confNum >= 35 ? 'medium' : 'low'))),
+    confidence_explanation: v.confidence_explanation || v.visual_evidence || 'Confidence assessed qualitatively from visual clarity rather than an uncalibrated score.',
+    uncertainties: uncList,
+    tier: v.confidence_tier || (confNum === null ? 'qualitative' : (confNum >= 65 ? 'high' : (confNum >= 35 ? 'medium' : 'low'))),
     isBio: v.biodegradability === 'biodegradable',
     rawItem: v.object_name || 'Unknown Object',
     weightKg: (typeof v.estimated_weight_g === 'number' && v.estimated_weight_g > 0) ? +(v.estimated_weight_g / 1000).toFixed(3) : null,
@@ -3911,15 +3939,27 @@ function formatVisionResult(v, quality){
     environmental_impact: v.environmental_impact || 'Unknown',
     potential_hazards: v.potential_hazards || 'None established',
     recycling_instructions: v.recycling_instructions || 'Consult local recycling guidelines.',
-    uncertainty_note: v.uncertainty_note || null,
-    recommended_disposal: v.recommended_disposal || 'Verify material before sorting.',
-    source: v.source || 'tensorflow_multi_model',
+    uncertainty_note: uncNote,
+    disposal_recommendation: v.disposal_recommendation || v.recommended_disposal || 'Verify material before sorting.',
+    recommended_disposal: v.recommended_disposal || v.disposal_recommendation || 'Verify material before sorting.',
+    source: v.source || 'gemini_multimodal_vision',
     model_used: v.model_used || null,
+    sdk: v.sdk || null,
     quality: quality
   };
 }
 
-function sourceToResizedDataUrl(src, maxDim = 960){
+let _lastUploadedImageRef = null;
+let _lastActiveCanvasForFallback = null;
+let _lastActiveQualityForFallback = { pass: true };
+
+function setVisionLoaderStep(loaderId, stepText){
+  if(!loaderId) return;
+  const el = document.querySelector(`#${loaderId} p`);
+  if(el) el.textContent = stepText;
+}
+
+function sourceToResizedDataUrl(src, maxDim = 1600, qualityJpg = 0.90){
   try {
     const tempCv = document.createElement('canvas');
     let sw = src.videoWidth || src.naturalWidth || src.width || 640;
@@ -3928,7 +3968,7 @@ function sourceToResizedDataUrl(src, maxDim = 960){
     tempCv.width = Math.max(1, Math.round(sw * scale));
     tempCv.height = Math.max(1, Math.round(sh * scale));
     tempCv.getContext('2d').drawImage(src, 0, 0, tempCv.width, tempCv.height);
-    return tempCv.toDataURL('image/jpeg', 0.88);
+    return tempCv.toDataURL('image/jpeg', qualityJpg);
   } catch(e){
     return '';
   }
@@ -3946,45 +3986,145 @@ function getVisionApiEndpoint(){
   return '';
 }
 
+function configureVisionBackendUrl(){
+  const current = getVisionApiEndpoint() || '';
+  const entered = prompt(
+    'Enter your deployed GreenMind Vision Proxy URL (e.g. https://your-worker.workers.dev/api/vision-classify or http://localhost:8080/api/vision-classify).\nLeave blank to reset to default:',
+    current
+  );
+  if(entered === null) return;
+  const clean = entered.trim();
+  if(!clean){
+    localStorage.removeItem('greenmind_vision_endpoint');
+    alert('Vision backend endpoint reset to default.');
+    return;
+  }
+  if(!/^https?:\/\//i.test(clean)){
+    alert('Please enter a valid http:// or https:// endpoint URL.');
+    return;
+  }
+  localStorage.setItem('greenmind_vision_endpoint', clean);
+  alert('Vision backend endpoint saved cleanly (no API keys stored in browser). Click Classify again to test.');
+}
+
+async function runOptionalTfFallback(cardId){
+  if(!_lastActiveCanvasForFallback){
+    alert('No active image buffer available. Please capture or upload an image first.');
+    return;
+  }
+  const card = document.getElementById(cardId);
+  if(card) card.innerHTML = '<div style="padding:1.2rem;text-align:center;font-weight:600">Running optional client-side TensorFlow.js estimate…</div>';
+  const tfRaw = await runClientTensorFlowVision(_lastActiveCanvasForFallback, _lastActiveQualityForFallback || { pass: true });
+  const formatted = formatVisionResult(tfRaw, _lastActiveQualityForFallback || { pass: true });
+  formatted.thumbUrl = sourceToResizedDataUrl(_lastActiveCanvasForFallback, 220);
+  showResult(cardId, formatted);
+}
+
+function createVisionUnavailableResult(errorType, errorMsg, quality){
+  return formatVisionResult({
+    isVisionError: true,
+    error_type: errorType,
+    error_message: errorMsg,
+    object_name: 'Gemini Vision Unavailable',
+    common_name: 'Vision API Unavailable',
+    technical_name: errorType || 'Service Unavailable',
+    category: 'unknown',
+    description: errorMsg,
+    visual_evidence: errorMsg,
+    primary_material: 'Not analyzed (Vision API unavailable)',
+    secondary_material: 'N/A',
+    material_certainty: 'uncertain',
+    plastic_code: 'N/A',
+    is_mixed_material: false,
+    components: [],
+    biodegradability: 'uncertain',
+    biodegradability_reason: 'Gemini Vision did not run; no unverified classification was assumed.',
+    recyclability: 'Unknown',
+    recyclable: 'unknown',
+    recyclability_reason: 'Requires Gemini Vision or manual inspection.',
+    compostable: 'unknown',
+    compostability_reason: 'Requires Gemini Vision or manual inspection.',
+    reusability: 'Unknown',
+    confidence: null,
+    confidence_tier: 'uncertain',
+    confidence_explanation: 'Gemini Vision was unavailable, so GreenMind refused to substitute an unrelated guess.',
+    uncertainties: [errorMsg],
+    disposal_recommendation: 'Configure GEMINI_API_KEY on the backend server (.env) or connect a Vision Proxy URL.',
+    recommended_disposal: 'Configure GEMINI_API_KEY on the backend server (.env) or connect a Vision Proxy URL.',
+    source: 'vision_api_unavailable'
+  }, quality);
+}
+
 async function analyzeVisionWaste(src, quality = { pass: true }, opts = {}){
   if(!quality.pass){
     return formatVisionResult(createUnknownVisionResult(quality.message, quality, []), quality);
   }
 
-  let visionData = null;
+  _lastActiveCanvasForFallback = extractNaturalCanvas(src, 960);
+  _lastActiveQualityForFallback = quality;
+
+  const loaderId = opts.loaderId || null;
+  setVisionLoaderStep(loaderId, 'Analyzing Image…');
+
   const visionEndpoint = getVisionApiEndpoint();
-  if(!opts.skipBackend && visionEndpoint){
-    const dataUrl = sourceToResizedDataUrl(src, 960);
-    if(dataUrl){
-      try {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 16000);
-        const resp = await fetch(visionEndpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ image: dataUrl }),
-          signal: controller.signal
-        });
-        clearTimeout(timeoutId);
+  if(!visionEndpoint){
+    return createVisionUnavailableResult(
+      'no_backend_url',
+      'Static GitHub Pages cannot store a secret Gemini API key. Connect your Cloudflare Worker or Python backend URL, or run server.py locally with GEMINI_API_KEY in .env.',
+      quality
+    );
+  }
 
-        if(resp.ok){
-          const json = await resp.json();
-          if((json.status === 'ok' || json.status === 'quality_rejected') && json.data){
-            visionData = json.data;
-            visionData.source = json.source || 'gemini_multimodal_vision';
-          }
-        }
-      } catch(e){
-        // Backend unavailable (e.g. GitHub Pages) or timed out — fall through to client TensorFlow.js
-      }
+  // Use original high-res raw upload data URL if JPEG/PNG/WebP and <= 4.5MB; otherwise encode preserved <=1600px JPEG
+  let payloadDataUrl = opts.rawDataUrl || '';
+  if(!payloadDataUrl || payloadDataUrl.length > 6_000_000){
+    payloadDataUrl = sourceToResizedDataUrl(src, 1600, 0.90);
+  }
+  if(!payloadDataUrl){
+    return createVisionUnavailableResult('corrupted_image', 'Could not read or encode image data. Please try a valid JPEG, PNG, or WebP file.', quality);
+  }
+
+  setVisionLoaderStep(loaderId, 'Sending image to Gemini Vision…');
+  try {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 45000);
+    const respPromise = fetch(visionEndpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ image: payloadDataUrl }),
+      signal: controller.signal
+    });
+
+    const stepTimer1 = setTimeout(() => setVisionLoaderStep(loaderId, 'Identifying Object…'), 900);
+    const stepTimer2 = setTimeout(() => setVisionLoaderStep(loaderId, 'Analyzing Material Composition…'), 2100);
+
+    const resp = await respPromise;
+    clearTimeout(timeoutId);
+    clearTimeout(stepTimer1);
+    clearTimeout(stepTimer2);
+
+    const json = await resp.json().catch(() => ({}));
+
+    if(resp.ok && (json.status === 'ok' || json.status === 'quality_rejected') && json.data){
+      const visionData = json.data;
+      visionData.source = json.source || 'gemini_multimodal_vision';
+      visionData.sdk = json.sdk || visionData.sdk || null;
+      return formatVisionResult(visionData, quality);
     }
-  }
 
-  if(!visionData){
-    visionData = await runClientTensorFlowVision(src, quality);
+    const errMsg = json.message || `Gemini Vision returned HTTP ${resp.status}.`;
+    const errType = json.error_type || (resp.status === 429 ? 'quota_exceeded' : (resp.status === 401 ? 'invalid_api_key' : (resp.status === 503 ? 'missing_api_key' : 'api_error')));
+    return createVisionUnavailableResult(errType, errMsg, quality);
+  } catch(e){
+    const isTimeout = e && e.name === 'AbortError';
+    return createVisionUnavailableResult(
+      isTimeout ? 'timeout' : 'network_error',
+      isTimeout
+        ? 'Gemini Vision request timed out after 45s. Please check your connection and try again.'
+        : `Unable to reach the Gemini Vision backend (${e.message || 'network error'}). Ensure server.py or your Worker URL is reachable.`,
+      quality
+    );
   }
-
-  return formatVisionResult(visionData, quality);
 }
 
 /* ============================================================
@@ -3994,7 +4134,42 @@ async function analyzeVisionWaste(src, quality = { pass: true }, opts = {}){
    3. ENVIRONMENTAL ANALYSIS (10 properties)
    4. EXTERNAL RESEARCH (rendered asynchronously in #researchWrap*)
 ============================================================ */
-function buildResult(r){
+function buildResult(r, targetCardId = 'resUp'){
+  if(r.isVisionError){
+    return `
+      <div class="res-head">
+        <span class="res-emoji">⚠️</span>
+        <div class="res-title-wrap">
+          <div class="res-title">Gemini Vision API Unavailable</div>
+          <div class="res-subtitle" style="display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;margin-top:.2rem">
+            <span class="vision-badge calibrated">Multimodal Vision Required</span>
+            <span>·</span>
+            <span>Error: ${escapeHtml(r.error_type || 'unavailable')}</span>
+          </div>
+        </div>
+      </div>
+      <div class="res-body">
+        <div class="quality-alert overexposed" style="margin-bottom:.85rem">
+          <span>⚠️</span>
+          <div><strong>Vision Analysis Halted:</strong> ${escapeHtml(r.error_message || 'Gemini Vision is unavailable.')}</div>
+        </div>
+        <div class="sec-card">
+          <div class="sec-card-hdr">🔐 How to Enable True Multimodal Gemini Vision</div>
+          <p style="font-size:.82rem;line-height:1.55;color:var(--ink-mid);margin-bottom:.65rem">
+            GreenMind did <strong>not</strong> silently substitute an unreliable TensorFlow guess. To identify real-world objects (electronics, clothing, stationery, containers, packaging, food) with Gemini Multimodal Vision:
+          </p>
+          <ul style="font-size:.8rem;line-height:1.6;color:var(--ink-mid);padding-left:1.25rem;margin-bottom:.85rem">
+            <li><strong>Local Python Server:</strong> Add <code>GEMINI_API_KEY=your_key</code> to <code>.env</code> in the project folder and run <code>python -u server.py 8080</code>.</li>
+            <li><strong>GitHub Pages + Cloudflare Worker:</strong> Deploy <code>cloudflare-worker/worker.js</code> with <code>wrangler secret put GEMINI_API_KEY</code> and connect its public URL below.</li>
+          </ul>
+          <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+            <button type="button" class="btn btn-green" onclick="configureVisionBackendUrl()">🔗 Connect Vision Proxy URL</button>
+            <button type="button" class="btn btn-outline" onclick="runOptionalTfFallback('${escapeHtml(targetCardId)}')">🧠 Run Offline TF.js Estimate (Experimental)</button>
+          </div>
+        </div>
+      </div>`;
+  }
+
   const qualityHtml = (r.quality && !r.quality.pass)
     ? `<div class="quality-alert ${escapeHtml(r.quality.issue)}">
         <span>📷</span>
@@ -4004,12 +4179,15 @@ function buildResult(r){
 
   let sourcePill = '';
   if(r.source === 'gemini_multimodal_vision' || r.source === 'cached_gemini_vision'){
-    sourcePill = `<span class="vision-badge multimodal">🤖 Gemini Multimodal Vision${r.model_used ? ' (' + escapeHtml(r.model_used) + ')' : ''}</span>`;
+    sourcePill = `<span class="vision-badge multimodal">🤖 Gemini Multimodal Vision${r.model_used ? ' (' + escapeHtml(r.model_used) + ')' : ''}${r.sdk ? ' · ' + escapeHtml(r.sdk) : ''}</span>`;
   } else {
-    sourcePill = '<span class="vision-badge calibrated">🧠 TensorFlow.js (COCO-SSD + MobileNet v2)</span>';
+    sourcePill = '<span class="vision-badge calibrated">🧠 TensorFlow.js Offline Estimate</span>';
   }
 
-  const confDisplay = (r.confidence !== null && r.confidence !== undefined) ? `${r.conf}%` : 'Uncertain';
+  const confDisplay = (r.confidence !== null && r.confidence !== undefined) ? `${r.conf}%` : 'Qualitative';
+  const usesHtml = (r.possible_uses && r.possible_uses.length > 0)
+    ? `<div style="font-size:.76rem;color:var(--ink-mid);margin-top:.3rem"><strong>Possible Uses:</strong> ${r.possible_uses.map(u => escapeHtml(u)).join(', ')}</div>`
+    : '';
   const multiObjHtml = (r.objects_detected && r.objects_detected.length > 0)
     ? `<div class="multi-obj-list">
         ${r.objects_detected.map(o => `<span class="multi-obj-pill">${escapeHtml(o.name)}${o.confidence !== null && o.confidence !== undefined ? ' · ' + o.confidence + '%' : ''}</span>`).join('')}
@@ -4033,22 +4211,31 @@ function buildResult(r){
 
   const breakdownHtml = (r.materials_breakdown && r.materials_breakdown.length > 0)
     ? `<div style="margin-top:.65rem">
-        <div style="font-size:.68rem;font-weight:700;text-transform:uppercase;color:var(--ink-soft);margin-bottom:.3rem">Component-Level Composition</div>
+        <div style="font-size:.68rem;font-weight:700;text-transform:uppercase;color:var(--ink-soft);margin-bottom:.3rem">Individual Component Breakdown (${r.is_mixed_material ? 'Mixed-Material Object' : 'Single-Dominant Material'})</div>
         <div class="materials-chip-list">
-          ${r.materials_breakdown.map((m, idx) => `
-            <div class="mat-chip">
-              <span class="mat-chip-name">Component ${idx + 1} (${escapeHtml(m.part)}):</span>
-              <span class="mat-chip-mat">${escapeHtml(m.material)}${m.plastic_code && m.plastic_code !== 'N/A' ? ' [' + escapeHtml(m.plastic_code) + ']' : ''}</span>
-              ${m.recyclable ? '<span class="mat-chip-badge rec">♻️ Recyclable</span>' : '<span class="mat-chip-badge nonrec">Non-Recyclable</span>'}
-              ${m.separable ? '<span class="mat-chip-badge sep">✂️ Separable</span>' : ''}
-            </div>
-          `).join('')}
+          ${r.materials_breakdown.map((m, idx) => {
+            const cname = m.component_name || m.part || 'Component';
+            const mcode = (m.material_code && m.material_code !== 'N/A') ? m.material_code : (m.plastic_code && m.plastic_code !== 'N/A' ? m.plastic_code : '');
+            return `
+            <div class="mat-chip" style="flex-direction:column;align-items:flex-start;gap:.2rem">
+              <div style="display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;width:100%">
+                <span class="mat-chip-name">Component ${idx + 1}: ${escapeHtml(cname)}</span>
+                <span class="mat-chip-mat">${escapeHtml(m.material)}${mcode ? ' [' + escapeHtml(mcode) + ']' : ''}</span>
+                <span class="mat-chip-badge sep">${escapeHtml(m.certainty || 'Likely / Unverified')}</span>
+                ${m.recyclable ? '<span class="mat-chip-badge rec">♻️ Recyclable</span>' : '<span class="mat-chip-badge nonrec">Non-Recyclable</span>'}
+              </div>
+              ${m.evidence ? `<div style="font-size:.7rem;color:var(--ink-soft)">Evidence: ${escapeHtml(m.evidence)}</div>` : ''}
+            </div>`;
+          }).join('')}
         </div>
       </div>`
     : `<div style="font-size:.78rem;color:var(--ink-soft);margin-top:.45rem">Component breakdown unavailable — inspect physical part labels.</div>`;
 
-  const uncertaintyHtml = r.uncertainty_note
-    ? `<div class="uncertainty-callout"><strong>⚠️ Verification &amp; Uncertainty:</strong> ${escapeHtml(r.uncertainty_note)}</div>`
+  const uncListHtml = (r.uncertainties && r.uncertainties.length > 0)
+    ? `<ul style="margin:.3rem 0 0 1.1rem;font-size:.78rem">${r.uncertainties.map(u => `<li>${escapeHtml(u)}</li>`).join('')}</ul>`
+    : escapeHtml(r.uncertainty_note || '');
+  const uncertaintyHtml = uncListHtml
+    ? `<div class="uncertainty-callout"><strong>⚠️ Verification &amp; Uncertainties:</strong> ${uncListHtml}</div>`
     : '';
 
   const thumbHtml = r.thumbUrl
@@ -4068,32 +4255,38 @@ function buildResult(r){
           <span>·</span>
           <span>${escapeHtml(r.categoryLabel)}</span>
           <span>·</span>
-          <span style="font-weight:700">${escapeHtml(confDisplay)} Confidence</span>
+          <span style="font-weight:700">${r.confidence !== null ? escapeHtml(confDisplay + ' Confidence') : escapeHtml('Qualitative Assessment')}</span>
         </div>
       </div>
     </div>
     <div class="res-body">
       ${qualityHtml}
 
-      <!-- 1. OBJECT INFORMATION -->
+      <!-- 1. OBJECT IDENTIFICATION -->
       <div class="sec-card">
-        <div class="sec-card-hdr">🔎 1. Object Information</div>
+        <div class="sec-card-hdr">🔎 1. Object Identification</div>
         <div class="obj-overview-row">
           ${thumbHtml}
           <div style="flex:1;min-width:200px">
-            <div style="font-size:.95rem;font-weight:700;color:var(--ink)">${escapeHtml(r.object_name)}</div>
-            <div style="font-size:.8rem;color:var(--ink-mid);margin-top:.15rem">
-              <strong>Waste Category:</strong> ${escapeHtml(r.categoryLabel)} · <strong>Object Confidence:</strong> ${escapeHtml(confDisplay)} (${escapeHtml(r.tier || 'uncertain')}) · <strong>Material Certainty:</strong> ${escapeHtml(r.material_certainty_label || 'Uncertain')}
+            <div style="font-size:.95rem;font-weight:700;color:var(--ink)">${escapeHtml(r.common_name || r.object_name)}</div>
+            <div style="font-size:.78rem;color:var(--ink-mid);margin-top:.12rem">
+              <strong>Technical Name:</strong> ${escapeHtml(r.technical_name || r.object_name)} · <strong>Category:</strong> ${escapeHtml(r.categoryLabel)}
             </div>
-            <div style="font-size:.78rem;color:var(--ink-soft);margin-top:.25rem">${escapeHtml(r.visual_evidence)}</div>
+            <div style="font-size:.78rem;color:var(--ink-mid);margin-top:.12rem">
+              <strong>Description:</strong> ${escapeHtml(r.description || r.visual_evidence)}
+            </div>
+            <div style="font-size:.76rem;color:var(--ink-soft);margin-top:.18rem">
+              <strong>Confidence Assessment:</strong> ${escapeHtml(r.confidence_explanation || confDisplay)}
+            </div>
+            ${usesHtml}
             ${multiObjHtml}
           </div>
         </div>
       </div>
 
-      <!-- 2. MATERIAL ANALYSIS -->
+      <!-- 2. MATERIAL COMPOSITION -->
       <div class="sec-card">
-        <div class="sec-card-hdr">🧪 2. Material Analysis</div>
+        <div class="sec-card-hdr">🧪 2. Material Composition</div>
         <div class="env-detail-grid" style="margin-top:0">
           <div class="env-detail-item">
             <div class="env-detail-lbl">Primary Material</div>
@@ -4104,20 +4297,20 @@ function buildResult(r){
             <div class="env-detail-val">${escapeHtml(r.secondary_material || 'None identified')}</div>
           </div>
           <div class="env-detail-item">
-            <div class="env-detail-lbl">Plastic Identification Code</div>
+            <div class="env-detail-lbl">Plastic / Material Code</div>
             <div class="env-detail-val">${escapeHtml(r.plastic_code || 'N/A')}</div>
           </div>
           <div class="env-detail-item">
-            <div class="env-detail-lbl">Estimated Weight</div>
-            <div class="env-detail-val">${escapeHtml(weightStr)}</div>
+            <div class="env-detail-lbl">Material Certainty</div>
+            <div class="env-detail-val">${escapeHtml(r.material_certainty_label || 'Uncertain')} · Est. Weight: ${escapeHtml(weightStr)}</div>
           </div>
         </div>
         ${breakdownHtml}
       </div>
 
-      <!-- 3. ENVIRONMENTAL ANALYSIS -->
+      <!-- 3. ENVIRONMENTAL INFORMATION -->
       <div class="sec-card">
-        <div class="sec-card-hdr">🌍 3. Environmental Intelligence</div>
+        <div class="sec-card-hdr">🌍 3. Environmental Information</div>
         <div class="env-trio-grid" style="margin-top:.2rem">
           <div class="env-card">
             <div class="env-card-head">
@@ -4131,7 +4324,7 @@ function buildResult(r){
               <span class="env-card-lbl">Recyclability</span>
               ${recycBadge}
             </div>
-            <div class="env-card-desc">${escapeHtml(r.recyclability_reason || 'Depends on local sorting rules.')}</div>
+            <div class="env-card-desc">${escapeHtml(r.recyclability_reason || r.recyclability || 'Depends on local sorting rules.')}</div>
           </div>
           <div class="env-card">
             <div class="env-card-head">
@@ -4170,7 +4363,7 @@ function buildResult(r){
         </div>
 
         <div class="disposal" style="margin:.75rem 0 0">
-          <strong>🗑️ Recommended Disposal:</strong> ${escapeHtml(r.recommended_disposal)}
+          <strong>🗑️ Disposal Instructions:</strong> ${escapeHtml(r.disposal_recommendation || r.recommended_disposal)}
         </div>
         ${uncertaintyHtml}
       </div>
@@ -4191,9 +4384,15 @@ function animateBar(card){
 function showResult(id, r){
   const card = document.getElementById(id);
   card.className = `result on ${r.type}`;
-  card.innerHTML = buildResult(r);
+  card.innerHTML = buildResult(r, id);
   animateBar(card);
   playChime(r.type);
+
+  // Never log Vision API unavailability banners into user telemetry
+  if(r.isVisionError){
+    return;
+  }
+
   const savedRecord = addHistory(r, r.quality && r.quality.pass ? 'Verified' : 'Quality Notice');
 
   let wrapId = null;
@@ -4497,7 +4696,7 @@ async function loadModel(){
 
 function updateCameraButtons(){
   const hasStream = Boolean(activeCameraStream && activeCameraStream.active);
-  const isModelReady = Boolean(model);
+  const isModelReady = Boolean(getVisionApiEndpoint() || model);
 
   const btnLiveScan = document.getElementById('btnLiveScan');
   const btnLiveAuto = document.getElementById('btnLiveAuto');
@@ -4848,7 +5047,7 @@ let _lastAutoLoggedTime = 0;
 
 async function runLiveInference(isContinuous = false){
   const vid = document.getElementById('liveVid');
-  if(!model){
+  if(!getVisionApiEndpoint() && !model){
     if(!isContinuous) alert('AI model loading, please wait…');
     return;
   }
@@ -4867,16 +5066,13 @@ async function runLiveInference(isContinuous = false){
   }
 
   try{
-    // Center-crop video frame matching 4:3 viewfinder at higher resolution (448x336) for COCO-SSD + MobileNet
+    // Center-crop video frame matching 4:3 viewfinder at higher resolution (up to 960x720) for Gemini Vision
     let predInput = vid;
     if(vid.videoWidth > 0 && vid.videoHeight > 0){
       if(!window._liveInferenceCanvas){
         window._liveInferenceCanvas = document.createElement('canvas');
-        window._liveInferenceCanvas.width = 448;
-        window._liveInferenceCanvas.height = 336;
       }
       const lcv = window._liveInferenceCanvas;
-      const lctx = lcv.getContext('2d');
       const vw = vid.videoWidth, vh = vid.videoHeight;
       const targetAspect = 4 / 3;
       let sx = 0, sy = 0, sw = vw, sh = vh;
@@ -4887,12 +5083,19 @@ async function runLiveInference(isContinuous = false){
         sh = Math.round(vw / targetAspect);
         sy = Math.round((vh - sh) / 2);
       }
-      lctx.drawImage(vid, sx, sy, sw, sh, 0, 0, 448, 336);
+      const outW = Math.min(sw, 960);
+      const outH = Math.round(outW / targetAspect);
+      if(lcv.width !== outW || lcv.height !== outH){
+        lcv.width = outW;
+        lcv.height = outH;
+      }
+      const lctx = lcv.getContext('2d');
+      lctx.drawImage(vid, sx, sy, sw, sh, 0, 0, outW, outH);
       predInput = lcv;
     }
 
     const quality = analyzeImageQuality(predInput);
-    const result = await analyzeVisionWaste(predInput, quality, { skipBackend: isContinuous });
+    const result = await analyzeVisionWaste(predInput, quality, { loaderId: 'loaderLive' });
     result.thumbUrl = sourceToResizedDataUrl(predInput, 220);
 
     // Update Live HUD overlay badge on video
@@ -4900,10 +5103,16 @@ async function runLiveInference(isContinuous = false){
     const hudText = document.getElementById('liveHudText');
     if(hud && hudText){
       hud.className = `live-hud ${result.type}`;
-      hudText.innerHTML = `${escapeHtml(result.emoji)} <strong>${escapeHtml(result.object_name)}</strong> · ${escapeHtml(result.label)} (${escapeHtml(result.conf)}%)`;
+      hudText.innerHTML = `${escapeHtml(result.emoji)} <strong>${escapeHtml(result.object_name)}</strong> · ${escapeHtml(result.label)}`;
     }
 
     if(isContinuous){
+      if(result.isVisionError){
+        stopAutoScanLoop();
+        liveAutoScan = false;
+        showLiveResultQuiet(result);
+        return;
+      }
       _liveBuffer.push(result.object_name);
       if(_liveBuffer.length > 3) _liveBuffer.shift();
 
@@ -5054,7 +5263,7 @@ async function snapCapture(){
   if(rwSnap) rwSnap.innerHTML = '';
 
   try{
-    const result = await analyzeVisionWaste(cv, quality);
+    const result = await analyzeVisionWaste(cv, quality, { loaderId: 'loaderSnap' });
 
     // Save full-res for Save Photo button, compressed thumbnail for storage
     lastCapturedDataUrl = cv.toDataURL('image/jpeg', 0.92);
@@ -5245,9 +5454,13 @@ function upHandle(e){
   if(f) renderUpload(f);
 }
 function renderUpload(f){
-  const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
-  if(!f || !allowedTypes.includes(f.type)){
-    alert('Unsupported file format. Please upload a JPG, PNG, WEBP, or GIF image.');
+  const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+  if(!f || f.size === 0){
+    alert('Uploaded file is empty or unreadable. Please select a valid image.');
+    return;
+  }
+  if(!allowedTypes.includes(f.type)){
+    alert('Unsupported file format. Please upload a JPEG, PNG, or WebP image.');
     return;
   }
   if(f.size > 10 * 1024 * 1024){
@@ -5255,9 +5468,16 @@ function renderUpload(f){
     return;
   }
   const r = new FileReader();
+  r.onerror = () => alert('Failed to read the selected image file.');
   r.onload = ev=>{
     const p = document.getElementById('upPreview');
+    p.onerror = () => {
+      alert('Corrupted or unreadable image data. Please choose another JPEG, PNG, or WebP image.');
+      upClear();
+    };
+    p.onload = null;
     p.src = ev.target.result;
+    _lastUploadedImageRef = ev.target.result;
     p.style.display='block';
     document.getElementById('dropZone').style.display='none';
     document.getElementById('upBtns').style.display='flex';
@@ -5273,11 +5493,15 @@ async function upClassify(){
 
   // Ensure image element dimensions are decoded
   if(!p.complete || p.naturalWidth === 0){
-    await new Promise(res => { p.onload = res; setTimeout(res, 1000); });
+    await new Promise(res => { p.onload = res; p.onerror = res; setTimeout(res, 1500); });
+  }
+  if(p.naturalWidth < 32 || p.naturalHeight < 32){
+    alert('Image is corrupted or resolution is too low (< 32x32). Please upload a valid photograph.');
+    return;
   }
 
-  // Analyze quality and classify on aspect-ratio-preserved natural canvas (prevents CSS #upPreview distortion)
-  const tempCv = extractNaturalCanvas(p, 960);
+  // Analyze quality and classify on aspect-ratio-preserved natural canvas (EXIF normalized by browser image decoder)
+  const tempCv = extractNaturalCanvas(p, 1600);
   const quality = analyzeImageQuality(tempCv);
 
   const upBanner = document.getElementById('upQualityBanner');
@@ -5298,18 +5522,20 @@ async function upClassify(){
     }
   }
 
+  setVisionLoaderStep('loaderUp', 'Analyzing Image…');
   document.getElementById('loaderUp').classList.add('on');
   document.getElementById('resUp').classList.remove('on');
   const rwUp = document.getElementById('researchWrapUp');
   if(rwUp) rwUp.innerHTML = '';
   try{
-    const result = await analyzeVisionWaste(tempCv, quality);
+    const result = await analyzeVisionWaste(tempCv, quality, { loaderId: 'loaderUp', rawDataUrl: _lastUploadedImageRef || '' });
     result.thumbUrl = sourceToResizedDataUrl(tempCv, 220) || p.src;
     showResult('resUp', result);
   }catch(e){ alert('Error: '+e.message); console.error(e); }
   finally{ document.getElementById('loaderUp').classList.remove('on'); }
 }
 function upClear(){
+  _lastUploadedImageRef = null;
   const upBanner = document.getElementById('upQualityBanner');
   if(upBanner) upBanner.style.display = 'none';
   document.getElementById('upPreview').style.display='none';
@@ -5327,7 +5553,7 @@ function dzLeave(){ document.getElementById('dropZone').classList.remove('dv'); 
 function dzDrop(e){
   e.preventDefault(); dzLeave();
   const f = e.dataTransfer.files[0];
-  if(f && f.type.startsWith('image/')) renderUpload(f);
+  if(f) renderUpload(f);
 }
 
 /* ============================================================
@@ -5510,6 +5736,13 @@ function addHistory(r, qualityStatus = 'Verified'){
     category: r.category || r.type,
     label: r.label,
     object_name: objName,
+    common_name: r.common_name || objName,
+    technical_name: r.technical_name || objName,
+    description: r.description || r.visual_evidence || '',
+    is_mixed_material: Boolean(r.is_mixed_material),
+    possible_uses: Array.isArray(r.possible_uses) ? r.possible_uses : [],
+    confidence_explanation: r.confidence_explanation || '',
+    uncertainties: Array.isArray(r.uncertainties) ? r.uncertainties : [],
     objects_detected: r.objects_detected || [],
     item: objName,
     material: r.primary_material || r.material || 'Unknown',
@@ -5604,9 +5837,14 @@ function renderHistory(recordsToRender = null){
     const qualityTag = (h.qualityStatus && h.qualityStatus !== 'Verified')
       ? `<span class="h-quality-tag">${escapeHtml(h.qualityStatus)}</span>`
       : '';
-    const confStr = (h.conf !== undefined && h.conf !== null && h.conf !== 'Uncertain')
+    const tierVal = (h.tier || h.confidence_tier || '').toLowerCase();
+    const hasNumericConf = (typeof h.conf === 'number' && !isNaN(h.conf)) || (typeof h.conf === 'string' && h.conf.trim() !== '' && !isNaN(Number(h.conf)));
+    const confDetail = hasNumericConf
+      ? `${escapeHtml(h.conf)}% conf`
+      : (tierVal === 'high' ? 'Qualitative certainty' : (tierVal === 'medium' ? 'Verify markings' : 'Uncertain conf'));
+    const confBadge = hasNumericConf
       ? `${escapeHtml(h.conf)}%`
-      : 'Uncertain';
+      : (tierVal === 'high' ? 'Qualitative' : (tierVal === 'medium' ? 'Verify' : 'Uncertain'));
     const displayTime = h.time || (h.timestamp ? new Date(h.timestamp).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) : '');
 
     return `
@@ -5617,9 +5855,9 @@ function renderHistory(recordsToRender = null){
             <span style="font-family:monospace;font-size:.78rem;opacity:.7">${escapeHtml(h.scanId)}</span> · ${escapeHtml(h.object_name || h.label)}
             ${sourceTag}${qualityTag}
           </div>
-          <div class="h-detail">${escapeHtml(h.primary_material || h.material)} · ${escapeHtml(weightDisplay)} · ${confStr} conf · ${escapeHtml(displayTime)}</div>
+          <div class="h-detail">${escapeHtml(h.primary_material || h.material)} · ${escapeHtml(weightDisplay)} · ${confDetail} · ${escapeHtml(displayTime)}</div>
         </div>
-        <span class="h-badge">${confStr}</span>
+        <span class="h-badge">${confBadge}</span>
         <button type="button" class="h-delete-btn" onclick="deleteScanRecord('${escapeHtml(h.scanId)}')" title="Delete scan &amp; stored image">🗑️</button>
       </div>`;
   }).join('');
