@@ -4120,7 +4120,7 @@ async function analyzeVisionWaste(src, quality = { pass: true }, opts = {}){
     return createVisionUnavailableResult(
       isTimeout ? 'timeout' : 'network_error',
       isTimeout
-        ? 'Gemini Vision request timed out after 28s. Please check your connection and try again.'
+        ? 'Gemini Vision request timed out after 45s. Please check your connection and try again.'
         : `Unable to reach the Gemini Vision backend (${e.message || 'network error'}). Ensure server.py or your Worker URL is reachable.`,
       quality
     );
@@ -4696,7 +4696,7 @@ async function loadModel(){
 
 function updateCameraButtons(){
   const hasStream = Boolean(activeCameraStream && activeCameraStream.active);
-  const isModelReady = Boolean(model);
+  const isModelReady = Boolean(getVisionApiEndpoint() || model);
 
   const btnLiveScan = document.getElementById('btnLiveScan');
   const btnLiveAuto = document.getElementById('btnLiveAuto');
@@ -5047,7 +5047,7 @@ let _lastAutoLoggedTime = 0;
 
 async function runLiveInference(isContinuous = false){
   const vid = document.getElementById('liveVid');
-  if(!model){
+  if(!getVisionApiEndpoint() && !model){
     if(!isContinuous) alert('AI model loading, please wait…');
     return;
   }
@@ -5066,16 +5066,13 @@ async function runLiveInference(isContinuous = false){
   }
 
   try{
-    // Center-crop video frame matching 4:3 viewfinder at higher resolution (448x336) for COCO-SSD + MobileNet
+    // Center-crop video frame matching 4:3 viewfinder at higher resolution (up to 960x720) for Gemini Vision
     let predInput = vid;
     if(vid.videoWidth > 0 && vid.videoHeight > 0){
       if(!window._liveInferenceCanvas){
         window._liveInferenceCanvas = document.createElement('canvas');
-        window._liveInferenceCanvas.width = 448;
-        window._liveInferenceCanvas.height = 336;
       }
       const lcv = window._liveInferenceCanvas;
-      const lctx = lcv.getContext('2d');
       const vw = vid.videoWidth, vh = vid.videoHeight;
       const targetAspect = 4 / 3;
       let sx = 0, sy = 0, sw = vw, sh = vh;
@@ -5086,7 +5083,14 @@ async function runLiveInference(isContinuous = false){
         sh = Math.round(vw / targetAspect);
         sy = Math.round((vh - sh) / 2);
       }
-      lctx.drawImage(vid, sx, sy, sw, sh, 0, 0, 448, 336);
+      const outW = Math.min(sw, 960);
+      const outH = Math.round(outW / targetAspect);
+      if(lcv.width !== outW || lcv.height !== outH){
+        lcv.width = outW;
+        lcv.height = outH;
+      }
+      const lctx = lcv.getContext('2d');
+      lctx.drawImage(vid, sx, sy, sw, sh, 0, 0, outW, outH);
       predInput = lcv;
     }
 
@@ -5833,9 +5837,14 @@ function renderHistory(recordsToRender = null){
     const qualityTag = (h.qualityStatus && h.qualityStatus !== 'Verified')
       ? `<span class="h-quality-tag">${escapeHtml(h.qualityStatus)}</span>`
       : '';
-    const confStr = (h.conf !== undefined && h.conf !== null && h.conf !== 'Uncertain')
+    const tierVal = (h.tier || h.confidence_tier || '').toLowerCase();
+    const hasNumericConf = (typeof h.conf === 'number' && !isNaN(h.conf)) || (typeof h.conf === 'string' && h.conf.trim() !== '' && !isNaN(Number(h.conf)));
+    const confDetail = hasNumericConf
+      ? `${escapeHtml(h.conf)}% conf`
+      : (tierVal === 'high' ? 'Qualitative certainty' : (tierVal === 'medium' ? 'Verify markings' : 'Uncertain conf'));
+    const confBadge = hasNumericConf
       ? `${escapeHtml(h.conf)}%`
-      : 'Uncertain';
+      : (tierVal === 'high' ? 'Qualitative' : (tierVal === 'medium' ? 'Verify' : 'Uncertain'));
     const displayTime = h.time || (h.timestamp ? new Date(h.timestamp).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) : '');
 
     return `
@@ -5846,9 +5855,9 @@ function renderHistory(recordsToRender = null){
             <span style="font-family:monospace;font-size:.78rem;opacity:.7">${escapeHtml(h.scanId)}</span> · ${escapeHtml(h.object_name || h.label)}
             ${sourceTag}${qualityTag}
           </div>
-          <div class="h-detail">${escapeHtml(h.primary_material || h.material)} · ${escapeHtml(weightDisplay)} · ${confStr} conf · ${escapeHtml(displayTime)}</div>
+          <div class="h-detail">${escapeHtml(h.primary_material || h.material)} · ${escapeHtml(weightDisplay)} · ${confDetail} · ${escapeHtml(displayTime)}</div>
         </div>
-        <span class="h-badge">${confStr}</span>
+        <span class="h-badge">${confBadge}</span>
         <button type="button" class="h-delete-btn" onclick="deleteScanRecord('${escapeHtml(h.scanId)}')" title="Delete scan &amp; stored image">🗑️</button>
       </div>`;
   }).join('');
