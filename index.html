@@ -13,12 +13,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet"/>
 
 <!-- TensorFlow.js + COCO-SSD (Multi-Object) + MobileNet v2 (1000-Class) -->
-<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.15.0/dist/tf.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.0/dist/mobilenet.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.15.0/dist/tf.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.0/dist/mobilenet.min.js"></script>
 
 <!-- Chart.js for Interactive Telemetry & Stream Analytics -->
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
 <!-- Google Identity Services (GIS) Official OAuth 2.0 SDK -->
 <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -1561,7 +1561,7 @@ footer strong{color:var(--bio)}
 }
 
 /* =========================================================
-   CINEMATIC STARTUP SPLASH (3-STAGE INTRO: 0–3.5s)
+   CINEMATIC 7-STAGE STARTUP ANIMATION (1000157700.png REFERENCE)
 ========================================================= */
 body.gm-splash-lock{
   overflow:hidden !important;
@@ -1576,100 +1576,470 @@ html.gm-skip-intro .gm-startup-splash{
   display:flex;
   align-items:center;
   justify-content:center;
-  padding:1.5rem;
-  background:
-    radial-gradient(ellipse 75% 55% at 50% 42%, #11472f 0%, #072216 56%, #03110b 100%);
-  color:#f5f0e8;
+  padding:clamp(.75rem, 2.5vw, 1.75rem);
+  background:radial-gradient(ellipse 85% 65% at 50% 42%, #082914 0%, #03150a 56%, #010804 100%);
+  color:#ffffff;
   user-select:none;
   pointer-events:auto;
+  overflow:hidden;
+  opacity:0;
+  transition:opacity .85s cubic-bezier(0.4, 0, 0.2, 1), transform .85s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.gm-startup-splash.is-s1{
   opacity:1;
-  transform:scale(1);
-  transition:opacity .9s cubic-bezier(0.4, 0, 0.2, 1), transform .9s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .gm-startup-splash.is-exiting{
   opacity:0;
-  transform:scale(1.025);
+  transform:scale(1.02);
   pointer-events:none;
 }
-.gm-splash-center{
+.gm-bg-glow{
+  position:absolute;
+  left:50%;top:44%;
+  width:min(760px, 95vw);height:min(520px, 70vh);
+  transform:translate(-50%,-50%);
+  background:radial-gradient(circle, rgba(74,222,128,0.28) 0%, rgba(34,197,94,0.12) 40%, transparent 72%);
+  filter:blur(34px);
+  opacity:0;
+  transition:opacity 1.1s ease;
+  pointer-events:none;
+}
+.gm-startup-splash.is-s1 .gm-bg-glow{
+  opacity:1;
+  animation:gmAuraPulse 3.6s ease-in-out infinite alternate;
+}
+
+/* Water reflection band across lower third */
+.gm-water-layer{
+  position:absolute;
+  left:0;right:0;bottom:0;height:36%;
+  background:linear-gradient(180deg, rgba(6,34,16,0) 0%, rgba(8,48,22,0.55) 28%, rgba(3,18,8,0.92) 100%);
+  opacity:0;
+  transition:opacity 1s ease;
+  pointer-events:none;
+}
+.gm-startup-splash.is-s1 .gm-water-layer{opacity:1;}
+.gm-water-shimmer{
+  position:absolute;
+  left:50%;top:8%;
+  width:min(680px, 92vw);height:110px;
+  transform:translateX(-50%);
+  background:radial-gradient(ellipse 60% 45% at 50% 25%, rgba(85,242,56,0.34), rgba(34,197,94,0.08) 55%, transparent 75%);
+  filter:blur(8px);
+  animation:gmWaterShimmer 3.2s ease-in-out infinite alternate;
+}
+.gm-water-ripples{
+  position:absolute;
+  left:50%;top:12%;
+  width:min(760px, 94vw);height:95px;
+  transform:translateX(-50%);
+  opacity:0.75;
+}
+
+/* Foreground corner foliage */
+.gm-corner-leaf{
+  position:absolute;
+  bottom:-10px;
+  width:clamp(110px, 18vw, 240px);
+  opacity:0;
+  transition:opacity 1.1s ease, transform 1.1s ease;
+  pointer-events:none;
+  z-index:4;
+}
+.gm-corner-leaf.left{left:-12px;transform:translate(-14px, 14px);}
+.gm-corner-leaf.right{right:-12px;transform:translate(14px, 14px);}
+.gm-startup-splash.is-s1 .gm-corner-leaf{opacity:0.95;transform:translate(0,0);}
+
+/* Main Responsive Stage Grid */
+.gm-scene-shell{
+  position:relative;
+  z-index:3;
+  width:100%;
+  max-width:1120px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:clamp(.55rem, 1.5vh, 1rem);
+}
+.gm-scene-grid{
+  width:100%;
+  display:grid;
+  grid-template-columns:minmax(185px, 235px) minmax(280px, 460px) minmax(185px, 235px);
+  align-items:center;
+  justify-content:center;
+  gap:clamp(.6rem, 2vw, 1.75rem);
+}
+.gm-hud-col{
+  display:flex;
+  flex-direction:column;
+  gap:clamp(.75rem, 2vw, 1.35rem);
+  z-index:3;
+}
+
+/* Stage 3 Glassmorphic Interface Cards */
+.gm-hud-card{
+  background:linear-gradient(145deg, rgba(6,32,16,0.82), rgba(3,18,9,0.74));
+  border:1px solid rgba(85,242,56,0.46);
+  border-radius:14px;
+  padding:.82rem .92rem;
+  box-shadow:0 10px 30px rgba(0,0,0,0.45), 0 0 18px rgba(74,222,128,0.16), inset 0 1px 0 rgba(167,243,208,0.18);
+  backdrop-filter:blur(8px);
+  opacity:0;
+  transition:opacity .65s cubic-bezier(0.22, 1, 0.36, 1), transform .65s cubic-bezier(0.22, 1, 0.36, 1), box-shadow .65s ease;
+  display:flex;
+  align-items:center;
+  gap:.78rem;
+  min-height:84px;
+  position:relative;
+}
+.gm-hud-col.left .gm-hud-card{transform:translateX(-30px) scale(0.96);}
+.gm-hud-col.right .gm-hud-card{transform:translateX(30px) scale(0.96);}
+
+.gm-startup-splash.is-s3a #gmCardRecycle,
+.gm-startup-splash.is-s3b #gmCardBottle,
+.gm-startup-splash.is-s3c #gmCardChart,
+.gm-startup-splash.is-s3d #gmCardTree{
+  opacity:1;
+  transform:translateX(0) scale(1);
+  box-shadow:0 12px 32px rgba(0,0,0,0.5), 0 0 24px rgba(85,242,56,0.25), inset 0 1px 0 rgba(187,247,208,0.26);
+}
+.gm-hud-text{
+  display:flex;
+  flex-direction:column;
+  line-height:1.25;
+  text-align:left;
+}
+.gm-hud-text span{
+  font-family:var(--font-head);
+  font-size:.82rem;
+  font-weight:600;
+  color:#e2f5e6;
+}
+.gm-hud-text strong{
+  font-family:var(--font-head);
+  font-size:.9rem;
+  font-weight:800;
+  color:#5cf53e;
+  text-shadow:0 0 10px rgba(92,245,62,0.35);
+}
+.gm-tree-card{
+  justify-content:center;
+  padding:.55rem .8rem;
+  min-height:108px;
+}
+
+/* Center Focal Pedestal + G Logo + Title */
+.gm-center-stage{
   position:relative;
   display:flex;
   flex-direction:column;
   align-items:center;
-  text-align:center;
-  max-width:460px;
-}
-.gm-splash-logo-wrap{
-  position:relative;
-  width:92px;
-  height:92px;
-  border-radius:26px;
-  background:linear-gradient(145deg, rgba(16,185,129,0.22), rgba(5,46,28,0.88));
-  border:1px solid rgba(110,231,183,0.34);
-  display:flex;
-  align-items:center;
   justify-content:center;
-  box-shadow:0 18px 48px rgba(0,0,0,0.45), 0 0 36px rgba(52,211,153,0.22);
-  animation:gmLogoReveal 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0s both;
+  width:100%;
 }
-.gm-splash-halo{
+.gm-logo-island-stack{
+  position:relative;
+  width:min(430px, 90vw);
+  height:clamp(225px, 34vw, 305px);
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+}
+
+/* Stage 1 Mossy Stepped Island */
+.gm-island-wrap{
+  position:relative;
+  width:100%;
+  opacity:0;
+  transform:translateY(24px) scale(0.94);
+  transition:opacity .9s cubic-bezier(0.22, 1, 0.36, 1), transform .9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.gm-startup-splash.is-s1 .gm-island-wrap{
+  opacity:1;
+  transform:translateY(0) scale(1);
+}
+.gm-island-svg{
+  width:100%;
+  height:auto;
+  display:block;
+  filter:drop-shadow(0 16px 32px rgba(0,0,0,0.75));
+}
+
+/* Stage 2 Layered G-World Emblem */
+.gm-g-emblem{
   position:absolute;
-  inset:-18px;
-  border-radius:36px;
-  background:radial-gradient(circle, rgba(52,211,153,0.38) 0%, rgba(16,185,129,0.08) 55%, transparent 72%);
-  filter:blur(12px);
-  z-index:-1;
-  animation:gmHaloGlow 2.4s ease-in-out 0.15s infinite alternate;
+  top:0;
+  left:50%;
+  width:clamp(165px, 24vw, 225px);
+  transform:translateX(-50%);
+  pointer-events:none;
+  z-index:2;
+}
+.gm-g-emblem svg{width:100%;height:auto;overflow:visible;display:block;}
+.gm-layer-g-arc{
+  opacity:0;
+  transform-box:fill-box;
+  transform-origin:50% 62%;
+  transform:translateY(26px) scale(0.68);
+  transition:opacity .72s cubic-bezier(0.22, 1, 0.36, 1), transform .72s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.gm-startup-splash.is-s2a .gm-layer-g-arc{
+  opacity:1;
+  transform:translateY(0) scale(1);
+  filter:drop-shadow(0 0 18px rgba(85,242,56,0.45));
+}
+.gm-layer-earth{
+  opacity:0;
+  transform-box:fill-box;
+  transform-origin:center;
+  transform:scale(0.45);
+  transition:opacity .55s cubic-bezier(0.22, 1, 0.36, 1), transform .55s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.gm-startup-splash.is-s2b .gm-layer-earth{
+  opacity:1;
+  transform:scale(1);
+}
+.gm-layer-leaves{
+  opacity:0;
+  transform-box:fill-box;
+  transform-origin:70% 90%;
+  transform:scale(0.4) rotate(-14deg);
+  transition:opacity .55s ease, transform .6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.gm-startup-splash.is-s2c .gm-layer-leaves{
+  opacity:1;
+  transform:scale(1) rotate(0deg);
+}
+.gm-layer-orbits{
+  opacity:0;
+  transform-box:fill-box;
+  transform-origin:center;
+  transform:scale(0.84);
+  transition:opacity .65s ease, transform .75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.gm-startup-splash.is-s2c .gm-layer-orbits{
+  opacity:1;
+  transform:scale(1);
+  animation:gmOrbitGlow 2.8s ease-in-out infinite alternate;
+}
+
+/* Stage 4 & 5 Title & Subtitle on Island Front */
+.gm-title-anchor{
+  position:absolute;
+  bottom:clamp(22px, 4.4vw, 38px);
+  left:50%;
+  transform:translateX(-50%);
+  width:100%;
+  text-align:center;
+  z-index:4;
+  pointer-events:none;
 }
 .gm-splash-title{
   font-family:var(--font-head);
-  font-size:clamp(2.15rem, 6vw, 3.25rem);
+  font-size:clamp(2rem, 4.8vw, 3.35rem);
   font-weight:800;
-  letter-spacing:-0.04em;
-  line-height:1.05;
-  margin-top:1.35rem;
-  color:#f5f0e8;
-  text-shadow:0 4px 24px rgba(0,0,0,0.35);
-  animation:gmTextReveal 0.8s cubic-bezier(0.22, 1, 0.36, 1) 1.2s both;
+  letter-spacing:-0.03em;
+  line-height:1;
+  color:#ffffff;
+  text-shadow:0 4px 18px rgba(0,0,0,0.85), 0 0 22px rgba(74,222,128,0.22);
+  opacity:0;
+  transform:translateY(12px) scale(0.92);
+  transition:opacity .65s cubic-bezier(0.22, 1, 0.36, 1), transform .65s cubic-bezier(0.22, 1, 0.36, 1);
+  display:inline-flex;
+  align-items:baseline;
+  justify-content:center;
 }
-.gm-splash-title span{
-  color:#6ee7b7;
+.gm-startup-splash.is-s4 .gm-splash-title{
+  opacity:1;
+  transform:translateY(0) scale(1);
+}
+.gm-splash-title .gm-mind{
+  color:#58f43b;
+  position:relative;
+  display:inline-block;
+  text-shadow:0 0 18px rgba(88,244,59,0.45), 0 4px 16px rgba(0,0,0,0.85);
+}
+.gm-title-leaf{
+  position:absolute;
+  top:-0.14em;
+  left:0.78em;
+  width:0.34em;
+  height:0.34em;
+  pointer-events:none;
 }
 .gm-splash-tagline{
   font-family:var(--font-body);
-  font-size:clamp(0.95rem, 2.5vw, 1.12rem);
-  font-weight:500;
-  letter-spacing:0.11em;
-  text-transform:uppercase;
-  color:#a7f3d0;
-  margin-top:0.55rem;
+  font-size:clamp(.78rem, 1.8vw, 1.04rem);
+  font-weight:600;
+  letter-spacing:.06em;
+  color:#f1f5f9;
+  margin-top:.32rem;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:.65rem;
   opacity:0;
-  animation:gmTextReveal 0.75s cubic-bezier(0.22, 1, 0.36, 1) 1.48s both;
+  transform:translateY(8px);
+  transition:opacity .65s ease, transform .65s ease;
+  text-shadow:0 2px 10px rgba(0,0,0,0.9);
 }
-@keyframes gmLogoReveal{
-  0%{opacity:0;transform:scale(0.8) translateY(8px);box-shadow:0 8px 20px rgba(0,0,0,0.2), 0 0 0 rgba(52,211,153,0);}
-  65%{opacity:1;transform:scale(1.03) translateY(0);box-shadow:0 20px 52px rgba(0,0,0,0.45), 0 0 42px rgba(52,211,153,0.34);}
-  100%{opacity:1;transform:scale(1) translateY(0);box-shadow:0 18px 48px rgba(0,0,0,0.45), 0 0 32px rgba(52,211,153,0.24);}
+.gm-startup-splash.is-s5 .gm-splash-tagline{
+  opacity:1;
+  transform:translateY(0);
 }
-@keyframes gmHaloGlow{
-  0%{opacity:0.45;transform:scale(0.94);}
-  100%{opacity:0.9;transform:scale(1.08);}
+.gm-splash-tagline::before,
+.gm-splash-tagline::after{
+  content:'';
+  width:clamp(18px, 3.5vw, 38px);
+  height:1px;
+  background:linear-gradient(90deg, transparent, rgba(167,243,208,0.65), transparent);
 }
-@keyframes gmTextReveal{
-  0%{opacity:0;transform:translateY(14px);}
-  100%{opacity:1;transform:translateY(0);}
+.gm-splash-tagline .hl{
+  color:#58f43b;
+  font-weight:700;
 }
-@media(max-width:540px){
-  .gm-splash-logo-wrap{width:78px;height:78px;border-radius:22px;}
-  .gm-splash-logo-wrap svg{width:46px;height:46px;}
+
+/* Stage 6 Loading Screen Bar + Leaf Motif */
+.gm-loader-stage{
+  width:min(440px, 86vw);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:.45rem;
+  margin-top:.2rem;
+  opacity:0;
+  transform:translateY(10px);
+  transition:opacity .6s ease, transform .6s ease;
+}
+.gm-startup-splash.is-s6 .gm-loader-stage{
+  opacity:1;
+  transform:translateY(0);
+}
+.gm-progress-row{
+  width:100%;
+  display:flex;
+  align-items:center;
+  gap:.45rem;
+}
+.gm-progress-track{
+  flex:1;
+  height:12px;
+  border-radius:999px;
+  background:rgba(4,22,11,0.88);
+  border:1.5px solid rgba(88,244,59,0.58);
+  box-shadow:0 0 16px rgba(88,244,59,0.2), inset 0 2px 5px rgba(0,0,0,0.75);
+  overflow:hidden;
+  padding:2px;
+}
+.gm-progress-fill{
+  width:0%;
+  height:100%;
+  border-radius:999px;
+  background:linear-gradient(90deg, #16a34a 0%, #4ade80 55%, #84cc16 100%);
+  box-shadow:0 0 12px rgba(88,244,59,0.8);
+  transition:width .35s cubic-bezier(0.22, 1, 0.36, 1);
+  position:relative;
+}
+.gm-progress-fill::after{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent);
+  transform:translateX(-100%);
+  animation:gmBarSweep 1.2s ease-in-out infinite;
+}
+.gm-progress-leaf{
+  width:24px;
+  height:24px;
+  flex-shrink:0;
+  filter:drop-shadow(0 0 8px rgba(88,244,59,0.65));
+  animation:gmLeafBob 1.6s ease-in-out infinite alternate;
+}
+.gm-loading-caption{
+  font-family:var(--font-body);
+  font-size:.72rem;
+  font-weight:600;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:#cbd5e1;
+  text-align:center;
+}
+.gm-loading-caption strong{color:#58f43b;}
+.gm-loading-sub{
+  font-size:.69rem;
+  color:#86efac;
+  opacity:.88;
+}
+
+@keyframes gmAuraPulse{
+  0%{opacity:.78;transform:translate(-50%,-50%) scale(.96);}
+  100%{opacity:1;transform:translate(-50%,-50%) scale(1.06);}
+}
+@keyframes gmWaterShimmer{
+  0%{opacity:.58;transform:translateX(-50%) scaleX(.95);}
+  100%{opacity:1;transform:translateX(-50%) scaleX(1.06);}
+}
+@keyframes gmOrbitGlow{
+  0%{filter:drop-shadow(0 0 8px rgba(88,244,59,0.5));}
+  100%{filter:drop-shadow(0 0 18px rgba(134,239,172,0.85));}
+}
+@keyframes gmBarSweep{
+  0%{transform:translateX(-100%);}
+  100%{transform:translateX(200%);}
+}
+@keyframes gmLeafBob{
+  0%{transform:rotate(-6deg) scale(0.95);}
+  100%{transform:rotate(6deg) scale(1.08);}
+}
+
+/* Tablet & Mobile Responsive Layout */
+@media(max-width:860px){
+  .gm-scene-grid{
+    grid-template-columns:1fr 1fr;
+    grid-template-areas:
+      "center center"
+      "left right";
+    gap:.55rem;
+    max-width:520px;
+  }
+  .gm-center-stage{grid-area:center;}
+  .gm-hud-col.left{grid-area:left;}
+  .gm-hud-col.right{grid-area:right;}
+  .gm-hud-card{
+    padding:.52rem .6rem;
+    min-height:62px;
+    gap:.45rem;
+    border-radius:10px;
+  }
+  .gm-hud-card svg{width:28px !important;height:28px !important;}
+  .gm-tree-card{min-height:62px;}
+  .gm-tree-card svg{height:48px !important;}
+  .gm-hud-text span{font-size:.66rem;}
+  .gm-hud-text strong{font-size:.72rem;}
+  .gm-logo-island-stack{height:clamp(185px, 42vw, 235px);}
+  .gm-g-emblem{width:clamp(128px, 32vw, 175px);}
+  .gm-title-anchor{bottom:16px;}
+  .gm-splash-title{font-size:clamp(1.7rem, 7.5vw, 2.35rem);}
+  .gm-splash-tagline{font-size:.72rem;gap:.4rem;}
 }
 @media (prefers-reduced-motion: reduce){
-  .gm-startup-splash{transition:opacity .25s ease !important;transform:none !important;}
-  .gm-startup-splash.is-exiting{transform:none !important;}
-  .gm-splash-logo-wrap,.gm-splash-halo,.gm-splash-title,.gm-splash-tagline{
-    animation:none !important;
-    opacity:1 !important;
+  .gm-startup-splash,
+  .gm-hud-card,
+  .gm-island-wrap,
+  .gm-layer-g-arc,
+  .gm-layer-earth,
+  .gm-layer-leaves,
+  .gm-layer-orbits,
+  .gm-splash-title,
+  .gm-splash-tagline,
+  .gm-loader-stage,
+  .gm-corner-leaf{
+    transition-duration:0.15s !important;
     transform:none !important;
+  }
+  .gm-bg-glow,.gm-water-shimmer,.gm-layer-orbits,.gm-progress-fill::after,.gm-progress-leaf{
+    animation:none !important;
   }
   .auth-screen{animation:none !important;}
 }
@@ -2246,43 +2616,229 @@ html.gm-skip-intro .gm-startup-splash{
 <body>
 <script>
 (function(){
-  try {
-    var raw = localStorage.getItem('greenmind_current_user');
-    if(raw){
-      var u = JSON.parse(raw);
-      if(u && (u.id || u.email) && !(u.tokenExpiry && Date.now() > u.tokenExpiry)){
-        document.documentElement.classList.add('gm-skip-intro');
-        return;
-      }
-    }
-  } catch(e){}
   document.body.classList.add('gm-splash-lock');
   window.__gmSplashStartTime = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
 })();
 </script>
 
 <!-- ======================================================
-     CINEMATIC STARTUP SPLASH SCREEN (STAGE 1 -> 2 -> 3)
+     CINEMATIC 7-STAGE STARTUP SPLASH (1000157700.png REFERENCE)
 ====================================================== -->
-<div class="gm-startup-splash" id="gmStartupSplash" role="status" aria-live="polite" aria-label="GreenMind Smart Waste AI starting up">
-  <div class="gm-splash-center">
-    <div class="gm-splash-logo-wrap" aria-hidden="true">
-      <div class="gm-splash-halo"></div>
-      <svg viewBox="0 0 64 64" width="54" height="54" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="gmLeafGrad" x1="12" y1="52" x2="54" y2="10" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#10b981"/>
-            <stop offset="55%" stop-color="#34d399"/>
-            <stop offset="100%" stop-color="#bbf7d0"/>
-          </linearGradient>
-        </defs>
-        <path d="M52 12C33 12 17 22 14 41C13.5 44.5 14 47.5 15 50C17.5 51 20.5 51.5 24 51C43 48 52 32 52 12Z" fill="url(#gmLeafGrad)" fill-opacity="0.94"/>
-        <path d="M13 51C21 43 32 31 46 18" stroke="#042416" stroke-width="2.8" stroke-linecap="round"/>
-        <path d="M25 39C25 34 27 30 30 27M33 31C37 31 41 29 44 26M29 43C34 43 39 41 42 38" stroke="#042416" stroke-width="2.1" stroke-linecap="round" opacity="0.72"/>
-      </svg>
+<div class="gm-startup-splash" id="gmStartupSplash" role="status" aria-live="polite" aria-label="GreenMind loading">
+  <div class="gm-bg-glow" aria-hidden="true"></div>
+
+  <!-- Water reflection & concentric ripples at bottom -->
+  <div class="gm-water-layer" aria-hidden="true">
+    <div class="gm-water-shimmer"></div>
+    <svg class="gm-water-ripples" viewBox="0 0 760 95" fill="none">
+      <ellipse cx="380" cy="26" rx="250" ry="14" stroke="#4ade80" stroke-opacity="0.32" stroke-width="1.5"/>
+      <ellipse cx="380" cy="30" rx="315" ry="21" stroke="#22c55e" stroke-opacity="0.22" stroke-width="1.2"/>
+      <ellipse cx="380" cy="35" rx="368" ry="29" stroke="#16a34a" stroke-opacity="0.16" stroke-width="1"/>
+    </svg>
+  </div>
+
+  <!-- Foreground foliage corners -->
+  <svg class="gm-corner-leaf left" viewBox="0 0 180 140" fill="none" aria-hidden="true">
+    <path d="M-8 145C8 105 42 78 88 74C66 105 34 134 -8 145Z" fill="#166534"/>
+    <path d="M10 145C36 100 84 82 130 92C92 122 52 140 10 145Z" fill="#22c55e" fill-opacity="0.88"/>
+    <path d="M-12 115C14 82 52 64 95 62" stroke="#86efac" stroke-width="1.5" stroke-opacity="0.5"/>
+    <ellipse cx="42" cy="128" rx="46" ry="18" fill="#062814"/>
+  </svg>
+  <svg class="gm-corner-leaf right" viewBox="0 0 180 140" fill="none" aria-hidden="true">
+    <path d="M188 145C172 105 138 78 92 74C114 105 146 134 188 145Z" fill="#166534"/>
+    <path d="M170 145C144 100 96 82 50 92C88 122 128 140 170 145Z" fill="#22c55e" fill-opacity="0.88"/>
+    <ellipse cx="138" cy="128" rx="46" ry="18" fill="#062814"/>
+  </svg>
+
+  <div class="gm-scene-shell">
+    <div class="gm-scene-grid">
+
+      <!-- LEFT HUD PANELS (Stage 3.1 & 3.2) -->
+      <div class="gm-hud-col left">
+        <div class="gm-hud-card" id="gmCardRecycle">
+          <svg viewBox="0 0 48 48" width="40" height="40" fill="none" aria-hidden="true">
+            <path d="M24 7L30 17H26C25 14 23 12 21 12L17 18L12 15L17 7C19 5 22 5 24 7Z" fill="#58f43b"/>
+            <path d="M38 30L33 39H24V34H30L33 28L38 30Z" fill="#4ade80"/>
+            <path d="M11 33L16 24L20 27L16 34H22V39H13C10 39 9 36 11 33Z" fill="#22c55e"/>
+            <path d="M29 18L35 20L33 26L27 24L29 18Z" fill="#86efac"/>
+          </svg>
+          <div class="gm-hud-text">
+            <span>Reduce</span>
+            <span>Reuse</span>
+            <strong>Recycle</strong>
+          </div>
+        </div>
+
+        <div class="gm-hud-card" id="gmCardBottle">
+          <svg viewBox="0 0 54 54" width="44" height="44" fill="none" aria-hidden="true">
+            <path d="M6 12V6H12M42 6H48V12M6 42V48H12M42 48H48V42" stroke="#86efac" stroke-width="1.8" stroke-linecap="round"/>
+            <rect x="23" y="10" width="8" height="4" rx="1" fill="#4ade80"/>
+            <path d="M21 16C21 14.5 23 14 27 14C31 14 33 14.5 33 16V20L34.5 22.5V41C34.5 43 32.5 44.5 27 44.5C21.5 44.5 19.5 43 19.5 41V22.5L21 20V16Z" fill="rgba(134,239,172,0.28)" stroke="#a7f3d0" stroke-width="1.4"/>
+            <path d="M20.5 27H33.5M20.5 32H33.5M20.5 37H33.5" stroke="#86efac" stroke-width="1" stroke-opacity="0.7"/>
+            <circle cx="42" cy="39" r="6" fill="#58f43b"/>
+            <path d="M39.5 39L41.2 40.8L44.8 37.2" stroke="#03150a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div class="gm-hud-text">
+            <span>Object</span>
+            <span>Identified</span>
+            <strong>Plastic</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- CENTER ISLAND + G WORLD LOGO + TITLE + SUBTITLE -->
+      <div class="gm-center-stage">
+        <div class="gm-logo-island-stack">
+
+          <!-- STAGE 2: Separate Layered G Logo, Earth, Leaves & Orbital Rings -->
+          <div class="gm-g-emblem" aria-hidden="true">
+            <svg viewBox="0 0 240 210" fill="none">
+              <defs>
+                <linearGradient id="gmGGrad" x1="55" y1="30" x2="178" y2="178" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#a3f754"/>
+                  <stop offset="48%" stop-color="#4ade80"/>
+                  <stop offset="100%" stop-color="#15803d"/>
+                </linearGradient>
+                <radialGradient id="gmEarthGrad" cx="42%" cy="38%" r="60%">
+                  <stop offset="0%" stop-color="#34d399"/>
+                  <stop offset="55%" stop-color="#065f46"/>
+                  <stop offset="100%" stop-color="#022c22"/>
+                </radialGradient>
+                <linearGradient id="gmLeafAccent" x1="65" y1="6" x2="132" y2="56" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#bef264"/>
+                  <stop offset="100%" stop-color="#16a34a"/>
+                </linearGradient>
+              </defs>
+
+              <!-- 2a: Big Neon-Green G Letterform -->
+              <g class="gm-layer-g-arc">
+                <path d="M168 78C156 54 132 42 108 44C68 47 46 78 46 112C46 148 73 176 113 176C149 176 175 151 177 116H122V95H197C199 102 199 108 199 114C199 162 162 196 113 196C62 196 26 158 26 112C26 65 62 24 111 24C144 24 171 39 185 65L168 78Z" fill="url(#gmGGrad)" stroke="#bbf7d0" stroke-opacity="0.45" stroke-width="1.5"/>
+              </g>
+
+              <!-- 2b: Earth Inside the G -->
+              <g class="gm-layer-earth">
+                <circle cx="115" cy="111" r="34" fill="url(#gmEarthGrad)" stroke="#6ee7b7" stroke-opacity="0.65" stroke-width="1.5"/>
+                <path d="M97 95C105 90 116 92 122 99C118 106 124 111 120 118C113 123 108 130 100 124C94 118 92 104 97 95Z" fill="#4ade80" fill-opacity="0.88"/>
+                <path d="M130 88C138 92 143 102 140 114C135 120 130 114 128 105C127 98 126 91 130 88Z" fill="#86efac" fill-opacity="0.78"/>
+                <circle cx="115" cy="111" r="34" fill="none" stroke="rgba(167,243,208,0.35)" stroke-width="3"/>
+              </g>
+
+              <!-- 2c: Sprouting Leaves + Orbital Neon Rings -->
+              <g class="gm-layer-leaves">
+                <path d="M104 42C82 36 64 22 57 4C79 7 97 19 104 42Z" fill="url(#gmLeafAccent)"/>
+                <path d="M62 8C77 18 91 29 102 41" stroke="#052e16" stroke-width="1.8" stroke-linecap="round"/>
+                <path d="M108 42C109 23 122 10 142 5C138 24 125 38 108 42Z" fill="#4ade80"/>
+                <path d="M138 8C127 19 116 30 109 41" stroke="#052e16" stroke-width="1.6" stroke-linecap="round"/>
+              </g>
+
+              <g class="gm-layer-orbits">
+                <ellipse cx="116" cy="112" rx="108" ry="34" transform="rotate(-18 116 112)" stroke="#58f43b" stroke-width="2.4" stroke-opacity="0.88"/>
+                <ellipse cx="116" cy="112" rx="102" ry="30" transform="rotate(14 116 112)" stroke="#86efac" stroke-width="1.4" stroke-opacity="0.58" stroke-dasharray="180 65"/>
+                <circle cx="28" cy="144" r="3.5" fill="#bbf7d0"/>
+                <circle cx="206" cy="79" r="3" fill="#58f43b"/>
+              </g>
+            </svg>
+          </div>
+
+          <!-- STAGE 1: Moss-Covered Circular Stone Island / Pedestal -->
+          <div class="gm-island-wrap">
+            <svg class="gm-island-svg" viewBox="0 0 460 165" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="gmStoneDark" x1="230" y1="68" x2="230" y2="156" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#183823"/>
+                  <stop offset="55%" stop-color="#0b1f12"/>
+                  <stop offset="100%" stop-color="#040d07"/>
+                </linearGradient>
+                <linearGradient id="gmMossCap" x1="230" y1="36" x2="230" y2="95" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#4ade80"/>
+                  <stop offset="50%" stop-color="#16a34a"/>
+                  <stop offset="100%" stop-color="#0d3b1e"/>
+                </linearGradient>
+                <radialGradient id="gmBaseGlow" cx="50%" cy="85%" r="52%">
+                  <stop offset="0%" stop-color="#58f43b" stop-opacity="0.55"/>
+                  <stop offset="100%" stop-color="#16a34a" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+
+              <!-- Green reflection pool directly under island -->
+              <ellipse cx="230" cy="150" rx="212" ry="14" fill="url(#gmBaseGlow)"/>
+
+              <!-- Lower wider stone ring -->
+              <path d="M26 116C26 98 118 86 230 86C342 86 434 98 434 116V138C434 150 342 158 230 158C118 158 26 150 26 138V116Z" fill="url(#gmStoneDark)" stroke="#4ade80" stroke-opacity="0.32" stroke-width="1.2"/>
+              <ellipse cx="230" cy="116" rx="204" ry="22" fill="#0e2c18" stroke="#4ade80" stroke-opacity="0.45" stroke-width="1"/>
+
+              <!-- Upper moss-topped circular pedestal -->
+              <path d="M84 72C84 58 150 48 230 48C310 48 376 58 376 72V112C376 122 310 130 230 130C150 130 84 122 84 112V72Z" fill="url(#gmStoneDark)" stroke="#22c55e" stroke-opacity="0.35" stroke-width="1.2"/>
+              <ellipse cx="230" cy="70" rx="146" ry="20" fill="url(#gmMossCap)"/>
+
+              <!-- Sculpted moss & sprout accents along pedestal ledges -->
+              <path d="M44 110C58 98 84 96 102 104C116 98 134 102 142 110H44Z" fill="#22c55e" fill-opacity="0.82"/>
+              <path d="M322 109C338 97 368 96 392 105C404 100 416 104 422 111H322Z" fill="#22c55e" fill-opacity="0.82"/>
+              <path d="M126 66C146 48 182 44 210 53C224 44 252 44 268 53C294 46 322 52 338 66H126Z" fill="#4ade80" fill-opacity="0.9"/>
+              <path d="M168 56C190 42 225 40 245 50C268 42 292 48 304 58H168Z" fill="#86efac" fill-opacity="0.72"/>
+            </svg>
+          </div>
+
+          <!-- STAGE 4 & 5: Exact Title & Subtitle Centered on Island -->
+          <div class="gm-title-anchor">
+            <div class="gm-splash-title" id="gmBrandTitle">
+              <span>Green</span><span class="gm-mind">Mind<svg class="gm-title-leaf" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 4C12 4 6 9 5 18C13 18 19 13 20 4Z" fill="#58f43b"/><path d="M6 17C10 13 14 9 18 6" stroke="#03150a" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+            </div>
+            <div class="gm-splash-tagline" id="gmBrandSubtitle">
+              <span>Think <span class="hl">Green</span>. Live <span class="hl">Green</span>.</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- RIGHT HUD PANELS (Stage 3.3 & 3.4) -->
+      <div class="gm-hud-col right">
+        <div class="gm-hud-card" id="gmCardChart">
+          <svg viewBox="0 0 58 46" width="50" height="40" fill="none" aria-hidden="true">
+            <rect x="6" y="30" width="7" height="11" rx="1.5" fill="#22c55e"/>
+            <rect x="16" y="25" width="7" height="16" rx="1.5" fill="#4ade80"/>
+            <rect x="26" y="19" width="7" height="22" rx="1.5" fill="#58f43b"/>
+            <rect x="36" y="13" width="7" height="28" rx="1.5" fill="#86efac"/>
+            <path d="M6 25L18 19L29 14L44 6M44 6H37M44 6V13" stroke="#bbf7d0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div class="gm-hud-text">
+            <span>A Greener</span>
+            <strong>Tomorrow</strong>
+          </div>
+        </div>
+
+        <div class="gm-hud-card gm-tree-card" id="gmCardTree">
+          <svg viewBox="0 0 110 74" width="104" height="68" fill="none" aria-hidden="true">
+            <path d="M51 67C52 54 52 43 49 35H61C58 43 58 54 59 67H51Z" fill="#5c4033"/>
+            <circle cx="55" cy="27" r="18" fill="#166534"/>
+            <circle cx="40" cy="34" r="13" fill="#15803d"/>
+            <circle cx="70" cy="34" r="13" fill="#15803d"/>
+            <circle cx="55" cy="21" r="14" fill="#4ade80" fill-opacity="0.9"/>
+            <circle cx="45" cy="29" r="9" fill="#86efac" fill-opacity="0.65"/>
+            <circle cx="65" cy="28" r="8" fill="#22c55e" fill-opacity="0.85"/>
+            <ellipse cx="55" cy="68" rx="34" ry="4" fill="#22c55e" fill-opacity="0.35"/>
+          </svg>
+        </div>
+      </div>
+
     </div>
-    <div class="gm-splash-title">Green<span>Mind</span></div>
-    <div class="gm-splash-tagline">Think Green. Live Clean.</div>
+
+    <!-- STAGE 6: Animated Neon-Green Loading Indicator with Leaf Motif -->
+    <div class="gm-loader-stage" id="gmLoaderStage">
+      <div class="gm-progress-row">
+        <div class="gm-progress-track">
+          <div class="gm-progress-fill" id="gmProgressFill"></div>
+        </div>
+        <svg class="gm-progress-leaf" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <path d="M24 4C13 4 6 10 5 22C16 22 23 15 24 4Z" fill="#58f43b"/>
+          <path d="M6 21C11 16 16 11 22 6" stroke="#03150a" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="gm-loading-caption">LET'S BUILD A <strong>GREENER</strong> PLANET TOGETHER ♡</div>
+      <div class="gm-loading-sub" id="gmLoadingStatus">Initializing GreenMind Vision Engine &amp; Session…</div>
+    </div>
+
   </div>
 </div>
 
@@ -7047,10 +7603,12 @@ function clearAuthInputs(){
 }
 
 let _startupTimers = [];
+let _introCompletedThisDocument = false;
 
 function hideStartupSplashImmediate(){
   _startupTimers.forEach(t => clearTimeout(t));
   _startupTimers = [];
+  _introCompletedThisDocument = true;
   document.documentElement.classList.add('gm-skip-intro');
   document.body.classList.remove('gm-splash-lock');
   const splash = document.getElementById('gmStartupSplash');
@@ -7061,7 +7619,30 @@ function hideStartupSplashImmediate(){
   }
 }
 
-function playStartupIntroThenShowAuth(expiredNotice = ''){
+async function waitForGreenMindAppInit(statusEl){
+  try {
+    if(statusEl) statusEl.textContent = 'Verifying secure workspace & authentication…';
+    if(document.readyState !== 'complete'){
+      await new Promise(resolve => {
+        const done = () => resolve();
+        window.addEventListener('load', done, { once: true });
+        setTimeout(done, 1500);
+      });
+    }
+    const host = (location.hostname || '').toLowerCase();
+    if(host === 'localhost' || host === '127.0.0.1'){
+      if(statusEl) statusEl.textContent = 'Connecting to GreenMind Vision backend…';
+      const ac = new AbortController();
+      const tid = setTimeout(() => ac.abort(), 1200);
+      await fetch('/api/health', { signal: ac.signal }).catch(() => {});
+      clearTimeout(tid);
+    }
+    if(statusEl) statusEl.textContent = 'Preparing AI interface & portal session…';
+  } catch(e){}
+  return true;
+}
+
+function runCinematicStartupAndOpenApp(onReadyCallback){
   const splash = document.getElementById('gmStartupSplash');
   const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const appEl = document.getElementById('mainApp');
@@ -7070,9 +7651,10 @@ function playStartupIntroThenShowAuth(expiredNotice = ''){
   if(appEl) appEl.style.display = 'none';
   if(authEl) authEl.style.display = 'none';
 
-  if(!splash){
-    showAuthScreen();
-    if(expiredNotice) setAuthAlert(expiredNotice);
+  if(!splash || _introCompletedThisDocument){
+    hideStartupSplashImmediate();
+    if(typeof window.__startDeferredModels === 'function') window.__startDeferredModels();
+    onReadyCallback();
     return;
   }
 
@@ -7081,27 +7663,81 @@ function playStartupIntroThenShowAuth(expiredNotice = ''){
 
   document.documentElement.classList.remove('gm-skip-intro');
   document.body.classList.add('gm-splash-lock');
-  splash.classList.remove('is-exiting');
+  splash.className = 'gm-startup-splash';
   splash.style.display = 'flex';
   splash.removeAttribute('aria-hidden');
 
-  const nowTs = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
-  const elapsed = (typeof window.__gmSplashStartTime === 'number') ? Math.max(0, nowTs - window.__gmSplashStartTime) : 0;
-  const fadeStartMs = prefersReduced ? Math.max(0, 180 - elapsed) : Math.max(0, 2500 - elapsed);
-  const completeMs = prefersReduced ? Math.max(120, 450 - elapsed) : Math.max(250, 3450 - elapsed);
+  const fillEl = document.getElementById('gmProgressFill');
+  const statusEl = document.getElementById('gmLoadingStatus');
+  if(fillEl) fillEl.style.width = '0%';
 
-  // Stage 3 (2.5–3.5s): Reveal login screen behind splash & fade splash out cleanly
-  _startupTimers.push(setTimeout(() => {
-    showAuthScreen();
-    if(expiredNotice) setAuthAlert(expiredNotice);
-    requestAnimationFrame(() => {
-      splash.classList.add('is-exiting');
+  const initPromise = waitForGreenMindAppInit(statusEl);
+
+  if(prefersReduced){
+    ['is-s1','is-s2a','is-s2b','is-s2c','is-s3a','is-s3b','is-s3c','is-s3d','is-s4','is-s5','is-s6'].forEach(c => splash.classList.add(c));
+    if(fillEl) fillEl.style.width = '85%';
+    initPromise.then(() => {
+      if(fillEl) fillEl.style.width = '100%';
+      setTimeout(() => {
+        onReadyCallback();
+        splash.classList.add('is-exiting');
+        setTimeout(() => {
+          hideStartupSplashImmediate();
+          if(typeof window.__startDeferredModels === 'function') window.__startDeferredModels();
+        }, 220);
+      }, 220);
     });
-  }, fadeStartMs));
+    return;
+  }
 
-  _startupTimers.push(setTimeout(() => {
-    hideStartupSplashImmediate();
-  }, completeMs));
+  // Exact strict chained sequential order (5.35s intro -> Stage 6 loading -> Stage 7 app):
+  // Each step waits for paint before scheduling the next stage so no stages ever bunch up.
+  const stages = [
+    [40,  'is-s1'],
+    [900, 'is-s2a'],
+    [450, 'is-s2b'],
+    [400, 'is-s2c'],
+    [550, 'is-s3a'],
+    [420, 'is-s3b'],
+    [420, 'is-s3c'],
+    [420, 'is-s3d'],
+    [450, 'is-s4'],
+    [650, 'is-s5'],
+    [650, 'is-s6']
+  ];
+
+  function runStage(idx){
+    if(idx >= stages.length) return;
+    const [delayMs, cls] = stages[idx];
+    _startupTimers.push(setTimeout(() => {
+      splash.classList.add(cls);
+      if(cls === 'is-s6'){
+        if(fillEl) fillEl.style.width = '38%';
+        _startupTimers.push(setTimeout(() => { if(fillEl) fillEl.style.width = '78%'; }, 420));
+        Promise.all([
+          initPromise,
+          new Promise(r => setTimeout(r, 1150))
+        ]).then(() => {
+          if(statusEl) statusEl.textContent = 'GreenMind Ready!';
+          if(fillEl) fillEl.style.width = '100%';
+          _startupTimers.push(setTimeout(() => {
+            onReadyCallback();
+            requestAnimationFrame(() => {
+              splash.classList.add('is-exiting');
+            });
+            _startupTimers.push(setTimeout(() => {
+              hideStartupSplashImmediate();
+              if(typeof window.__startDeferredModels === 'function') window.__startDeferredModels();
+            }, 850));
+          }, 320));
+        });
+        return;
+      }
+      requestAnimationFrame(() => runStage(idx + 1));
+    }, delayMs));
+  }
+
+  runStage(0);
 }
 
 function initAuthSession(){
@@ -7118,13 +7754,19 @@ function initAuthSession(){
       localStorage.removeItem('greenmind_current_user');
       sessionStorage.clear();
       currentPortalUser = null;
-      playStartupIntroThenShowAuth('Your session has expired. Please sign in again.');
+      runCinematicStartupAndOpenApp(() => {
+        showAuthScreen();
+        setAuthAlert('Your session has expired. Please sign in again.');
+      });
       return;
     }
-    hideStartupSplashImmediate();
-    showMainApp(user);
+    runCinematicStartupAndOpenApp(() => {
+      showMainApp(user);
+    });
   } else {
-    playStartupIntroThenShowAuth();
+    runCinematicStartupAndOpenApp(() => {
+      showAuthScreen();
+    });
   }
 }
 
@@ -7905,8 +8547,17 @@ function handleForgotPassword(e){
 /* ============================================================
    BOOT
 ============================================================ */
+let _deferredModelsStarted = false;
+window.__startDeferredModels = function(){
+  if(_deferredModelsStarted) return;
+  _deferredModelsStarted = true;
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', loadModel, { once: true });
+  } else {
+    loadModel();
+  }
+};
 initAuthSession();
-loadModel();
 </script>
 </body>
 </html>
