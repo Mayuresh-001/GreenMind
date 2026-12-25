@@ -3984,6 +3984,8 @@ function normalizeVisionBackendUrl(rawUrl){
   return u;
 }
 
+const DEFAULT_CLOUDFLARE_VISION_URL = 'https://greenmind-vision-proxy.mayureshpolke36.workers.dev/api/vision-classify';
+
 function getVisionApiEndpoint(){
   try {
     const custom = normalizeVisionBackendUrl(localStorage.getItem('greenmind_vision_endpoint') || '');
@@ -3993,7 +3995,7 @@ function getVisionApiEndpoint(){
   if(host === 'localhost' || host === '127.0.0.1'){
     return '/api/vision-classify';
   }
-  return '';
+  return DEFAULT_CLOUDFLARE_VISION_URL;
 }
 
 function configureVisionBackendUrl(){

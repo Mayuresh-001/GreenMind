@@ -73,6 +73,32 @@ function corsHeaders(origin) {
   };
 }
 
+function normalizeVisionPayload(p) {
+  const catRaw = String(p.category || "unknown").toLowerCase().trim();
+  const allowedCats = ["bio", "plastic", "paper", "metal", "glass", "textile", "ewaste", "hazardous", "mixed", "non_waste", "unknown"];
+  const cat = allowedCats.includes(catRaw) ? catRaw : "unknown";
+  const nonBioCats = new Set(["plastic", "metal", "glass", "ewaste", "hazardous", "textile"]);
+  let bio = String(p.biodegradability || "uncertain").toLowerCase();
+  if (nonBioCats.has(cat) && bio === "biodegradable") bio = "non_biodegradable";
+  const tier = ["high", "medium", "uncertain"].includes(String(p.confidence_tier || "").toLowerCase())
+    ? String(p.confidence_tier).toLowerCase()
+    : "medium";
+  return {
+    ...p,
+    object_name: String(p.object_name || p.common_name || "Unknown Object"),
+    common_name: String(p.common_name || p.object_name || "Unknown Object"),
+    technical_name: String(p.technical_name || p.object_name || "Unspecified Item"),
+    category: cat,
+    biodegradability: bio,
+    is_mixed_material: Boolean(p.is_mixed_material),
+    possible_uses: Array.isArray(p.possible_uses) ? p.possible_uses.slice(0, 6) : [],
+    components: Array.isArray(p.components) ? p.components : [],
+    uncertainties: Array.isArray(p.uncertainties) ? p.uncertainties : [],
+    confidence: typeof p.confidence === "number" ? p.confidence : null,
+    confidence_tier: tier,
+  };
+}
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
@@ -137,28 +163,60 @@ export default {
       generationConfig: { temperature: 0.1, responseMimeType: "application/json" },
     };
 
+    const apiKey = String(env.GEMINI_API_KEY || "").trim();
+    const configs = [
+      { temperature: 0.1, responseMimeType: "application/json", thinkingConfig: { thinkingBudget: 0 } },
+      { temperature: 0.1, responseMimeType: "application/json" },
+      { temperature: 0.1 },
+    ];
+
     for (const modelName of GEMINI_MODELS) {
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${env.GEMINI_API_KEY}`;
-      const resp = await fetch(apiUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      if (resp.status === 404 || resp.status === 503) continue;
+      let resp = null;
+      for (const genCfg of configs) {
+        const apiUrl = `https://generativelanguage.googleapis.com/v1/models/${modelName}:generateContent`;
+        resp = await fetch(apiUrl, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": apiKey,
+          },
+          body: JSON.stringify({ ...payload, generationConfig: genCfg }),
+        });
+        if (resp.status === 400) {
+          const preview = await resp.clone().text().catch(() => "");
+          if (/API_KEY|API key not valid/i.test(preview)) {
+            return new Response(
+              JSON.stringify({ status: "error", error_type: "invalid_api_key", message: "Invalid Gemini API key configured on Cloudflare Worker." }),
+              { status: 401, headers }
+            );
+          }
+          continue; // try simpler generationConfig on v1
+        }
+        break;
+      }
+      if (!resp || resp.status === 404 || resp.status === 503) continue;
+      if (resp.status === 401 || resp.status === 403) {
+        return new Response(
+          JSON.stringify({ status: "error", error_type: "invalid_api_key", message: "Invalid or unauthorized Gemini API key configured on Cloudflare Worker." }),
+          { status: 401, headers }
+        );
+      }
       if (!resp.ok) {
         const errTxt = await resp.text();
         return new Response(
-          JSON.stringify({ status: "error", message: `Gemini API HTTP ${resp.status}: ${errTxt.slice(0, 180)}` }),
+          JSON.stringify({ status: "error", error_type: resp.status === 429 ? "quota_exceeded" : "api_error", message: `Gemini API HTTP ${resp.status}: ${errTxt.slice(0, 180)}` }),
           { status: resp.status === 429 ? 429 : 502, headers }
         );
       }
       const data = await resp.json();
       const text = (data?.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("").trim();
       try {
-        const parsed = JSON.parse(text.replace(/^```json\s*|\s*```$/g, ""));
+        const cleanJson = text.replace(/^```json\s*|\s*```$/g, "");
+        const match = cleanJson.match(/\{[\s\S]*\}/);
+        const parsed = normalizeVisionPayload(JSON.parse(match ? match[0] : cleanJson));
         parsed.model_used = modelName;
         return new Response(
-          JSON.stringify({ status: "ok", source: "gemini_multimodal_vision", model: modelName, data: parsed }),
+          JSON.stringify({ status: "ok", source: "gemini_multimodal_vision", model: modelName, sdk: "cloudflare-worker-rest", data: parsed }),
           { status: 200, headers }
         );
       } catch {
