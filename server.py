@@ -348,9 +348,9 @@ def call_gemini_with_fallback(payload, api_key, timeout=10):
     """Try supported Gemini models in order, surfacing clear quota/auth errors."""
     last_error = None
     for model_name in GEMINI_MODELS:
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
+        url = f"https://generativelanguage.googleapis.com/v1/models/{model_name}:generateContent"
         try:
-            resp = http_json_request(url, payload=payload, timeout=timeout, retries=0)
+            resp = http_json_request(url, payload=payload, headers={"x-goog-api-key": api_key}, timeout=timeout, retries=0)
             return resp, model_name
         except RuntimeError as e:
             msg = str(e)
