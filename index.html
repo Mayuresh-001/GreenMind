@@ -2416,8 +2416,8 @@ footer strong{color:var(--bio)}
     <p class="sub" id="portalSubDesc">Smart Waste AI — Powered by TensorFlow.js</p>
   </div>
   <div style="display:flex;align-items:center;gap:.6rem;flex-wrap:wrap">
-    <div class="version-tag" style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:100px;padding:.2rem .55rem;font-size:.68rem;font-weight:700;letter-spacing:.02em;display:inline-flex;align-items:center;gap:.3rem" title="GreenMind v3.0: Multi-Model Vision AI, Material Intelligence, SQLite &amp; External Research">
-      <span style="font-size:.7rem">⚡</span> v3.0 AI Intelligence
+    <div class="version-tag" style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:100px;padding:.2rem .55rem;font-size:.68rem;font-weight:700;letter-spacing:.02em;display:inline-flex;align-items:center;gap:.3rem" title="GreenMind v3.2.0: Gemini Multimodal Vision, Material Intelligence, SQLite &amp; External Research">
+      <span style="font-size:.7rem">⚡</span> v3.2 Gemini Multimodal AI
     </div>
     <div class="model-pill" id="modelPill">
       <div class="model-dot ok" id="modelDot"></div>
@@ -2498,7 +2498,7 @@ footer strong{color:var(--bio)}
 <div class="panel active" id="panel-live">
 
   <div class="media-box" id="liveBox">
-    <video id="liveVid" autoplay muted playsinline class="mirrored"></video>
+    <video id="liveVid" autoplay muted playsinline></video>
     <canvas id="liveCanvas" style="display:none"></canvas>
     
     <!-- Live HUD indicator badge -->
@@ -2540,8 +2540,8 @@ footer strong{color:var(--bio)}
 <div class="panel" id="panel-snap">
 
   <div class="media-box" id="snapBox">
-    <video id="snapVid" autoplay muted playsinline class="mirrored"></video>
-    <canvas id="snapCanvas" class="snap mirrored"></canvas>
+    <video id="snapVid" autoplay muted playsinline></video>
+    <canvas id="snapCanvas" class="snap"></canvas>
     <div class="flash" id="flashEl"></div>
     <!-- Quality validation alert overlay -->
     <div class="quality-banner" id="snapQualityBanner" style="display:none">
@@ -2881,7 +2881,7 @@ footer strong{color:var(--bio)}
      FOOTER
 ====================================================== -->
 <footer>
-  <p>Built with ❤️ &amp; <strong>TensorFlow.js (COCO-SSD + MobileNet v2) &amp; SQLite</strong> — <strong>v3.0.0</strong> (<a href="javascript:window.location.reload(true);" style="color:var(--bio);text-decoration:underline;">Refresh Build</a>)</p>
+  <p>Built with ❤️ &amp; <strong>Gemini Multimodal Vision + TensorFlow.js &amp; SQLite</strong> — <strong>v3.2.0</strong> (<a href="javascript:window.location.reload(true);" style="color:var(--bio);text-decoration:underline;">Refresh Build</a>)</p>
 </footer>
 
 </div><!-- /app -->
@@ -3974,10 +3974,20 @@ function sourceToResizedDataUrl(src, maxDim = 1600, qualityJpg = 0.90){
   }
 }
 
+function normalizeVisionBackendUrl(rawUrl){
+  let u = (rawUrl || '').trim();
+  if(!u || !/^https?:\/\//i.test(u)) return '';
+  u = u.replace(/\/+$/, '');
+  if(!u.endsWith('/api/vision-classify')){
+    u += '/api/vision-classify';
+  }
+  return u;
+}
+
 function getVisionApiEndpoint(){
   try {
-    const custom = (localStorage.getItem('greenmind_vision_endpoint') || '').trim();
-    if(custom && /^https?:\/\//i.test(custom)) return custom;
+    const custom = normalizeVisionBackendUrl(localStorage.getItem('greenmind_vision_endpoint') || '');
+    if(custom) return custom;
   } catch(e){}
   const host = (location.hostname || '').toLowerCase();
   if(host === 'localhost' || host === '127.0.0.1'){
@@ -3989,7 +3999,7 @@ function getVisionApiEndpoint(){
 function configureVisionBackendUrl(){
   const current = getVisionApiEndpoint() || '';
   const entered = prompt(
-    'Enter your deployed GreenMind Vision Proxy URL (e.g. https://your-worker.workers.dev/api/vision-classify or http://localhost:8080/api/vision-classify).\nLeave blank to reset to default:',
+    'Enter your deployed HTTPS GreenMind Vision Proxy URL (e.g. https://greenmind-vision-proxy.<user>.workers.dev).\nNote: localhost only works on this PC, not from a phone over GitHub Pages.\nLeave blank to reset to default:',
     current
   );
   if(entered === null) return;
@@ -3999,12 +4009,13 @@ function configureVisionBackendUrl(){
     alert('Vision backend endpoint reset to default.');
     return;
   }
-  if(!/^https?:\/\//i.test(clean)){
-    alert('Please enter a valid http:// or https:// endpoint URL.');
+  const normalized = normalizeVisionBackendUrl(clean);
+  if(!normalized){
+    alert('Please enter a valid https:// (or http://localhost) URL.');
     return;
   }
-  localStorage.setItem('greenmind_vision_endpoint', clean);
-  alert('Vision backend endpoint saved cleanly (no API keys stored in browser). Click Classify again to test.');
+  localStorage.setItem('greenmind_vision_endpoint', normalized);
+  alert(`Vision backend endpoint saved cleanly:\n${normalized}\n\nClick Scan Waste or Classify again to run Gemini Vision.`);
 }
 
 async function runOptionalTfFallback(cardId){
@@ -4662,7 +4673,7 @@ let mobileModel = null;
 let cocoModel = null;
 let activeCameraStream = null;
 let activeCameraFacing = 'environment';
-let activeCameraMirrored = true;
+let activeCameraMirrored = false;
 let lastCapturedDataUrl = null;
 
 async function loadModel(){
