@@ -7653,6 +7653,7 @@ function runCinematicStartupAndOpenApp(onReadyCallback){
 
   if(!splash || _introCompletedThisDocument){
     hideStartupSplashImmediate();
+    if(typeof window.__startDeferredModels === 'function') window.__startDeferredModels();
     onReadyCallback();
     return;
   }
@@ -7680,39 +7681,38 @@ function runCinematicStartupAndOpenApp(onReadyCallback){
       setTimeout(() => {
         onReadyCallback();
         splash.classList.add('is-exiting');
-        setTimeout(() => hideStartupSplashImmediate(), 220);
+        setTimeout(() => {
+          hideStartupSplashImmediate();
+          if(typeof window.__startDeferredModels === 'function') window.__startDeferredModels();
+        }, 220);
       }, 220);
     });
     return;
   }
 
-  // Exact strict ordered sequence (5–7s total):
-  // Stage 1 (0.0s): Background + Moss-covered Island & Water
-  // Stage 2 (0.95s–2.35s): Big G -> Earth -> Leaves & Orbital Rings
-  // Stage 3 (2.35s–4.1s): Reduce/Reuse/Recycle -> Bottle -> Chart -> Tree
-  // Stage 4 (4.15s): Full App Name "GreenMind"
-  // Stage 5 (4.80s): Subtitle "Think Green. Live Green."
-  // Stage 6 (5.45s): Neon-green leaf loading bar + real init check
-  // Stage 7 (~6.85s+ after init completes): Open app cleanly
-  const timeline = [
-    [40,   'is-s1'],
-    [950,  'is-s2a'],
-    [1400, 'is-s2b'],
-    [1750, 'is-s2c'],
-    [2350, 'is-s3a'],
-    [2780, 'is-s3b'],
-    [3210, 'is-s3c'],
-    [3640, 'is-s3d'],
-    [4150, 'is-s4'],
-    [4800, 'is-s5'],
-    [5450, 'is-s6']
+  // Exact strict chained sequential order (5.35s intro -> Stage 6 loading -> Stage 7 app):
+  // Each step waits for paint before scheduling the next stage so no stages ever bunch up.
+  const stages = [
+    [40,  'is-s1'],
+    [900, 'is-s2a'],
+    [450, 'is-s2b'],
+    [400, 'is-s2c'],
+    [550, 'is-s3a'],
+    [420, 'is-s3b'],
+    [420, 'is-s3c'],
+    [420, 'is-s3d'],
+    [450, 'is-s4'],
+    [650, 'is-s5'],
+    [650, 'is-s6']
   ];
 
-  timeline.forEach(([ms, cls]) => {
+  function runStage(idx){
+    if(idx >= stages.length) return;
+    const [delayMs, cls] = stages[idx];
     _startupTimers.push(setTimeout(() => {
       splash.classList.add(cls);
-      if(cls === 'is-s6' && fillEl){
-        fillEl.style.width = '38%';
+      if(cls === 'is-s6'){
+        if(fillEl) fillEl.style.width = '38%';
         _startupTimers.push(setTimeout(() => { if(fillEl) fillEl.style.width = '78%'; }, 420));
         Promise.all([
           initPromise,
@@ -7727,12 +7727,17 @@ function runCinematicStartupAndOpenApp(onReadyCallback){
             });
             _startupTimers.push(setTimeout(() => {
               hideStartupSplashImmediate();
+              if(typeof window.__startDeferredModels === 'function') window.__startDeferredModels();
             }, 850));
           }, 320));
         });
+        return;
       }
-    }, ms));
-  });
+      requestAnimationFrame(() => runStage(idx + 1));
+    }, delayMs));
+  }
+
+  runStage(0);
 }
 
 function initAuthSession(){
@@ -8542,12 +8547,17 @@ function handleForgotPassword(e){
 /* ============================================================
    BOOT
 ============================================================ */
+let _deferredModelsStarted = false;
+window.__startDeferredModels = function(){
+  if(_deferredModelsStarted) return;
+  _deferredModelsStarted = true;
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', loadModel, { once: true });
+  } else {
+    loadModel();
+  }
+};
 initAuthSession();
-if(document.readyState === 'loading'){
-  document.addEventListener('DOMContentLoaded', loadModel, { once: true });
-} else {
-  loadModel();
-}
 </script>
 </body>
 </html>
