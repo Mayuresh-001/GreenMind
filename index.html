@@ -1561,6 +1561,120 @@ footer strong{color:var(--bio)}
 }
 
 /* =========================================================
+   CINEMATIC STARTUP SPLASH (3-STAGE INTRO: 0–3.5s)
+========================================================= */
+body.gm-splash-lock{
+  overflow:hidden !important;
+}
+html.gm-skip-intro .gm-startup-splash{
+  display:none !important;
+}
+.gm-startup-splash{
+  position:fixed;
+  inset:0;
+  z-index:99999;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:1.5rem;
+  background:
+    radial-gradient(ellipse 75% 55% at 50% 42%, #11472f 0%, #072216 56%, #03110b 100%);
+  color:#f5f0e8;
+  user-select:none;
+  pointer-events:auto;
+  opacity:1;
+  transform:scale(1);
+  transition:opacity .9s cubic-bezier(0.4, 0, 0.2, 1), transform .9s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.gm-startup-splash.is-exiting{
+  opacity:0;
+  transform:scale(1.025);
+  pointer-events:none;
+}
+.gm-splash-center{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+  max-width:460px;
+}
+.gm-splash-logo-wrap{
+  position:relative;
+  width:92px;
+  height:92px;
+  border-radius:26px;
+  background:linear-gradient(145deg, rgba(16,185,129,0.22), rgba(5,46,28,0.88));
+  border:1px solid rgba(110,231,183,0.34);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 18px 48px rgba(0,0,0,0.45), 0 0 36px rgba(52,211,153,0.22);
+  animation:gmLogoReveal 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0s both;
+}
+.gm-splash-halo{
+  position:absolute;
+  inset:-18px;
+  border-radius:36px;
+  background:radial-gradient(circle, rgba(52,211,153,0.38) 0%, rgba(16,185,129,0.08) 55%, transparent 72%);
+  filter:blur(12px);
+  z-index:-1;
+  animation:gmHaloGlow 2.4s ease-in-out 0.15s infinite alternate;
+}
+.gm-splash-title{
+  font-family:var(--font-head);
+  font-size:clamp(2.15rem, 6vw, 3.25rem);
+  font-weight:800;
+  letter-spacing:-0.04em;
+  line-height:1.05;
+  margin-top:1.35rem;
+  color:#f5f0e8;
+  text-shadow:0 4px 24px rgba(0,0,0,0.35);
+  animation:gmTextReveal 0.8s cubic-bezier(0.22, 1, 0.36, 1) 1.2s both;
+}
+.gm-splash-title span{
+  color:#6ee7b7;
+}
+.gm-splash-tagline{
+  font-family:var(--font-body);
+  font-size:clamp(0.95rem, 2.5vw, 1.12rem);
+  font-weight:500;
+  letter-spacing:0.11em;
+  text-transform:uppercase;
+  color:#a7f3d0;
+  margin-top:0.55rem;
+  opacity:0;
+  animation:gmTextReveal 0.75s cubic-bezier(0.22, 1, 0.36, 1) 1.48s both;
+}
+@keyframes gmLogoReveal{
+  0%{opacity:0;transform:scale(0.8) translateY(8px);box-shadow:0 8px 20px rgba(0,0,0,0.2), 0 0 0 rgba(52,211,153,0);}
+  65%{opacity:1;transform:scale(1.03) translateY(0);box-shadow:0 20px 52px rgba(0,0,0,0.45), 0 0 42px rgba(52,211,153,0.34);}
+  100%{opacity:1;transform:scale(1) translateY(0);box-shadow:0 18px 48px rgba(0,0,0,0.45), 0 0 32px rgba(52,211,153,0.24);}
+}
+@keyframes gmHaloGlow{
+  0%{opacity:0.45;transform:scale(0.94);}
+  100%{opacity:0.9;transform:scale(1.08);}
+}
+@keyframes gmTextReveal{
+  0%{opacity:0;transform:translateY(14px);}
+  100%{opacity:1;transform:translateY(0);}
+}
+@media(max-width:540px){
+  .gm-splash-logo-wrap{width:78px;height:78px;border-radius:22px;}
+  .gm-splash-logo-wrap svg{width:46px;height:46px;}
+}
+@media (prefers-reduced-motion: reduce){
+  .gm-startup-splash{transition:opacity .25s ease !important;transform:none !important;}
+  .gm-startup-splash.is-exiting{transform:none !important;}
+  .gm-splash-logo-wrap,.gm-splash-halo,.gm-splash-title,.gm-splash-tagline{
+    animation:none !important;
+    opacity:1 !important;
+    transform:none !important;
+  }
+  .auth-screen{animation:none !important;}
+}
+
+/* =========================================================
    AUTHENTICATION & LANDING FRONT PAGE
 ========================================================= */
 .auth-screen{
@@ -2130,6 +2244,47 @@ footer strong{color:var(--bio)}
 </head>
 
 <body>
+<script>
+(function(){
+  try {
+    var raw = localStorage.getItem('greenmind_current_user');
+    if(raw){
+      var u = JSON.parse(raw);
+      if(u && (u.id || u.email) && !(u.tokenExpiry && Date.now() > u.tokenExpiry)){
+        document.documentElement.classList.add('gm-skip-intro');
+        return;
+      }
+    }
+  } catch(e){}
+  document.body.classList.add('gm-splash-lock');
+  window.__gmSplashStartTime = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+})();
+</script>
+
+<!-- ======================================================
+     CINEMATIC STARTUP SPLASH SCREEN (STAGE 1 -> 2 -> 3)
+====================================================== -->
+<div class="gm-startup-splash" id="gmStartupSplash" role="status" aria-live="polite" aria-label="GreenMind Smart Waste AI starting up">
+  <div class="gm-splash-center">
+    <div class="gm-splash-logo-wrap" aria-hidden="true">
+      <div class="gm-splash-halo"></div>
+      <svg viewBox="0 0 64 64" width="54" height="54" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="gmLeafGrad" x1="12" y1="52" x2="54" y2="10" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#10b981"/>
+            <stop offset="55%" stop-color="#34d399"/>
+            <stop offset="100%" stop-color="#bbf7d0"/>
+          </linearGradient>
+        </defs>
+        <path d="M52 12C33 12 17 22 14 41C13.5 44.5 14 47.5 15 50C17.5 51 20.5 51.5 24 51C43 48 52 32 52 12Z" fill="url(#gmLeafGrad)" fill-opacity="0.94"/>
+        <path d="M13 51C21 43 32 31 46 18" stroke="#042416" stroke-width="2.8" stroke-linecap="round"/>
+        <path d="M25 39C25 34 27 30 30 27M33 31C37 31 41 29 44 26M29 43C34 43 39 41 42 38" stroke="#042416" stroke-width="2.1" stroke-linecap="round" opacity="0.72"/>
+      </svg>
+    </div>
+    <div class="gm-splash-title">Green<span>Mind</span></div>
+    <div class="gm-splash-tagline">Think Green. Live Clean.</div>
+  </div>
+</div>
 
 <!-- ======================================================
      GOOGLE ACCOUNT CHOOSER MODAL DIALOG (VIDEO SOLUTION)
@@ -2250,7 +2405,7 @@ footer strong{color:var(--bio)}
 <!-- ======================================================
      FRONT PAGE: AUTHENTICATION & ONBOARDING GATEWAY
 ====================================================== -->
-<div class="auth-screen" id="authScreen">
+<div class="auth-screen" id="authScreen" style="display:none">
   <div class="auth-container">
     
     <!-- Left Hero Panel -->
@@ -6891,6 +7046,64 @@ function clearAuthInputs(){
   if(confIn) confIn.value = '';
 }
 
+let _startupTimers = [];
+
+function hideStartupSplashImmediate(){
+  _startupTimers.forEach(t => clearTimeout(t));
+  _startupTimers = [];
+  document.documentElement.classList.add('gm-skip-intro');
+  document.body.classList.remove('gm-splash-lock');
+  const splash = document.getElementById('gmStartupSplash');
+  if(splash){
+    splash.classList.remove('is-exiting');
+    splash.style.display = 'none';
+    splash.setAttribute('aria-hidden', 'true');
+  }
+}
+
+function playStartupIntroThenShowAuth(expiredNotice = ''){
+  const splash = document.getElementById('gmStartupSplash');
+  const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const appEl = document.getElementById('mainApp');
+  const authEl = document.getElementById('authScreen');
+
+  if(appEl) appEl.style.display = 'none';
+  if(authEl) authEl.style.display = 'none';
+
+  if(!splash){
+    showAuthScreen();
+    if(expiredNotice) setAuthAlert(expiredNotice);
+    return;
+  }
+
+  _startupTimers.forEach(t => clearTimeout(t));
+  _startupTimers = [];
+
+  document.documentElement.classList.remove('gm-skip-intro');
+  document.body.classList.add('gm-splash-lock');
+  splash.classList.remove('is-exiting');
+  splash.style.display = 'flex';
+  splash.removeAttribute('aria-hidden');
+
+  const nowTs = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+  const elapsed = (typeof window.__gmSplashStartTime === 'number') ? Math.max(0, nowTs - window.__gmSplashStartTime) : 0;
+  const fadeStartMs = prefersReduced ? Math.max(0, 180 - elapsed) : Math.max(0, 2500 - elapsed);
+  const completeMs = prefersReduced ? Math.max(120, 450 - elapsed) : Math.max(250, 3450 - elapsed);
+
+  // Stage 3 (2.5–3.5s): Reveal login screen behind splash & fade splash out cleanly
+  _startupTimers.push(setTimeout(() => {
+    showAuthScreen();
+    if(expiredNotice) setAuthAlert(expiredNotice);
+    requestAnimationFrame(() => {
+      splash.classList.add('is-exiting');
+    });
+  }, fadeStartMs));
+
+  _startupTimers.push(setTimeout(() => {
+    hideStartupSplashImmediate();
+  }, completeMs));
+}
+
 function initAuthSession(){
   clearAuthInputs();
   let user = null;
@@ -6902,13 +7115,16 @@ function initAuthSession(){
   if(user && (user.id || user.email)){
     if(user.tokenExpiry && Date.now() > user.tokenExpiry){
       console.warn('[Session] Stored session token has expired.');
-      logoutUser();
-      setAuthAlert('Your session has expired. Please sign in again.');
+      localStorage.removeItem('greenmind_current_user');
+      sessionStorage.clear();
+      currentPortalUser = null;
+      playStartupIntroThenShowAuth('Your session has expired. Please sign in again.');
       return;
     }
+    hideStartupSplashImmediate();
     showMainApp(user);
   } else {
-    showAuthScreen();
+    playStartupIntroThenShowAuth();
   }
 }
 
@@ -6940,6 +7156,7 @@ function showAuthScreen(){
 }
 
 function showMainApp(user){
+  hideStartupSplashImmediate();
   const authEl = document.getElementById('authScreen');
   const gModalEl = document.getElementById('googleModalOverlay');
   const appEl = document.getElementById('mainApp');
@@ -7669,6 +7886,7 @@ function logoutUser(){
   localStorage.removeItem('greenmind_current_user');
   sessionStorage.clear();
   currentPortalUser = null;
+  hideStartupSplashImmediate();
   showAuthScreen();
   setAuthAlert('✓ You have been securely signed out.', 'ok');
 }
