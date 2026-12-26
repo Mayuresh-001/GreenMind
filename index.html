@@ -3916,7 +3916,7 @@ html.gm-skip-intro .gm-startup-splash{
      FOOTER
 ====================================================== -->
 <footer>
-  <p>Built with ❤️ &amp; <strong>Gemini Multimodal Vision + TensorFlow.js &amp; SQLite</strong> — <strong>v3.4.0</strong> (<a href="javascript:window.location.reload(true);" style="color:var(--bio);text-decoration:underline;">Refresh Build</a>)</p>
+  <p>Built with ❤️ &amp; <strong>Gemini Multimodal Vision + TensorFlow.js &amp; SQLite</strong> — <strong>v3.4.1</strong> (<a href="javascript:window.location.reload(true);" style="color:var(--bio);text-decoration:underline;">Refresh Build</a>)</p>
 </footer>
 
 </div><!-- /app -->
@@ -3958,7 +3958,7 @@ html.gm-skip-intro .gm-startup-splash{
 /* ============================================================
    CACHE-BUSTING BUILD ENFORCER & VERSION CHECK
 ============================================================ */
-const GREENMIND_APP_BUILD = '3.4.0';
+const GREENMIND_APP_BUILD = '3.4.1';
 (function enforceBuildVersion(){
   try {
     const params = new URLSearchParams(window.location.search);
@@ -6919,6 +6919,28 @@ function goToHistoryPage(pageNum){
   renderHistory(getFilteredHistory());
 }
 
+const DEMO_SAMPLE_IMAGE_MAP = {
+  'plastic clothespin with metal spring': 'assets/demo/clothespin.jpg',
+  'alkaline aa battery': 'assets/demo/aa_battery.jpg',
+  'pet plastic water bottle': 'assets/demo/pet_water_bottle.jpg',
+  'banana peel scrap': 'assets/demo/banana_peel.jpg',
+  'crushed aluminum can': 'assets/demo/aluminum_can.jpg',
+  'computer keyboard': 'assets/demo/computer_keyboard.jpg',
+  'corrugated cardboard box': 'assets/demo/cardboard_box.jpg',
+  'clear glass bottle': 'assets/demo/glass_bottle.jpg'
+};
+
+function getRecordDisplayImageUrl(rec){
+  if(!rec) return '';
+  if(rec.thumbUrl && String(rec.thumbUrl).trim() !== '') return String(rec.thumbUrl).trim();
+  const isDemo = (rec.record_type === 'DEMO' || Boolean(rec.isDemo));
+  if(isDemo){
+    const key = String(rec.object_name || rec.item || rec.label || '').trim().toLowerCase();
+    if(DEMO_SAMPLE_IMAGE_MAP[key]) return DEMO_SAMPLE_IMAGE_MAP[key];
+  }
+  return '';
+}
+
 function renderHistory(recordsToRender = null){
   const records = recordsToRender || getFilteredHistory();
   const list  = document.getElementById('histList');
@@ -6957,8 +6979,9 @@ function renderHistory(recordsToRender = null){
   const pageRecords = records.slice(startIdx, startIdx + HISTORY_PAGE_SIZE);
 
   list.innerHTML = pageRecords.map(h => {
-    const thumbHtml = h.thumbUrl
-      ? `<img src="${escapeHtml(h.thumbUrl)}" alt="${escapeHtml(h.object_name || 'Scan')}" loading="lazy" onerror="this.parentElement.innerHTML='${escapeHtml(h.emoji || '📦')}'" style="width:100%;height:100%;object-fit:cover;border-radius:var(--r-sm);"/>`
+    const hThumb = getRecordDisplayImageUrl(h);
+    const thumbHtml = hThumb
+      ? `<img src="${escapeHtml(hThumb)}" alt="${escapeHtml(h.object_name || 'Scan')}" loading="lazy" onerror="this.parentElement.innerHTML='${escapeHtml(h.emoji || '📦')}'" style="width:100%;height:100%;object-fit:cover;border-radius:var(--r-sm);"/>`
       : escapeHtml(h.emoji || '📦');
     const weightDisplay = (typeof h.weightKg === 'number' && !isNaN(h.weightKg))
       ? (h.weightKg * 1000).toFixed(0) + 'g'
@@ -7491,9 +7514,9 @@ function renderScanReport(rec, isSyncing = false){
   const scanDateIso = fmtReportVal(rec.timestamp, 'Not Available');
   const createdIso = fmtReportVal(rec.created_at, 'Not Available');
 
-  const imgSrc = rec.thumbUrl || '';
-  const hasImgRef = Boolean(imgSrc && (imgSrc.startsWith('/uploads/') || imgSrc.startsWith('data:image/') || imgSrc.startsWith('http')));
-  const imgKnownMissing = (rec.image_available === false && !imgSrc.startsWith('data:image/'));
+  const imgSrc = getRecordDisplayImageUrl(rec);
+  const hasImgRef = Boolean(imgSrc && (imgSrc.startsWith('/uploads/') || imgSrc.startsWith('assets/') || imgSrc.startsWith('data:image/') || imgSrc.startsWith('http')));
+  const imgKnownMissing = (rec.image_available === false && !imgSrc.startsWith('data:image/') && !imgSrc.startsWith('assets/'));
 
   const confNum = (typeof rec.confidence === 'number' && !isNaN(rec.confidence))
     ? rec.confidence
@@ -7821,7 +7844,8 @@ function showReportActionBanner(msg, kind = 'ok'){
 }
 
 function openReportImageZoom(){
-  if(!activeReportRecord || !activeReportRecord.thumbUrl || activeReportRecord.image_available === false) return;
+  const imgSrc = getRecordDisplayImageUrl(activeReportRecord);
+  if(!activeReportRecord || !imgSrc || (activeReportRecord.image_available === false && !imgSrc.startsWith('assets/') && !imgSrc.startsWith('data:image/'))) return;
   const modal = document.getElementById('reportImageModal');
   const zImg = document.getElementById('reportZoomImg');
   const zTitle = document.getElementById('reportZoomTitle');
@@ -7829,7 +7853,7 @@ function openReportImageZoom(){
   if(!modal || !zImg) return;
   _reportZoomScale = 1;
   zImg.style.transform = 'scale(1)';
-  zImg.src = activeReportRecord.thumbUrl;
+  zImg.src = imgSrc;
   zImg.onload = () => {
     if(zDims) zDims.textContent = `(${zImg.naturalWidth} × ${zImg.naturalHeight} px)`;
   };
@@ -7854,10 +7878,11 @@ function closeReportImageZoom(){
 }
 
 async function downloadReportImage(){
-  if(!activeReportRecord || !activeReportRecord.thumbUrl) return;
+  const imgSrc = getRecordDisplayImageUrl(activeReportRecord);
+  if(!activeReportRecord || !imgSrc) return;
   const safeName = String(activeReportRecord.object_name || 'scan').replace(/[^a-zA-Z0-9_-]+/g, '_').slice(0, 40);
   try {
-    const resp = await fetch(activeReportRecord.thumbUrl);
+    const resp = await fetch(imgSrc);
     if(!resp.ok) throw new Error(`HTTP ${resp.status}`);
     const blob = await resp.blob();
     const ext = blob.type.includes('png') ? 'png' : (blob.type.includes('webp') ? 'webp' : 'jpg');
@@ -7958,7 +7983,8 @@ async function submitReclassifyReport(){
 }
 
 async function reanalyzeScanReport(){
-  if(!activeReportRecord || !activeReportRecord.thumbUrl){
+  const imgSrc = getRecordDisplayImageUrl(activeReportRecord);
+  if(!activeReportRecord || !imgSrc){
     alert('Original image is not available for re-analysis.');
     return;
   }
@@ -7967,7 +7993,7 @@ async function reanalyzeScanReport(){
   showReportActionBanner('Running explicit Vision AI re-analysis on saved image (original stored record will remain intact)…', 'info');
 
   try {
-    const respImg = await fetch(activeReportRecord.thumbUrl);
+    const respImg = await fetch(imgSrc);
     if(!respImg.ok) throw new Error('Unable to load original image from storage.');
     const blob = await respImg.blob();
     const dataUrl = await new Promise((resolve, reject) => {
@@ -8072,6 +8098,7 @@ function loadSampleTelemetry(){
   const demoSamples = [
     {
       object_name: 'Plastic Clothespin with Metal Spring', type: 'mixed', label: 'Mixed-Material Waste', emoji: '🧩', conf: '95.8',
+      thumbUrl: 'assets/demo/clothespin.jpg',
       primary_material: 'Polypropylene (PP #5)', secondary_material: 'Galvanized Steel Torsion Spring', plastic_code: 'PP #5',
       components: [{ part: 'Clamping Jaws', material: 'Polypropylene (PP #5)', plastic_code: 'PP #5', separable: true, recyclable: true, biodegradable: false }, { part: 'Torsion Spring', material: 'Galvanized Steel', plastic_code: 'N/A', separable: true, recyclable: true, biodegradable: false }],
       biodegradability: 'non_biodegradable', recyclable: 'conditional', compostable: 'no', reusability: 'Reusable if spring intact',
@@ -8079,6 +8106,7 @@ function loadSampleTelemetry(){
     },
     {
       object_name: 'Alkaline AA Battery', type: 'hazardous', label: 'Hazardous Waste', emoji: '☣️', conf: '98.9',
+      thumbUrl: 'assets/demo/aa_battery.jpg',
       primary_material: 'Nickel-Plated Steel Casing', secondary_material: 'Zinc-Manganese Dioxide Electrolyte', plastic_code: 'N/A',
       components: [{ part: 'Outer Canister', material: 'Nickel-Plated Steel', plastic_code: 'N/A', separable: false, recyclable: true, biodegradable: false }],
       biodegradability: 'non_biodegradable', recyclable: 'conditional', compostable: 'no', reusability: 'Single-use',
@@ -8086,6 +8114,7 @@ function loadSampleTelemetry(){
     },
     {
       object_name: 'PET Plastic Water Bottle', type: 'non', label: 'Non-Biodegradable', emoji: '🧴', conf: '96.4',
+      thumbUrl: 'assets/demo/pet_water_bottle.jpg',
       primary_material: 'Polyethylene Terephthalate (PET #1)', secondary_material: 'HDPE #2 Screw Cap', plastic_code: 'PET #1',
       components: [{ part: 'Bottle Body', material: 'PET #1', plastic_code: 'PET #1', separable: true, recyclable: true, biodegradable: false }, { part: 'Cap', material: 'HDPE #2', plastic_code: 'HDPE #2', separable: true, recyclable: true, biodegradable: false }],
       biodegradability: 'non_biodegradable', recyclable: 'yes', compostable: 'no', reusability: 'Do not reuse long-term for hot drinks',
@@ -8093,6 +8122,7 @@ function loadSampleTelemetry(){
     },
     {
       object_name: 'Banana Peel Scrap', type: 'bio', label: 'Biodegradable Organic', emoji: '🍌', conf: '94.8',
+      thumbUrl: 'assets/demo/banana_peel.jpg',
       primary_material: 'Organic Plant Cellulose', secondary_material: 'None', plastic_code: 'N/A',
       components: [{ part: 'Fruit Peel', material: 'Plant Tissue', plastic_code: 'N/A', separable: false, recyclable: false, biodegradable: true }],
       biodegradability: 'biodegradable', recyclable: 'no', compostable: 'home_compostable', reusability: 'Compost feedstock',
@@ -8100,6 +8130,7 @@ function loadSampleTelemetry(){
     },
     {
       object_name: 'Crushed Aluminum Can', type: 'non', label: 'Non-Biodegradable', emoji: '🥫', conf: '97.2',
+      thumbUrl: 'assets/demo/aluminum_can.jpg',
       primary_material: 'Aluminum Alloy 3004/5182', secondary_material: 'Epoxy Food Liner', plastic_code: 'N/A',
       components: [{ part: 'Can Body', material: 'Aluminum Alloy', plastic_code: 'N/A', separable: false, recyclable: true, biodegradable: false }],
       biodegradability: 'non_biodegradable', recyclable: 'yes', compostable: 'no', reusability: 'Single-use',
@@ -8107,6 +8138,7 @@ function loadSampleTelemetry(){
     },
     {
       object_name: 'Computer Keyboard', type: 'ewaste', label: 'Electronic E-Waste', emoji: '⚡', conf: '98.5',
+      thumbUrl: 'assets/demo/computer_keyboard.jpg',
       primary_material: 'ABS Rigid Plastic Enclosure', secondary_material: 'FR-4 PCB & Copper Wiring', plastic_code: 'ABS (#7)',
       components: [{ part: 'Keycaps/Shell', material: 'ABS Plastic', plastic_code: 'ABS', separable: true, recyclable: true, biodegradable: false }, { part: 'Internal PCB', material: 'FR-4 Copper', plastic_code: 'N/A', separable: false, recyclable: true, biodegradable: false }],
       biodegradability: 'non_biodegradable', recyclable: 'yes', compostable: 'no', reusability: 'Donate/refurbish if functional',
@@ -8114,6 +8146,7 @@ function loadSampleTelemetry(){
     },
     {
       object_name: 'Corrugated Cardboard Box', type: 'non', label: 'Recyclable Cellulose', emoji: '📦', conf: '91.6',
+      thumbUrl: 'assets/demo/cardboard_box.jpg',
       primary_material: 'Unbleached Cellulose Wood Pulp', secondary_material: 'Packing Tape (if present)', plastic_code: 'N/A',
       components: [{ part: 'Box Board', material: 'Cellulose Fiber', plastic_code: 'N/A', separable: false, recyclable: true, biodegradable: true }],
       biodegradability: 'biodegradable', recyclable: 'yes', compostable: 'home_compostable', reusability: 'Reusable shipping box',
@@ -8121,6 +8154,7 @@ function loadSampleTelemetry(){
     },
     {
       object_name: 'Clear Glass Bottle', type: 'non', label: 'Non-Biodegradable', emoji: '🍾', conf: '94.0',
+      thumbUrl: 'assets/demo/glass_bottle.jpg',
       primary_material: 'Soda-Lime Silica Glass', secondary_material: 'Metal Crown Cap', plastic_code: 'N/A',
       components: [{ part: 'Bottle Body', material: 'Flint Glass', plastic_code: 'N/A', separable: false, recyclable: true, biodegradable: false }],
       biodegradability: 'non_biodegradable', recyclable: 'yes', compostable: 'no', reusability: 'Reusable glass container',
@@ -8160,7 +8194,7 @@ function loadSampleTelemetry(){
       qualityStatus: 'Demo Verified',
       isDemo: true,
       time: d.toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' }),
-      thumbUrl: null
+      thumbUrl: s.thumbUrl || null
     };
     history.unshift(rec);
     syncScanToServer(rec);

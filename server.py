@@ -1300,6 +1300,10 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
                 rel = img_path[len("/uploads/"):]
                 candidate = (UPLOADS_DIR / rel).resolve()
                 img_available = (UPLOADS_DIR.resolve() in candidate.parents and candidate.is_file())
+            elif img_path.startswith("assets/demo/"):
+                demo_root = (DIRECTORY / "assets" / "demo").resolve()
+                candidate = (DIRECTORY / img_path).resolve()
+                img_available = (demo_root in candidate.parents and candidate.is_file())
             elif img_path.startswith("data:image/"):
                 img_available = True
 
@@ -1453,6 +1457,8 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
         thumb = req.get("thumbUrl")
         if thumb and isinstance(thumb, str):
             if thumb.startswith("/uploads/"):
+                image_path = thumb
+            elif thumb.startswith("assets/demo/") and ".." not in thumb and re.match(r"^assets/demo/[a-zA-Z0-9._-]+\.(jpg|jpeg|png|webp)$", thumb):
                 image_path = thumb
             elif ";base64," in thumb:
                 try:
