@@ -1593,6 +1593,24 @@ html.gm-skip-intro .gm-startup-splash{
   transform:scale(1.025);
   pointer-events:none;
 }
+.gm-backdrop-photo{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center 72%;
+  opacity:0;
+  transform:scale(1.06);
+  transition:opacity 1.15s ease, transform 8.5s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events:none;
+  z-index:0;
+  filter:saturate(1.08) contrast(1.04) brightness(0.95);
+}
+.gm-startup-splash.is-step-1 .gm-backdrop-photo{
+  opacity:0.96;
+  transform:scale(1);
+}
 .gm-env-canvas{
   position:absolute;
   inset:0;
@@ -2065,6 +2083,7 @@ html.gm-skip-intro .gm-startup-splash{
 }
 @media (prefers-reduced-motion: reduce){
   .gm-startup-splash,
+  .gm-backdrop-photo,
   .gm-scene-shell,
   .gm-hud-card,
   .gm-island-wrap,
@@ -2668,6 +2687,7 @@ html.gm-skip-intro .gm-startup-splash{
      ANIME-CINEMATIC 12-STEP STARTUP SPLASH & WATER PHYSICS
 ====================================================== -->
 <div class="gm-startup-splash" id="gmStartupSplash" role="status" aria-live="polite" aria-label="GreenMind loading">
+  <img src="assets/anime-forest-backdrop.webp" alt="" class="gm-backdrop-photo" aria-hidden="true"/>
   <canvas class="gm-env-canvas" id="gmAnimeEnvCanvas" aria-hidden="true"></canvas>
   <div class="gm-forest-depth" aria-hidden="true"></div>
   <div class="gm-mist-band" aria-hidden="true"></div>
@@ -3641,7 +3661,7 @@ html.gm-skip-intro .gm-startup-splash{
      FOOTER
 ====================================================== -->
 <footer>
-  <p>Built with ❤️ &amp; <strong>Gemini Multimodal Vision + TensorFlow.js &amp; SQLite</strong> — <strong>v3.3.0</strong> (<a href="javascript:window.location.reload(true);" style="color:var(--bio);text-decoration:underline;">Refresh Build</a>)</p>
+  <p>Built with ❤️ &amp; <strong>Gemini Multimodal Vision + TensorFlow.js &amp; SQLite</strong> — <strong>v3.3.1</strong> (<a href="javascript:window.location.reload(true);" style="color:var(--bio);text-decoration:underline;">Refresh Build</a>)</p>
 </footer>
 
 </div><!-- /app -->
@@ -3653,7 +3673,7 @@ html.gm-skip-intro .gm-startup-splash{
 /* ============================================================
    CACHE-BUSTING BUILD ENFORCER & VERSION CHECK
 ============================================================ */
-const GREENMIND_APP_BUILD = '3.3.0';
+const GREENMIND_APP_BUILD = '3.3.1';
 (function enforceBuildVersion(){
   try {
     const params = new URLSearchParams(window.location.search);
@@ -7744,14 +7764,12 @@ function startAnimeEnvironmentCanvas(isReducedMotion){
 
     ctx.clearRect(0, 0, w, h);
 
-    // 1. Deep forest canopy -> glowing emerald horizon sky
-    const skyGrad = ctx.createLinearGradient(0, 0, 0, waterY + 2);
-    skyGrad.addColorStop(0, '#010804');
-    skyGrad.addColorStop(0.55, '#041e0e');
-    skyGrad.addColorStop(0.86, '#0b3d1e');
-    skyGrad.addColorStop(1, '#1d7a3c');
-    ctx.fillStyle = skyGrad;
-    ctx.fillRect(0, 0, w, waterY + 2);
+    // 1. Subtle edge vignette framing the painted anime forest backdrop
+    const edgeVig = ctx.createRadialGradient(w * 0.5, h * 0.52, Math.min(w, h) * 0.25, w * 0.5, h * 0.5, Math.max(w, h) * 0.78);
+    edgeVig.addColorStop(0, 'rgba(2,14,6,0)');
+    edgeVig.addColorStop(1, 'rgba(1,6,3,0.42)');
+    ctx.fillStyle = edgeVig;
+    ctx.fillRect(0, 0, w, h);
 
     // 2. Volumetric emerald god-rays from upper forest gap
     ctx.save();
@@ -7759,8 +7777,8 @@ function startAnimeEnvironmentCanvas(isReducedMotion){
       const rx = w * (0.34 + r * 0.11);
       const sway = isReducedMotion ? 0 : Math.sin(t * 0.45 + r) * 18;
       const beam = ctx.createLinearGradient(rx, 0, rx + sway, waterY);
-      beam.addColorStop(0, 'rgba(134,239,172,0.09)');
-      beam.addColorStop(0.65, 'rgba(74,222,128,0.05)');
+      beam.addColorStop(0, 'rgba(134,239,172,0.08)');
+      beam.addColorStop(0.65, 'rgba(74,222,128,0.04)');
       beam.addColorStop(1, 'rgba(167,243,208,0)');
       ctx.fillStyle = beam;
       ctx.beginPath();
@@ -7773,41 +7791,24 @@ function startAnimeEnvironmentCanvas(isReducedMotion){
     }
     ctx.restore();
 
-    // 3. Radiant anime horizon bloom centered behind island
-    const horGlow = ctx.createRadialGradient(w * 0.5, waterY, 8, w * 0.5, waterY, Math.min(w * 0.55, 420));
-    horGlow.addColorStop(0, 'rgba(209,250,229,0.58)');
-    horGlow.addColorStop(0.28, 'rgba(88,244,59,0.28)');
-    horGlow.addColorStop(0.7, 'rgba(22,163,74,0.08)');
+    // 3. Soft horizon shimmer overlay aligned with painted lake gleam
+    const horGlow = ctx.createRadialGradient(w * 0.5, waterY, 6, w * 0.5, waterY, Math.min(w * 0.45, 360));
+    horGlow.addColorStop(0, 'rgba(209,250,229,0.28)');
+    horGlow.addColorStop(0.35, 'rgba(88,244,59,0.14)');
     horGlow.addColorStop(1, 'rgba(2,12,6,0)');
     ctx.fillStyle = horGlow;
-    ctx.fillRect(0, waterY - 220, w, 240);
+    ctx.fillRect(0, waterY - 140, w, 180);
 
-    // 4. Crisp emerald horizon line
-    const lineGrad = ctx.createLinearGradient(w * 0.12, waterY, w * 0.88, waterY);
-    lineGrad.addColorStop(0, 'rgba(74,222,128,0)');
-    lineGrad.addColorStop(0.5, 'rgba(220,252,231,0.72)');
-    lineGrad.addColorStop(1, 'rgba(74,222,128,0)');
-    ctx.fillStyle = lineGrad;
-    ctx.fillRect(w * 0.1, waterY - 1, w * 0.8, 2);
-
-    // 5. Realistic reflective anime water surface (y >= waterY)
-    const waterGrad = ctx.createLinearGradient(0, waterY, 0, h);
-    waterGrad.addColorStop(0, '#072a15');
-    waterGrad.addColorStop(0.35, '#03170b');
-    waterGrad.addColorStop(1, '#010703');
-    ctx.fillStyle = waterGrad;
-    ctx.fillRect(0, waterY, w, h - waterY);
-
-    // Shimmering vertical reflection column & horizontal wave glints
-    const rows = 42;
+    // 4. Translucent dynamic horizontal wave glints over painted reflective water
+    const rows = 28;
     for(let row = 0; row < rows; row++){
       const p = row / rows;
       const y = waterY + p * (h - waterY);
-      const waveOffset = isReducedMotion ? 0 : Math.sin(t * 2.1 + row * 0.72) * (6 + p * 18);
-      const bandW = Math.min(w * 0.7, (110 + p * 260) + Math.sin(row * 1.4 + t) * 28);
-      const alpha = (1 - p * 0.75) * (0.22 + 0.14 * Math.sin(t * 2.7 + row));
-      ctx.fillStyle = row % 3 === 0 ? `rgba(187,247,208,${alpha.toFixed(3)})` : `rgba(74,222,128,${(alpha * 0.8).toFixed(3)})`;
-      ctx.fillRect((w * 0.5) - bandW * 0.5 + waveOffset, y, bandW, 1.3 + p * 1.4);
+      const waveOffset = isReducedMotion ? 0 : Math.sin(t * 2.1 + row * 0.72) * (6 + p * 16);
+      const bandW = Math.min(w * 0.58, (90 + p * 220) + Math.sin(row * 1.4 + t) * 24);
+      const alpha = (1 - p * 0.78) * (0.14 + 0.09 * Math.sin(t * 2.7 + row));
+      ctx.fillStyle = row % 3 === 0 ? `rgba(187,247,208,${alpha.toFixed(3)})` : `rgba(74,222,128,${(alpha * 0.75).toFixed(3)})`;
+      ctx.fillRect((w * 0.5) - bandW * 0.5 + waveOffset, y, bandW, 1.1 + p * 1.2);
     }
 
     // 6. Expanding elliptical ripples from island emergence
