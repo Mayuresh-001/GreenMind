@@ -1013,6 +1013,258 @@ video.mirrored, canvas.mirrored{
 .h-delete-btn:hover{background:#fee2e2;color:#b91c1c;border-color:#fecaca}
 
 /* =========================================================
+   HISTORICAL SCAN REPORTS: SEARCH, PAGINATION, FULLSCREEN & PRINT
+========================================================= */
+.history-search-row{
+  display:flex;align-items:center;gap:.5rem;margin-bottom:.75rem;flex-wrap:wrap;
+}
+.history-search-wrap{
+  position:relative;flex:1;min-width:220px;
+}
+.history-search-input{
+  width:100%;padding:.52rem 2.1rem .52rem .85rem;
+  border:1px solid var(--border);border-radius:var(--r-sm);
+  background:var(--surface);color:var(--ink);
+  font-family:var(--font-body);font-size:.82rem;
+  transition:border-color .15s, box-shadow .15s;
+}
+.history-search-input:focus{
+  outline:none;border-color:var(--bio);box-shadow:0 0 0 3px var(--bio-glow);
+}
+.history-search-clear{
+  position:absolute;right:.45rem;top:50%;transform:translateY(-50%);
+  background:none;border:none;color:var(--ink-soft);cursor:pointer;font-size:.85rem;padding:.2rem;
+}
+.h-item.clickable{
+  cursor:pointer;
+  transition:border-color .16s ease, box-shadow .16s ease, transform .16s ease;
+}
+.h-item.clickable:hover,
+.h-item.clickable:focus-visible{
+  border-color:var(--bio);
+  box-shadow:0 4px 14px var(--bio-glow);
+  transform:translateY(-1px);
+  outline:none;
+}
+.h-open-pill{
+  font-size:.69rem;font-weight:700;color:var(--bio);
+  background:var(--bio-light);border:1px solid rgba(45,122,45,.2);
+  padding:.2rem .55rem;border-radius:999px;flex-shrink:0;white-space:nowrap;
+}
+.history-pagination{
+  display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;
+  margin-top:.75rem;padding:.55rem .8rem;
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);
+  font-size:.78rem;color:var(--ink-soft);
+}
+.history-list{
+  max-height:540px;
+}
+
+/* Full-Screen Historical Report View */
+.scan-report-page{
+  display:none;
+  position:relative;
+  z-index:20;
+  width:100%;
+  min-height:100vh;
+  background:var(--cream);
+  padding:1.25rem clamp(.9rem, 3vw, 2.25rem) 4rem;
+}
+.scan-report-page.active{
+  display:block;
+  animation:fadeUp .28s var(--ease) both;
+}
+.report-shell{
+  max-width:1340px;
+  margin:0 auto;
+}
+.report-topbar{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-top:4px solid var(--bio);
+  border-radius:var(--r-lg);
+  padding:1rem 1.25rem;
+  box-shadow:0 4px 18px var(--shadow);
+  display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;
+  margin-bottom:1.25rem;
+}
+.report-title-block{
+  display:flex;align-items:center;gap:.85rem;flex-wrap:wrap;min-width:0;
+}
+.report-back-btn{
+  background:var(--bio);color:#fff;border:1px solid var(--bio);
+  border-radius:var(--r-sm);padding:.5rem .95rem;font-family:var(--font-head);
+  font-size:.82rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:.35rem;
+  transition:background .15s;
+}
+.report-back-btn:hover{background:#236823}
+.report-id-pill{
+  font-family:monospace;font-size:.8rem;font-weight:700;
+  background:var(--cream);border:1px solid var(--border);color:var(--ink);
+  padding:.22rem .6rem;border-radius:999px;
+}
+.report-heading{
+  font-family:var(--font-head);font-size:clamp(1.15rem, 2.4vw, 1.55rem);
+  font-weight:800;color:var(--ink);letter-spacing:-.02em;line-height:1.15;
+}
+.report-actions-bar{
+  display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;
+}
+.report-action-btn{
+  background:var(--surface);border:1px solid var(--border);color:var(--ink);
+  border-radius:var(--r-sm);padding:.44rem .78rem;font-family:var(--font-body);
+  font-size:.76rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:.32rem;
+  transition:all .15s ease;
+}
+.report-action-btn:hover:not(:disabled){
+  border-color:var(--bio);color:var(--bio);background:var(--bio-light);
+}
+.report-action-btn.primary{
+  background:var(--bio);border-color:var(--bio);color:#fff;
+}
+.report-action-btn.primary:hover:not(:disabled){
+  background:#236823;color:#fff;
+}
+.report-action-btn:disabled{
+  opacity:.5;cursor:not-allowed;
+}
+.report-layout{
+  display:grid;
+  grid-template-columns:minmax(290px, 410px) minmax(0, 1fr);
+  gap:1.25rem;
+  align-items:start;
+}
+.report-media-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);
+  padding:1rem;box-shadow:0 4px 16px var(--shadow);
+  position:sticky;top:1rem;
+}
+.report-image-frame{
+  width:100%;min-height:240px;max-height:480px;border-radius:var(--r-md);
+  background:var(--cream);border:1px solid var(--border);overflow:hidden;
+  display:flex;align-items:center;justify-content:center;position:relative;
+}
+.report-image-frame img{
+  width:100%;max-height:480px;object-fit:contain;display:block;cursor:zoom-in;
+}
+.report-image-missing{
+  padding:2.5rem 1rem;text-align:center;color:var(--ink-soft);font-size:.82rem;line-height:1.5;
+}
+.report-media-meta{
+  display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap;
+  margin-top:.75rem;font-size:.74rem;color:var(--ink-soft);
+}
+.report-media-actions{
+  display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.75rem;
+}
+.report-sections-col{
+  display:flex;flex-direction:column;gap:1.1rem;min-width:0;
+}
+.report-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);
+  padding:1.15rem 1.3rem;box-shadow:0 3px 14px var(--shadow);
+}
+.report-sec-head{
+  display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;
+  padding-bottom:.65rem;margin-bottom:.9rem;border-bottom:1px solid var(--border);
+}
+.report-sec-head h3{
+  font-family:var(--font-head);font-size:.96rem;font-weight:800;color:var(--bio);
+  letter-spacing:.01em;display:flex;align-items:center;gap:.45rem;
+}
+.report-kv-grid{
+  display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:.7rem;
+}
+.report-kv{
+  background:var(--paper);border:1px solid var(--border);border-radius:var(--r-sm);padding:.68rem .82rem;
+}
+.report-kv-lbl{
+  font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);margin-bottom:.22rem;
+}
+.report-kv-val{
+  font-size:.86rem;font-weight:600;color:var(--ink);word-break:break-word;line-height:1.4;
+}
+.report-table{
+  width:100%;border-collapse:collapse;font-size:.8rem;margin-top:.5rem;
+}
+.report-table th,.report-table td{
+  text-align:left;padding:.55rem .65rem;border-bottom:1px solid var(--border);vertical-align:top;
+}
+.report-table th{
+  font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);background:var(--paper);
+}
+.report-badge-verify{
+  display:inline-flex;align-items:center;gap:.35rem;font-size:.76rem;font-weight:700;
+  padding:.26rem .65rem;border-radius:999px;background:#fef3c7;color:#92400e;border:1px solid #fde68a;
+}
+.report-badge-ok{
+  display:inline-flex;align-items:center;gap:.35rem;font-size:.76rem;font-weight:700;
+  padding:.26rem .65rem;border-radius:999px;background:var(--bio-light);color:var(--bio);border:1px solid rgba(45,122,45,.25);
+}
+.report-badge-new{
+  display:inline-flex;align-items:center;gap:.3rem;font-size:.68rem;font-weight:800;
+  padding:.16rem .52rem;border-radius:999px;background:#dbeafe;color:#1d4ed8;border:1px solid #bfdbfe;
+  text-transform:uppercase;
+}
+.report-json-pre{
+  background:#111827;color:#d1fae5;border-radius:var(--r-sm);padding:.9rem 1rem;
+  font-family:monospace;font-size:.75rem;line-height:1.45;overflow-x:auto;max-height:420px;overflow-y:auto;
+}
+.reclassify-drawer{
+  background:#f0fdf4;border:1px solid #bbf7d0;border-radius:var(--r-md);
+  padding:1rem;margin-top:.85rem;display:none;
+}
+.reclassify-drawer.open{display:block}
+.reclassify-form-grid{
+  display:grid;grid-template-columns:repeat(auto-fit, minmax(190px, 1fr));gap:.65rem;margin:.65rem 0;
+}
+.reclassify-form-grid label{
+  display:flex;flex-direction:column;gap:.25rem;font-size:.72rem;font-weight:700;color:var(--ink-mid);
+}
+.reclassify-form-grid input,.reclassify-form-grid select,.reclassify-form-grid textarea{
+  padding:.48rem .65rem;border:1px solid var(--border);border-radius:var(--r-sm);
+  font-family:var(--font-body);font-size:.8rem;background:#fff;color:var(--ink);
+}
+/* Full-Screen Image Zoom Lightbox Modal */
+.report-img-modal{
+  position:fixed;inset:0;z-index:10000;background:rgba(10,16,12,0.92);
+  display:none;flex-direction:column;padding:1rem;
+}
+.report-img-modal.open{display:flex}
+.report-img-modal-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;
+  color:#fff;padding:.45rem .65rem;background:rgba(255,255,255,0.08);border-radius:var(--r-sm);
+}
+.report-img-modal-stage{
+  flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;padding:1rem;
+}
+.report-img-modal-stage img{
+  max-width:none;border-radius:var(--r-sm);box-shadow:0 12px 40px rgba(0,0,0,0.65);
+  transition:transform .16s ease;transform-origin:center center;
+}
+@media(max-width:900px){
+  .report-layout{grid-template-columns:1fr}
+  .report-media-card{position:static}
+}
+@media print{
+  body{background:#fff !important;color:#000 !important}
+  body::before,#gmStartupSplash,#authScreen,#mainApp,#reportImageModal,#googleModalOverlay,#googleConfigOverlay,
+  .report-topbar .report-actions-bar,.report-back-btn,.report-media-actions,.reclassify-drawer,.no-print{
+    display:none !important;
+  }
+  .scan-report-page,.scan-report-page.active{
+    display:block !important;position:static !important;padding:0 !important;background:#fff !important;min-height:auto !important;
+  }
+  .report-layout{display:block !important}
+  .report-media-card{position:static !important;box-shadow:none !important;margin-bottom:1rem;page-break-inside:avoid}
+  .report-image-frame{max-height:320px !important}
+  .report-image-frame img{max-height:320px !important}
+  .report-card{box-shadow:none !important;border:1px solid #ccc !important;page-break-inside:avoid;margin-bottom:.85rem}
+  .report-json-pre{max-height:none !important;white-space:pre-wrap;word-break:break-word;background:#f8fafc !important;color:#111 !important;border:1px solid #cbd5e1}
+}
+
+/* =========================================================
    ATTRIBUTE 4: DATA SLICING & FILTER TOOLBAR
 ========================================================= */
 .filter-toolbar{
@@ -3629,7 +3881,7 @@ html.gm-skip-intro .gm-startup-splash{
     </div>
   </div>
 
-  <!-- Feature 1: Explicit 3-Way Source Slicing Toolbar -->
+  <!-- Feature 1: Explicit 3-Way Source Slicing & Search Toolbar -->
   <div class="history-filter-bar">
     <div class="history-filter-pills" id="historyFilterPills">
       <button class="h-filter-btn active" data-scope="all" onclick="setHistoryScope('all')">
@@ -3651,20 +3903,58 @@ html.gm-skip-intro .gm-startup-splash{
     </div>
   </div>
 
+  <div class="history-search-row">
+    <div class="history-search-wrap">
+      <input type="search" id="historySearchInput" class="history-search-input" placeholder="🔍 Search by Record ID (e.g. GM-1001), object name, category, material, or date (YYYY-MM-DD)…" oninput="setHistorySearch(this.value)"/>
+      <button type="button" class="history-search-clear" id="historySearchClearBtn" onclick="clearHistorySearch()" title="Clear search" style="display:none">✕</button>
+    </div>
+  </div>
+
   <div class="history-empty" id="histEmpty">
     <p>No scans yet — scan an item or click <strong>✨ Load Demo Data</strong> to populate sample telemetry for export!</p>
   </div>
   <div class="history-list" id="histList"></div>
+  <div class="history-pagination" id="historyPagination" style="display:none"></div>
 </div>
 
 <!-- ======================================================
      FOOTER
 ====================================================== -->
 <footer>
-  <p>Built with ❤️ &amp; <strong>Gemini Multimodal Vision + TensorFlow.js &amp; SQLite</strong> — <strong>v3.3.1</strong> (<a href="javascript:window.location.reload(true);" style="color:var(--bio);text-decoration:underline;">Refresh Build</a>)</p>
+  <p>Built with ❤️ &amp; <strong>Gemini Multimodal Vision + TensorFlow.js &amp; SQLite</strong> — <strong>v3.4.0</strong> (<a href="javascript:window.location.reload(true);" style="color:var(--bio);text-decoration:underline;">Refresh Build</a>)</p>
 </footer>
 
 </div><!-- /app -->
+
+<!-- ======================================================
+     FULL-SCREEN HISTORICAL SCAN REPORT VIEW
+====================================================== -->
+<section class="scan-report-page" id="scanReportPage" aria-label="Historical Scan Report">
+  <div class="report-shell" id="scanReportContainer">
+    <div style="padding:2rem;text-align:center;color:var(--ink-soft)">Loading scan report…</div>
+  </div>
+</section>
+
+<!-- FULL-SCREEN ORIGINAL IMAGE ZOOM MODAL -->
+<div class="report-img-modal" id="reportImageModal" onclick="if(event.target===this) closeReportImageZoom()">
+  <div class="report-img-modal-bar">
+    <div style="display:flex;align-items:center;gap:.6rem;flex-wrap:wrap">
+      <strong id="reportZoomTitle">Original Captured Image</strong>
+      <span id="reportZoomDims" style="font-size:.76rem;opacity:.8"></span>
+    </div>
+    <div style="display:flex;align-items:center;gap:.45rem;flex-wrap:wrap">
+      <button type="button" class="report-action-btn" onclick="adjustReportZoom(-0.25)">➖ Zoom Out</button>
+      <span id="reportZoomPct" style="font-size:.78rem;font-weight:700;min-width:48px;text-align:center">100%</span>
+      <button type="button" class="report-action-btn" onclick="adjustReportZoom(0.25)">➕ Zoom In</button>
+      <button type="button" class="report-action-btn" onclick="adjustReportZoom(0, true)">↺ Reset</button>
+      <button type="button" class="report-action-btn primary" onclick="downloadReportImage()">📥 Download Image</button>
+      <button type="button" class="report-action-btn" onclick="closeReportImageZoom()">✕ Close</button>
+    </div>
+  </div>
+  <div class="report-img-modal-stage">
+    <img id="reportZoomImg" src="" alt="Original scan high resolution preview"/>
+  </div>
+</div>
 
 <!-- ======================================================
      WEB AUDIO — tiny beep synthesiser (no file needed)
@@ -3673,7 +3963,7 @@ html.gm-skip-intro .gm-startup-splash{
 /* ============================================================
    CACHE-BUSTING BUILD ENFORCER & VERSION CHECK
 ============================================================ */
-const GREENMIND_APP_BUILD = '3.3.1';
+const GREENMIND_APP_BUILD = '3.4.0';
 (function enforceBuildVersion(){
   try {
     const params = new URLSearchParams(window.location.search);
@@ -5890,6 +6180,7 @@ async function runLiveInference(isContinuous = false){
     const quality = analyzeImageQuality(predInput);
     const result = await analyzeVisionWaste(predInput, quality, { loaderId: 'loaderLive' });
     result.thumbUrl = sourceToResizedDataUrl(predInput, 220);
+    result.highResDataUrl = sourceToResizedDataUrl(predInput, 1280, 0.88);
 
     // Update Live HUD overlay badge on video
     const hud = document.getElementById('liveHud');
@@ -6061,6 +6352,7 @@ async function snapCapture(){
     // Save full-res for Save Photo button, compressed thumbnail for storage
     lastCapturedDataUrl = cv.toDataURL('image/jpeg', 0.92);
     result.thumbUrl = sourceToResizedDataUrl(cv, 220) || lastCapturedDataUrl;
+    result.highResDataUrl = sourceToResizedDataUrl(cv, 1280, 0.88) || lastCapturedDataUrl;
 
     showResult('resSnap', result);
   }catch(e){
@@ -6323,6 +6615,7 @@ async function upClassify(){
   try{
     const result = await analyzeVisionWaste(tempCv, quality, { loaderId: 'loaderUp', rawDataUrl: _lastUploadedImageRef || '' });
     result.thumbUrl = sourceToResizedDataUrl(tempCv, 220) || p.src;
+    result.highResDataUrl = sourceToResizedDataUrl(tempCv, 1280, 0.88) || p.src;
     showResult('resUp', result);
   }catch(e){ alert('Error: '+e.message); console.error(e); }
   finally{ document.getElementById('loaderUp').classList.remove('on'); }
@@ -6357,7 +6650,13 @@ let history = [];
 let activeFilterMaterial = 'all';
 let activeFilterConfidence = 0; // Default 0% so uncertain/low-conf scans are never hidden silently
 let activeFilterScope = 'all';  // 'all', 'real_only', 'demo_only'
+let activeHistorySearch = '';
+let currentHistoryPage = 1;
+const HISTORY_PAGE_SIZE = 20;
 let activeTrendGranularity = 'daily';
+let activeReportRecord = null;
+let _lastDashboardScrollY = 0;
+let _reportZoomScale = 1;
 
 function getServerSessionToken(){
   return sessionStorage.getItem('gm_server_token') || (currentPortalUser && currentPortalUser.serverToken) || '';
@@ -6388,16 +6687,27 @@ async function syncScanToServer(rec){
   const token = getServerSessionToken();
   if(!token || !rec) return;
   try {
+    const payload = { ...rec };
+    if(rec._pendingHighRes){
+      payload.thumbUrl = rec._pendingHighRes;
+    }
+    delete payload._pendingHighRes;
     const resp = await fetch('/api/scans', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-Session-Token': token },
-      body: JSON.stringify(rec)
+      body: JSON.stringify(payload)
     });
     if(resp.ok){
       const data = await resp.json();
+      delete rec._pendingHighRes;
       if(data.image_path){
         rec.thumbUrl = data.image_path;
+        rec.image_available = true;
         saveUserPortalData();
+        if(activeReportRecord && activeReportRecord.scanId === rec.scanId){
+          activeReportRecord = { ...rec };
+          renderScanReport(activeReportRecord);
+        }
       }
     }
   } catch(e){}
@@ -6463,12 +6773,17 @@ function loadUserPortalData(user){
 function saveUserPortalData(){
   if(!currentPortalUser) return;
   const key = getPortalStorageKey(currentPortalUser);
+  const serializable = history.map(h => {
+    const copy = { ...h };
+    delete copy._pendingHighRes;
+    return copy;
+  });
   try {
-    localStorage.setItem(key, JSON.stringify(history));
+    localStorage.setItem(key, JSON.stringify(serializable));
   } catch(e){
     // If localStorage quota is tight due to older un-compressed images, strip heavy inline thumbs > 40KB and retry
     try {
-      const compact = history.map(h => ({
+      const compact = serializable.map(h => ({
         ...h,
         thumbUrl: (h.thumbUrl && h.thumbUrl.length > 45000 && h.thumbUrl.startsWith('data:')) ? null : h.thumbUrl
       }));
@@ -6561,6 +6876,8 @@ function addHistory(r, qualityStatus = 'Verified'){
     recommended_disposal: r.recommended_disposal || 'Verify material before disposal.',
     visual_evidence: r.visual_evidence || '',
     uncertainty_note: r.uncertainty_note || null,
+    model_used: r.model_used || null,
+    sdk: r.sdk || null,
     research: null,
     emoji: r.emoji,
     conf: r.conf,
@@ -6569,7 +6886,8 @@ function addHistory(r, qualityStatus = 'Verified'){
     qualityStatus: qualityStatus,
     isDemo: false,
     time: time,
-    thumbUrl: r.thumbUrl || null
+    thumbUrl: r.thumbUrl || null,
+    _pendingHighRes: r.highResDataUrl || null
   };
 
   history.unshift(rec);
@@ -6587,11 +6905,31 @@ function refreshAllDatasetViews(){
   renderAnalyticsCharts(filtered);
 }
 
+function setHistorySearch(val){
+  activeHistorySearch = String(val || '').trim();
+  currentHistoryPage = 1;
+  const clr = document.getElementById('historySearchClearBtn');
+  if(clr) clr.style.display = activeHistorySearch ? '' : 'none';
+  refreshAllDatasetViews();
+}
+
+function clearHistorySearch(){
+  const inp = document.getElementById('historySearchInput');
+  if(inp) inp.value = '';
+  setHistorySearch('');
+}
+
+function goToHistoryPage(pageNum){
+  currentHistoryPage = Math.max(1, parseInt(pageNum, 10) || 1);
+  renderHistory(getFilteredHistory());
+}
+
 function renderHistory(recordsToRender = null){
   const records = recordsToRender || getFilteredHistory();
   const list  = document.getElementById('histList');
   const empty = document.getElementById('histEmpty');
   const badge = document.getElementById('recordCountBadge');
+  const pagEl = document.getElementById('historyPagination');
 
   const scopeRecords = history.filter(h => {
     const isReal = (h.record_type === 'REAL' || !h.isDemo);
@@ -6613,12 +6951,19 @@ function renderHistory(recordsToRender = null){
   if(records.length === 0){
     empty.style.display = '';
     list.innerHTML = '';
+    if(pagEl) pagEl.style.display = 'none';
     return;
   }
   empty.style.display = 'none';
-  list.innerHTML = records.slice(0, 50).map(h => {
+
+  const totalPages = Math.max(1, Math.ceil(records.length / HISTORY_PAGE_SIZE));
+  if(currentHistoryPage > totalPages) currentHistoryPage = totalPages;
+  const startIdx = (currentHistoryPage - 1) * HISTORY_PAGE_SIZE;
+  const pageRecords = records.slice(startIdx, startIdx + HISTORY_PAGE_SIZE);
+
+  list.innerHTML = pageRecords.map(h => {
     const thumbHtml = h.thumbUrl
-      ? `<img src="${escapeHtml(h.thumbUrl)}" alt="Photo" style="width:100%;height:100%;object-fit:cover;border-radius:var(--r-sm);"/>`
+      ? `<img src="${escapeHtml(h.thumbUrl)}" alt="${escapeHtml(h.object_name || 'Scan')}" loading="lazy" onerror="this.parentElement.innerHTML='${escapeHtml(h.emoji || '📦')}'" style="width:100%;height:100%;object-fit:cover;border-radius:var(--r-sm);"/>`
       : escapeHtml(h.emoji || '📦');
     const weightDisplay = (typeof h.weightKg === 'number' && !isNaN(h.weightKg))
       ? (h.weightKg * 1000).toFixed(0) + 'g'
@@ -6630,6 +6975,9 @@ function renderHistory(recordsToRender = null){
     const qualityTag = (h.qualityStatus && h.qualityStatus !== 'Verified')
       ? `<span class="h-quality-tag">${escapeHtml(h.qualityStatus)}</span>`
       : '';
+    const reclassTag = h.user_reclassification
+      ? `<span class="h-quality-tag" style="background:#dbeafe;color:#1d4ed8">✏️ Reclassified</span>`
+      : '';
     const tierVal = (h.tier || h.confidence_tier || '').toLowerCase();
     const hasNumericConf = (typeof h.conf === 'number' && !isNaN(h.conf)) || (typeof h.conf === 'string' && h.conf.trim() !== '' && !isNaN(Number(h.conf)));
     const confDetail = hasNumericConf
@@ -6639,27 +6987,51 @@ function renderHistory(recordsToRender = null){
       ? `${escapeHtml(h.conf)}%`
       : (tierVal === 'high' ? 'Qualitative' : (tierVal === 'medium' ? 'Verify' : 'Uncertain'));
     const displayTime = h.time || (h.timestamp ? new Date(h.timestamp).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) : '');
+    const safeId = escapeHtml(h.scanId);
 
     return `
-      <div class="h-item ${escapeHtml(h.type || 'unknown')}">
+      <div class="h-item clickable ${escapeHtml(h.type || 'unknown')}" role="button" tabindex="0" data-scan-id="${safeId}" onclick="openScanReport('${safeId}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openScanReport('${safeId}');}" title="Open complete historical scan report for ${safeId}">
         <div class="h-thumb">${thumbHtml}</div>
         <div class="h-info">
           <div class="h-label">
-            <span style="font-family:monospace;font-size:.78rem;opacity:.7">${escapeHtml(h.scanId)}</span> · ${escapeHtml(h.object_name || h.label)}
-            ${sourceTag}${qualityTag}
+            <span style="font-family:monospace;font-size:.78rem;opacity:.75">${safeId}</span> · ${escapeHtml(h.object_name || h.label)}
+            ${sourceTag}${qualityTag}${reclassTag}
           </div>
           <div class="h-detail">${escapeHtml(h.primary_material || h.material)} · ${escapeHtml(weightDisplay)} · ${confDetail} · ${escapeHtml(displayTime)}</div>
         </div>
         <span class="h-badge">${confBadge}</span>
-        <button type="button" class="h-delete-btn" onclick="deleteScanRecord('${escapeHtml(h.scanId)}')" title="Delete scan &amp; stored image">🗑️</button>
+        <span class="h-open-pill">Report →</span>
+        <button type="button" class="h-delete-btn" onclick="event.stopPropagation(); deleteScanRecord('${safeId}')" title="Delete scan &amp; stored image">🗑️</button>
       </div>`;
   }).join('');
+
+  if(pagEl){
+    if(totalPages > 1){
+      pagEl.style.display = 'flex';
+      pagEl.innerHTML = `
+        <span>Showing <strong>${startIdx + 1}–${Math.min(startIdx + HISTORY_PAGE_SIZE, records.length)}</strong> of <strong>${records.length}</strong> records</span>
+        <div style="display:flex;gap:.35rem;align-items:center">
+          <button type="button" class="btn-sm" onclick="goToHistoryPage(${currentHistoryPage - 1})" ${currentHistoryPage <= 1 ? 'disabled style="opacity:.45;cursor:not-allowed"' : ''}>← Prev</button>
+          <span style="font-weight:700">Page ${currentHistoryPage} / ${totalPages}</span>
+          <button type="button" class="btn-sm" onclick="goToHistoryPage(${currentHistoryPage + 1})" ${currentHistoryPage >= totalPages ? 'disabled style="opacity:.45;cursor:not-allowed"' : ''}>Next →</button>
+        </div>`;
+    } else {
+      pagEl.style.display = 'none';
+      pagEl.innerHTML = '';
+    }
+  }
 }
 
 function deleteScanRecord(scanId){
+  const rec = history.find(h => h.scanId === scanId);
+  const label = rec ? `${scanId} (${rec.object_name || rec.label})` : scanId;
+  if(!confirm(`Permanently delete scan record "${label}" and its stored image? This cannot be undone.`)) return;
   history = history.filter(h => h.scanId !== scanId);
   saveUserPortalData();
   deleteServerScans(`scan_id=${encodeURIComponent(scanId)}`);
+  if(activeReportRecord && activeReportRecord.scanId === scanId){
+    closeScanReport(false);
+  }
   refreshAllDatasetViews();
 }
 
@@ -6700,6 +7072,8 @@ function updateHistoryFilterCounts(){
 }
 
 function clearHistory(){
+  if(history.length === 0) return;
+  if(!confirm(`Clear ALL ${history.length} scan records (including real scans and stored images)? This cannot be undone.`)) return;
   history.length = 0;
   saveUserPortalData();
   deleteServerScans('scope=all');
@@ -6746,7 +7120,29 @@ function applyDataFilters(){
 }
 
 function getFilteredHistory(){
+  const searchQ = (activeHistorySearch || '').toLowerCase();
   return history.filter(h => {
+    // 0. Search filter (Record ID, object name, category, material, date)
+    if(searchQ){
+      const tsStr = String(h.timestamp || '');
+      const localDate = h.timestamp ? new Date(h.timestamp).toLocaleDateString() : '';
+      const haystack = [
+        h.scanId,
+        h.object_name,
+        h.common_name,
+        h.technical_name,
+        h.label,
+        h.type,
+        h.category,
+        h.primary_material,
+        h.secondary_material,
+        h.material,
+        tsStr,
+        localDate
+      ].filter(Boolean).join(' ').toLowerCase();
+      if(!haystack.includes(searchQ)) return false;
+    }
+
     // 1. Confidence filter (when activeFilterConfidence === 0, include 'Uncertain' / null confidence records too!)
     if(activeFilterConfidence > 0){
       const confNum = parseFloat(h.conf);
@@ -6780,6 +7176,13 @@ function resetDataFilters(triggerRefresh = true){
   activeFilterMaterial = 'all';
   activeFilterConfidence = 0;
   activeFilterScope = 'all';
+  activeHistorySearch = '';
+  currentHistoryPage = 1;
+
+  const searchIn = document.getElementById('historySearchInput');
+  if(searchIn) searchIn.value = '';
+  const searchClr = document.getElementById('historySearchClearBtn');
+  if(searchClr) searchClr.style.display = 'none';
 
   const sel = document.getElementById('filterMaterial');
   if(sel) sel.value = 'all';
@@ -6927,6 +7330,727 @@ function exportHistoryJSON(){
   const jsonContent = JSON.stringify(exportPayload, null, 2);
   downloadBlob(jsonContent, `greenmind_waste_telemetry${filterSuffix}_${formatDateFile(new Date())}.json`, 'application/json');
 }
+
+/* ============================================================
+   FULL-SCREEN HISTORICAL SCAN REPORT VIEWER & ACTIONS
+============================================================ */
+function fmtReportVal(val, fallback = 'N/A'){
+  if(val === null || val === undefined) return fallback;
+  const s = String(val).trim();
+  return s === '' ? fallback : s;
+}
+
+function getCategoryDisplayName(cat){
+  const map = {
+    bio: 'Biodegradable Organic Waste',
+    non: 'Non-Biodegradable Synthetic Waste',
+    plastic: 'Synthetic Polymers (Plastic)',
+    paper: 'Paper & Cellulose Fiber',
+    metal: 'Metal & Ferrous/Non-Ferrous',
+    glass: 'Glass & Vitreous Material',
+    textile: 'Textile & Fabric',
+    ewaste: 'Electronic Waste (E-Waste)',
+    hazardous: 'Hazardous / Chemical Waste',
+    mixed: 'Mixed-Material Object',
+    non_waste: 'Non-Waste / Digital / Reference Item',
+    unknown: 'Unknown / Needs Verification'
+  };
+  const key = String(cat || '').toLowerCase();
+  return map[key] || fmtReportVal(cat, 'Uncategorized');
+}
+
+function buildSingleRecordCanonicalExport(rec){
+  return {
+    export_type: 'GreenMind Complete Historical Scan Report',
+    exported_at: new Date().toISOString(),
+    scan_id: rec.scanId,
+    record_type: rec.record_type || (rec.isDemo ? 'DEMO' : 'REAL'),
+    original_stored_record: {
+      scan_id: rec.scanId,
+      object_name: rec.object_name || rec.label,
+      common_name: rec.common_name || null,
+      technical_name: rec.technical_name || null,
+      description: rec.description || null,
+      category: rec.category || rec.type || 'unknown',
+      primary_material: rec.primary_material || rec.material || 'N/A',
+      secondary_material: rec.secondary_material || 'N/A',
+      plastic_code: rec.plastic_code || 'N/A',
+      is_mixed_material: Boolean(rec.is_mixed_material),
+      components: rec.components || [],
+      objects_detected: rec.objects_detected || [],
+      possible_uses: rec.possible_uses || [],
+      confidence: typeof rec.confidence === 'number' ? rec.confidence : (isNaN(parseFloat(rec.conf)) ? null : parseFloat(rec.conf)),
+      confidence_tier: rec.tier || 'uncertain',
+      confidence_explanation: rec.confidence_explanation || null,
+      visual_evidence: rec.visual_evidence || null,
+      uncertainties: rec.uncertainties || [],
+      uncertainty_note: rec.uncertainty_note || null,
+      quality_status: rec.qualityStatus || 'Verified',
+      biodegradability: rec.biodegradability || 'uncertain',
+      recyclable: rec.recyclable || 'unknown',
+      compostable: rec.compostable || 'unknown',
+      reusability: rec.reusability || 'Not Available',
+      recommended_disposal: rec.recommended_disposal || (rec.environmental_analysis && rec.environmental_analysis.recommended_disposal) || 'Not Available',
+      environmental_analysis: rec.environmental_analysis || {},
+      weight_kg: typeof rec.weightKg === 'number' ? rec.weightKg : null,
+      decomp_years: typeof rec.decompYears === 'number' ? rec.decompYears : null,
+      decomp_label: rec.decompLabel || 'Not Available',
+      co2_avoided_kg: typeof rec.co2AvoidedKg === 'number' ? rec.co2AvoidedKg : null,
+      model_used: rec.model_used || null,
+      sdk: rec.sdk || null,
+      image_path: rec.thumbUrl || null,
+      timestamp: rec.timestamp || null,
+      created_at: rec.created_at || null,
+      research: rec.research || null,
+      extra_meta: rec.extra_meta || {}
+    },
+    user_reclassification: rec.user_reclassification || null,
+    reanalysis_comparison: rec.reanalysis_comparison || null
+  };
+}
+
+async function fetchSingleScanReport(scanId){
+  const token = getServerSessionToken();
+  if(!token) return null;
+  try {
+    const resp = await fetch(`/api/scans/${encodeURIComponent(scanId)}`, {
+      headers: { 'X-Session-Token': token }
+    });
+    if(!resp.ok) return { errorStatus: resp.status };
+    const data = await resp.json();
+    if(data.status === 'ok' && data.record) return { record: data.record };
+  } catch(e){}
+  return null;
+}
+
+async function openScanReport(scanId){
+  const localRec = history.find(h => h.scanId === scanId) || null;
+  const appEl = document.getElementById('mainApp');
+  const pageEl = document.getElementById('scanReportPage');
+  const container = document.getElementById('scanReportContainer');
+  if(!pageEl || !container) return;
+
+  _lastDashboardScrollY = window.scrollY || window.pageYOffset || 0;
+  if(appEl) appEl.style.display = 'none';
+  pageEl.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'auto' });
+
+  if(localRec){
+    activeReportRecord = { ...localRec };
+    renderScanReport(activeReportRecord, true);
+  } else {
+    container.innerHTML = `<div class="report-card" style="text-align:center;padding:2.5rem"><div class="spin-ring" style="margin:0 auto .8rem"></div><p>Loading historical scan report <strong>${escapeHtml(scanId)}</strong>…</p></div>`;
+  }
+
+  const fetched = await fetchSingleScanReport(scanId);
+  if(fetched && fetched.record){
+    activeReportRecord = fetched.record;
+    // Update local history entry with authoritative DB fields (without altering original values)
+    const idx = history.findIndex(h => h.scanId === scanId);
+    if(idx !== -1){
+      history[idx] = { ...history[idx], ...fetched.record };
+      saveUserPortalData();
+    }
+    renderScanReport(activeReportRecord, false);
+  } else if(!localRec){
+    container.innerHTML = `
+      <div class="report-topbar">
+        <div class="report-title-block">
+          <button type="button" class="report-back-btn" onclick="closeScanReport()">← Back to Records</button>
+          <h2 class="report-heading">Record Unavailable</h2>
+        </div>
+      </div>
+      <div class="report-card">
+        <p style="color:var(--non);font-weight:700;margin-bottom:.4rem">Could not load record ${escapeHtml(scanId)}.</p>
+        <p style="font-size:.86rem;color:var(--ink-soft)">This record may have been deleted or belongs to a different account.</p>
+      </div>`;
+  } else if(localRec){
+    renderScanReport(activeReportRecord, false);
+  }
+}
+
+function closeScanReport(restoreScroll = true){
+  closeReportImageZoom();
+  const pageEl = document.getElementById('scanReportPage');
+  const appEl = document.getElementById('mainApp');
+  if(pageEl) pageEl.classList.remove('active');
+  if(appEl && currentPortalUser) appEl.style.display = 'block';
+  activeReportRecord = null;
+  if(restoreScroll){
+    window.scrollTo({ top: _lastDashboardScrollY || 0, behavior: 'auto' });
+  }
+}
+
+function renderScanReport(rec, isSyncing = false){
+  const container = document.getElementById('scanReportContainer');
+  if(!container || !rec) return;
+
+  const isReal = (rec.record_type === 'REAL' || !rec.isDemo);
+  const sourceBadge = isReal
+    ? `<span class="h-source-tag real">📸 REAL SCAN</span>`
+    : `<span class="h-source-tag demo">✨ DEMO DATA</span>`;
+  const objName = fmtReportVal(rec.object_name || rec.label, 'Unknown Object');
+  const catCode = fmtReportVal(rec.category || rec.type, 'unknown');
+  const catTitle = getCategoryDisplayName(catCode);
+  const scanDateLocal = rec.timestamp ? new Date(rec.timestamp).toLocaleString() : 'Not Available';
+  const scanDateIso = fmtReportVal(rec.timestamp, 'Not Available');
+  const createdIso = fmtReportVal(rec.created_at, 'Not Available');
+
+  const imgSrc = rec.thumbUrl || '';
+  const hasImgRef = Boolean(imgSrc && (imgSrc.startsWith('/uploads/') || imgSrc.startsWith('data:image/') || imgSrc.startsWith('http')));
+  const imgKnownMissing = (rec.image_available === false && !imgSrc.startsWith('data:image/'));
+
+  const confNum = (typeof rec.confidence === 'number' && !isNaN(rec.confidence))
+    ? rec.confidence
+    : (!isNaN(parseFloat(rec.conf)) ? parseFloat(rec.conf) : null);
+  const confDisplay = confNum !== null ? `${confNum.toFixed(1)}%` : 'N/A (Qualitative assessment only)';
+  const tierRaw = fmtReportVal(rec.tier || rec.confidence_tier, 'uncertain').toLowerCase();
+  const tierLabel = tierRaw === 'high' ? 'High Certainty (Qualitative / Visual)' : (tierRaw === 'medium' ? 'Medium Certainty — Verify Physically' : 'Uncertain / Insufficient Confidence');
+
+  const primMat = fmtReportVal(rec.primary_material || rec.material, 'Not Available');
+  const secMat = fmtReportVal(rec.secondary_material, 'None identified');
+  const pCode = fmtReportVal(rec.plastic_code, 'N/A');
+  const env = rec.environmental_analysis || {};
+  const dispRec = fmtReportVal(rec.recommended_disposal || env.recommended_disposal, 'Not Available — verify local sorting rules.');
+  const envImpact = fmtReportVal(env.environmental_impact, 'Not Available');
+  const envHazards = fmtReportVal(env.potential_hazards, 'None recorded');
+  const envRecycInstr = fmtReportVal(env.recycling_instructions, 'Not Available');
+  const envCarbonNote = fmtReportVal(env.carbon_note, 'Not Available');
+
+  const weightStr = (typeof rec.weightKg === 'number' && !isNaN(rec.weightKg))
+    ? `${(rec.weightKg * 1000).toFixed(0)} g (${rec.weightKg.toFixed(3)} kg est.)`
+    : 'Not Available';
+  const decompStr = (typeof rec.decompYears === 'number' && !isNaN(rec.decompYears))
+    ? `${rec.decompYears} years (${fmtReportVal(rec.decompLabel, 'Estimated')})`
+    : fmtReportVal(rec.decompLabel, 'Not Available');
+  const co2Str = (typeof rec.co2AvoidedKg === 'number' && !isNaN(rec.co2AvoidedKg))
+    ? `+${rec.co2AvoidedKg.toFixed(3)} kg CO₂e`
+    : 'Not Available';
+
+  // Material/biodegradability verification check (Rule: never assume from appearance alone)
+  const matLower = primMat.toLowerCase();
+  const bioRaw = fmtReportVal(rec.biodegradability, 'uncertain').toLowerCase();
+  const needsMatVerification = (
+    matLower === 'n/a' ||
+    matLower.includes('unknown') ||
+    matLower.includes('uncertain') ||
+    matLower.includes('not available') ||
+    bioRaw === 'uncertain' ||
+    tierRaw !== 'high' ||
+    catCode === 'unknown' ||
+    catCode === 'mixed'
+  );
+
+  // Alternative / Sub-detections (Section B)
+  const objs = Array.isArray(rec.objects_detected) ? rec.objects_detected : [];
+  const objsHtml = objs.length > 0
+    ? `<table class="report-table">
+         <thead><tr><th>Detected Label</th><th>Score</th><th>Model Notes / Visual Detail</th></tr></thead>
+         <tbody>${objs.map(o => `
+           <tr>
+             <td><strong>${escapeHtml(fmtReportVal(o.name || o.class || o.label, 'Unspecified'))}</strong></td>
+             <td>${typeof o.confidence === 'number' ? o.confidence.toFixed(1) + '%' : 'N/A (Qualitative)'}</td>
+             <td>${escapeHtml(fmtReportVal(o.notes, '—'))}</td>
+           </tr>`).join('')}
+         </tbody>
+       </table>`
+    : `<p style="font-size:.82rem;color:var(--ink-soft)">No secondary candidate detections stored for this scan.</p>`;
+
+  // Material components (Section B)
+  const comps = Array.isArray(rec.components) ? rec.components : [];
+  const compsHtml = comps.length > 0
+    ? `<table class="report-table">
+         <thead><tr><th>Component</th><th>Material Hypothesis</th><th>Code</th><th>Certainty</th><th>Evidence</th></tr></thead>
+         <tbody>${comps.map(c => `
+           <tr>
+             <td><strong>${escapeHtml(fmtReportVal(c.component_name || c.part, 'Main item'))}</strong></td>
+             <td>${escapeHtml(fmtReportVal(c.material, 'Unknown'))}</td>
+             <td>${escapeHtml(fmtReportVal(c.material_code || c.plastic_code, 'N/A'))}</td>
+             <td>${escapeHtml(fmtReportVal(c.certainty, 'Unverified'))}</td>
+             <td>${escapeHtml(fmtReportVal(c.evidence, 'Visual appearance'))}</td>
+           </tr>`).join('')}
+         </tbody>
+       </table>`
+    : '';
+
+  const uncertaintiesArr = Array.isArray(rec.uncertainties) ? rec.uncertainties : [];
+  const allNotes = [
+    ...(rec.uncertainty_note ? [rec.uncertainty_note] : []),
+    ...uncertaintiesArr.filter(u => u && u !== rec.uncertainty_note)
+  ];
+
+  // Reclassification block (separate from original!)
+  const reclass = rec.user_reclassification;
+  const reclassHtml = reclass
+    ? `<div style="margin-top:.9rem;padding:.85rem 1rem;border-radius:var(--r-md);background:#eff6ff;border:1px solid #bfdbfe;border-left:4px solid #2563eb">
+         <div style="display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;margin-bottom:.4rem">
+           <span class="report-badge-new">✏️ Authorized User Reclassification (Original AI Preserved)</span>
+           <span style="font-size:.72rem;color:var(--ink-soft)">Saved ${escapeHtml(reclass.corrected_at || '')}</span>
+         </div>
+         <div class="report-kv-grid">
+           <div class="report-kv"><div class="report-kv-lbl">Corrected Object</div><div class="report-kv-val">${escapeHtml(fmtReportVal(reclass.corrected_object_name))}</div></div>
+           <div class="report-kv"><div class="report-kv-lbl">Corrected Category</div><div class="report-kv-val">${escapeHtml(getCategoryDisplayName(reclass.corrected_category))}</div></div>
+           <div class="report-kv"><div class="report-kv-lbl">Corrected Material</div><div class="report-kv-val">${escapeHtml(fmtReportVal(reclass.corrected_primary_material))}</div></div>
+           <div class="report-kv"><div class="report-kv-lbl">Biodegradability / Recyclability</div><div class="report-kv-val">${escapeHtml(fmtReportVal(reclass.corrected_biodegradability))} / ${escapeHtml(fmtReportVal(reclass.corrected_recyclable))}</div></div>
+         </div>
+         ${reclass.correction_reason ? `<p style="font-size:.8rem;margin-top:.55rem;color:var(--ink-mid)"><strong>User Note:</strong> ${escapeHtml(reclass.correction_reason)}</p>` : ''}
+       </div>`
+    : '';
+
+  // Re-analysis comparison block (explicit Analyze Again, separate from original!)
+  const rean = rec.reanalysis_comparison;
+  const reanHtml = rean
+    ? `<div style="margin-top:.9rem;padding:.85rem 1rem;border-radius:var(--r-md);background:#f0fdf4;border:1px solid #bbf7d0;border-left:4px solid var(--bio)">
+         <div style="display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;margin-bottom:.4rem">
+           <span class="report-badge-new" style="background:var(--bio-light);color:var(--bio);border-color:rgba(45,122,45,.25)">🔄 Latest Re-Analysis Comparison (Non-Destructive)</span>
+           <span style="font-size:.72rem;color:var(--ink-soft)">Run ${escapeHtml(rean.reanalyzed_at || '')}</span>
+         </div>
+         <div class="report-kv-grid">
+           <div class="report-kv"><div class="report-kv-lbl">New Prediction</div><div class="report-kv-val">${escapeHtml(fmtReportVal(rean.object_name))}</div></div>
+           <div class="report-kv"><div class="report-kv-lbl">Category</div><div class="report-kv-val">${escapeHtml(getCategoryDisplayName(rean.category))}</div></div>
+           <div class="report-kv"><div class="report-kv-lbl">Material Hypothesis</div><div class="report-kv-val">${escapeHtml(fmtReportVal(rean.primary_material))}</div></div>
+           <div class="report-kv"><div class="report-kv-lbl">Engine / Model</div><div class="report-kv-val">${escapeHtml(fmtReportVal(rean.model_used || rean.source, 'Vision AI'))}</div></div>
+         </div>
+         ${rean.visual_evidence ? `<p style="font-size:.8rem;margin-top:.55rem;color:var(--ink-mid)"><strong>New Evidence:</strong> ${escapeHtml(rean.visual_evidence)}</p>` : ''}
+       </div>`
+    : '';
+
+  // Research section (Section E)
+  const res = rec.research;
+  const resSources = res && Array.isArray(res.sources) ? res.sources : [];
+  const resHtml = res
+    ? `<div style="margin-bottom:1rem">
+         <div style="font-size:.78rem;font-weight:800;color:var(--ink-mid);margin-bottom:.45rem">External Knowledge &amp; Reference Sources (Retrieved ${escapeHtml(fmtReportVal(res.retrieved_at, 'N/A'))})</div>
+         ${res.external_facts_summary ? `<div class="research-box-ext" style="margin-bottom:.55rem;font-size:.8rem;line-height:1.5">${escapeHtml(res.external_facts_summary).replace(/\n/g, '<br/>')}</div>` : ''}
+         ${res.ai_analysis_summary ? `<div class="research-box-ai" style="margin-bottom:.55rem;font-size:.8rem;line-height:1.5"><strong>AI Research Note:</strong> ${escapeHtml(res.ai_analysis_summary)}</div>` : ''}
+         ${resSources.length > 0 ? `<div class="research-source-list">${resSources.map(s => `<div class="research-source-item"><a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.title || s.url)}</a><span class="research-source-meta">${escapeHtml(s.website || s.provider || '')}</span></div>`).join('')}</div>` : ''}
+       </div>`
+    : `<p style="font-size:.82rem;color:var(--ink-soft);margin-bottom:.85rem">No external research references were saved for this record.</p>`;
+
+  const canonicalObj = buildSingleRecordCanonicalExport(rec);
+  const canonicalJsonPretty = JSON.stringify(canonicalObj, null, 2);
+
+  container.innerHTML = `
+    <div class="report-topbar">
+      <div class="report-title-block">
+        <button type="button" class="report-back-btn" onclick="closeScanReport()">← Back to Records</button>
+        <span class="report-id-pill">${escapeHtml(rec.scanId)}</span>
+        <h2 class="report-heading">${escapeHtml(objName)}</h2>
+        ${sourceBadge}
+        ${isSyncing ? `<span style="font-size:.74rem;color:var(--ink-soft)">Syncing latest DB record…</span>` : ''}
+      </div>
+      <div class="report-actions-bar">
+        <button type="button" class="report-action-btn" onclick="openReportImageZoom()" ${(!hasImgRef || imgKnownMissing) ? 'disabled title="No saved image available"' : ''}>🔍 View Original Image</button>
+        <button type="button" class="report-action-btn" onclick="downloadReportImage()" ${(!hasImgRef || imgKnownMissing) ? 'disabled title="No saved image available"' : ''}>🖼️ Download Image</button>
+        <button type="button" class="report-action-btn" onclick="downloadReportPDF()">📄 Download PDF Report</button>
+        <button type="button" class="report-action-btn" onclick="printScanReport()">🖨️ Print Report</button>
+        <button type="button" class="report-action-btn" onclick="exportSingleRecordJSON()">📥 Export JSON</button>
+        <button type="button" class="report-action-btn primary" id="btnReportReanalyze" onclick="reanalyzeScanReport()" ${(!hasImgRef || imgKnownMissing) ? 'disabled title="Original image required to re-analyze"' : ''}>🔄 Analyze Again</button>
+        <button type="button" class="report-action-btn" onclick="toggleReclassifyForm()">✏️ Reclassify</button>
+      </div>
+    </div>
+
+    <div id="reportActionBanner" style="display:none;margin-bottom:1rem;padding:.75rem 1rem;border-radius:var(--r-md);font-size:.82rem;font-weight:600"></div>
+
+    <div class="reclassify-drawer" id="reclassifyDrawer">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.35rem">
+        <strong style="font-family:var(--font-head);font-size:.9rem;color:var(--bio)">✏️ Authorized Reclassification (Original Prediction Remains Preserved)</strong>
+        <button type="button" class="btn-sm" onclick="toggleReclassifyForm(false)">Close</button>
+      </div>
+      <p style="font-size:.76rem;color:var(--ink-soft)">Save a manual correction separately alongside original record <code>${escapeHtml(rec.scanId)}</code>.</p>
+      <div class="reclassify-form-grid">
+        <label>Corrected Object Name
+          <input type="text" id="rcObjName" value="${escapeHtml(reclass ? reclass.corrected_object_name : objName)}"/>
+        </label>
+        <label>Corrected Category
+          <select id="rcCategory">
+            ${['bio','plastic','paper','metal','glass','textile','ewaste','hazardous','mixed','non','non_waste','unknown'].map(c => `<option value="${c}" ${(reclass ? reclass.corrected_category : catCode) === c ? 'selected' : ''}>${escapeHtml(getCategoryDisplayName(c))}</option>`).join('')}
+          </select>
+        </label>
+        <label>Corrected Primary Material
+          <input type="text" id="rcMaterial" value="${escapeHtml(reclass ? reclass.corrected_primary_material : primMat)}"/>
+        </label>
+        <label>Biodegradability
+          <select id="rcBio">
+            ${['biodegradable','non_biodegradable','partially_biodegradable','uncertain'].map(b => `<option value="${b}" ${(reclass ? reclass.corrected_biodegradability : bioRaw) === b ? 'selected' : ''}>${escapeHtml(b)}</option>`).join('')}
+          </select>
+        </label>
+        <label>Recyclability
+          <select id="rcRecyclable">
+            ${['yes','conditional','no','unknown'].map(rv => `<option value="${rv}" ${(reclass ? reclass.corrected_recyclable : fmtReportVal(rec.recyclable, 'unknown').toLowerCase()) === rv ? 'selected' : ''}>${escapeHtml(rv)}</option>`).join('')}
+          </select>
+        </label>
+        <label>Reason / Physical Marking Note
+          <input type="text" id="rcReason" placeholder="e.g. Stamped PP #5 on underside" value="${escapeHtml(reclass ? (reclass.correction_reason || '') : '')}"/>
+        </label>
+      </div>
+      <div style="display:flex;gap:.5rem;margin-top:.5rem">
+        <button type="button" class="report-action-btn primary" onclick="submitReclassifyReport()">💾 Save Separate Correction</button>
+        <button type="button" class="report-action-btn" onclick="toggleReclassifyForm(false)">Cancel</button>
+      </div>
+    </div>
+
+    <div class="report-layout">
+      <!-- LEFT STICKY IMAGE CARD -->
+      <div class="report-media-card">
+        <div class="report-image-frame" id="reportImgFrame">
+          ${(hasImgRef && !imgKnownMissing)
+            ? `<img id="reportMainImg" src="${escapeHtml(imgSrc)}" alt="Captured image for ${escapeHtml(rec.scanId)}" onclick="openReportImageZoom()" onload="const d=document.getElementById('reportImgDims'); if(d) d.textContent=this.naturalWidth+' × '+this.naturalHeight+' px';" onerror="this.style.display='none'; const fb=document.getElementById('reportImgFallback'); if(fb) fb.style.display='block';"/>
+               <div id="reportImgFallback" class="report-image-missing" style="display:none">⚠️ <strong>Saved image could not be loaded.</strong><br/>Path: <code>${escapeHtml(imgSrc)}</code></div>`
+            : `<div class="report-image-missing">📷 <strong>Original Image Not Available</strong><br/>No stored photograph is associated with record <code>${escapeHtml(rec.scanId)}</code>.</div>`}
+        </div>
+        <div class="report-media-meta">
+          <span>Source: <code>${escapeHtml(hasImgRef ? (imgSrc.startsWith('data:') ? 'Inline Data URL' : imgSrc) : 'None')}</code></span>
+          <span id="reportImgDims">${(hasImgRef && !imgKnownMissing) ? 'Loading dimensions…' : 'Not Available'}</span>
+        </div>
+        <div class="report-media-actions">
+          <button type="button" class="report-action-btn" style="justify-content:center" onclick="openReportImageZoom()" ${(!hasImgRef || imgKnownMissing) ? 'disabled' : ''}>🔍 Zoom Viewer</button>
+          <button type="button" class="report-action-btn" style="justify-content:center" onclick="downloadReportImage()" ${(!hasImgRef || imgKnownMissing) ? 'disabled' : ''}>📥 Download</button>
+        </div>
+      </div>
+
+      <!-- RIGHT STRUCTURED REPORT SECTIONS A–E -->
+      <div class="report-sections-col">
+
+        <!-- A. SCAN OVERVIEW -->
+        <div class="report-card">
+          <div class="report-sec-head">
+            <h3>A. Scan Overview</h3>
+            ${sourceBadge}
+          </div>
+          <div class="report-kv-grid">
+            <div class="report-kv"><div class="report-kv-lbl">Record ID</div><div class="report-kv-val" style="font-family:monospace">${escapeHtml(rec.scanId)}</div></div>
+            <div class="report-kv"><div class="report-kv-lbl">Detected Object</div><div class="report-kv-val">${escapeHtml(objName)}</div></div>
+            <div class="report-kv"><div class="report-kv-lbl">Predicted Category</div><div class="report-kv-val">${escapeHtml(catTitle)} (<code>${escapeHtml(catCode)}</code>)</div></div>
+            <div class="report-kv"><div class="report-kv-lbl">Scan Date &amp; Time</div><div class="report-kv-val">${escapeHtml(scanDateLocal)}</div></div>
+            <div class="report-kv"><div class="report-kv-lbl">Record Type</div><div class="report-kv-val">${isReal ? 'Real User Scan (REAL)' : 'Pre-Calibrated Sample (DEMO)'}</div></div>
+            <div class="report-kv"><div class="report-kv-lbl">Overall Summary</div><div class="report-kv-val">${escapeHtml(fmtReportVal(rec.technical_name || rec.common_name || rec.label, catTitle))}</div></div>
+          </div>
+        </div>
+
+        <!-- B. AI DETECTION ANALYSIS -->
+        <div class="report-card">
+          <div class="report-sec-head">
+            <h3>B. AI Detection Analysis</h3>
+            <span class="${tierRaw === 'high' ? 'report-badge-ok' : 'report-badge-verify'}">${escapeHtml(tierLabel)}</span>
+          </div>
+          <div class="report-kv-grid">
+            <div class="report-kv"><div class="report-kv-lbl">Original AI Prediction</div><div class="report-kv-val">${escapeHtml(objName)}</div></div>
+            <div class="report-kv"><div class="report-kv-lbl">Primary Material</div><div class="report-kv-val">${escapeHtml(primMat)}</div></div>
+            <div class="report-kv"><div class="report-kv-lbl">Secondary Material</div><div class="report-kv-val">${escapeHtml(secMat)}</div></div>
+            <div class="report-kv"><div class="report-kv-lbl">Stored Confidence Score</div><div class="report-kv-val">${escapeHtml(confDisplay)}</div></div>
+            <div class="report-kv"><div class="report-kv-lbl">Qualitative Certainty</div><div class="report-kv-val">${escapeHtml(tierRaw)}</div></div>
+            <div class="report-kv"><div class="report-kv-lbl">Model &amp; Engine</div><div class="report-kv-val">${escapeHtml(fmtReportVal(rec.model_used, 'Historical / Not Recorded'))}${rec.sdk ? ' (' + escapeHtml(rec.sdk) + ')' : ''}</div></div>
+          </div>
+          ${(rec.description || rec.visual_evidence || rec.confidence_explanation) ? `
+            <div style="margin-top:.85rem;padding:.75rem .9rem;background:var(--paper);border:1px solid var(--border);border-radius:var(--r-sm);font-size:.82rem;line-height:1.5">
+              ${rec.description ? `<p style="margin-bottom:.35rem"><strong>Visual Description:</strong> ${escapeHtml(rec.description)}</p>` : ''}
+              ${rec.visual_evidence && rec.visual_evidence !== rec.description ? `<p style="margin-bottom:.35rem"><strong>Visual Evidence:</strong> ${escapeHtml(rec.visual_evidence)}</p>` : ''}
+              ${rec.confidence_explanation ? `<p><strong>Certainty Explanation:</strong> ${escapeHtml(rec.confidence_explanation)}</p>` : ''}
+            </div>` : ''}
+          <div style="margin-top:.9rem">
+            <div style="font-size:.76rem;font-weight:800;color:var(--ink-mid);margin-bottom:.35rem">Stored Detections &amp; Sub-Objects</div>
+            ${objsHtml}
+          </div>
+          ${compsHtml ? `<div style="margin-top:.9rem"><div style="font-size:.76rem;font-weight:800;color:var(--ink-mid);margin-bottom:.35rem">Component Material Analysis</div>${compsHtml}</div>` : ''}
+          ${allNotes.length > 0 ? `<div class="uncertainty-callout" style="margin-top:.85rem;margin-bottom:0"><strong>⚠️ Recorded Limitations &amp; Uncertainties:</strong><ul style="margin:.35rem 0 0 1.2rem">${allNotes.map(n => `<li>${escapeHtml(n)}</li>`).join('')}</ul></div>` : ''}
+          ${reclassHtml}
+          ${reanHtml}
+        </div>
+
+        <!-- C. ENVIRONMENTAL ASSESSMENT -->
+        <div class="report-card">
+          <div class="report-sec-head">
+            <h3>C. Environmental Assessment</h3>
+            ${needsMatVerification ? `<span class="report-badge-verify">⚠️ Needs Verification</span>` : `<span class="report-badge-ok">✓ Assessment Recorded</span>`}
+          </div>
+          ${needsMatVerification ? `
+            <div class="uncertainty-callout" style="margin-top:0">
+              <strong>Needs Verification:</strong> Visual inspection alone cannot confirm exact chemical composition, resin code, or biodegradability when material identity is unverified or marked <code>${escapeHtml(primMat)}</code> / <code>${escapeHtml(bioRaw)}</code>. Inspect physical recycling stamps before disposal.
+            </div>` : ''}
+          <div class="report-kv-grid">
+            <div class="report-kv"><div class="report-kv-lbl">Biodegradability</div><div class="report-kv-val">${escapeHtml(fmtReportVal(rec.biodegradability, 'uncertain'))}</div></div>
+            <div class="report-kv"><div class="report-kv-lbl">Recyclability</div><div class="report-kv-val">${escapeHtml(fmtReportVal(rec.recyclable, 'unknown'))}</div></div>
+            <div class="report-kv"><div class="report-kv-lbl">Compostability</div><div class="report-kv-val">${escapeHtml(fmtReportVal(rec.compostable, 'unknown'))}</div></div>
+            <div class="report-kv"><div class="report-kv-lbl">Reusability</div><div class="report-kv-val">${escapeHtml(fmtReportVal(rec.reusability, 'Not Available'))}</div></div>
+            <div class="report-kv"><div class="report-kv-lbl">Detected Material &amp; Code</div><div class="report-kv-val">${escapeHtml(primMat)} · Code: ${escapeHtml(pCode)}</div></div>
+            <div class="report-kv"><div class="report-kv-lbl">Recommended Disposal</div><div class="report-kv-val">${escapeHtml(dispRec)}</div></div>
+          </div>
+          <div class="env-detail-grid" style="margin-top:.75rem">
+            <div class="env-detail-item"><div class="env-detail-lbl">Environmental Impact</div><div class="env-detail-val">${escapeHtml(envImpact)}</div></div>
+            <div class="env-detail-item"><div class="env-detail-lbl">Recycling Instructions</div><div class="env-detail-val">${escapeHtml(envRecycInstr)}</div></div>
+            <div class="env-detail-item"><div class="env-detail-lbl">Potential Hazards</div><div class="env-detail-val">${escapeHtml(envHazards)}</div></div>
+            <div class="env-detail-item"><div class="env-detail-lbl">Carbon / Lifecycle Note</div><div class="env-detail-val">${escapeHtml(envCarbonNote)}</div></div>
+          </div>
+        </div>
+
+        <!-- D. MEASUREMENTS AND TECHNICAL DETAILS -->
+        <div class="report-card">
+          <div class="report-sec-head">
+            <h3>D. Measurements &amp; Technical Details</h3>
+          </div>
+          <table class="report-table">
+            <thead><tr><th>Property</th><th>Stored Value / Status</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Estimated Weight</strong></td><td>${escapeHtml(weightStr)}</td></tr>
+              <tr><td><strong>Approximate Decomposition Period</strong></td><td>${escapeHtml(decompStr)}</td></tr>
+              <tr><td><strong>Estimated CO₂e Avoided</strong></td><td>${escapeHtml(co2Str)}</td></tr>
+              <tr><td><strong>Image Quality Pre-Check</strong></td><td>${escapeHtml(fmtReportVal(rec.qualityStatus, 'Not Recorded'))}</td></tr>
+              <tr><td><strong>Capture Timestamp (ISO 8601)</strong></td><td><code>${escapeHtml(scanDateIso)}</code></td></tr>
+              <tr><td><strong>Database Record Created (UTC)</strong></td><td><code>${escapeHtml(createdIso)}</code></td></tr>
+              <tr><td><strong>AI Model / SDK</strong></td><td>${escapeHtml(fmtReportVal(rec.model_used, 'Not Available'))}${rec.sdk ? ' · ' + escapeHtml(rec.sdk) : ''}</td></tr>
+              <tr><td><strong>Image Storage Availability</strong></td><td>${(hasImgRef && !imgKnownMissing) ? 'Available (' + escapeHtml(imgSrc.startsWith('data:') ? 'Inline' : imgSrc) + ')' : 'Not Available'}</td></tr>
+              <tr><td><strong>External Research Mode</strong></td><td>${res ? escapeHtml(fmtReportVal(res.retrieval_mode, 'Retrieved') + ' (' + fmtReportVal(res.gemini_status, 'unknown') + ')') : 'Not Available'}</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- E. COMPLETE ORIGINAL RECORD & EXTERNAL RESEARCH -->
+        <div class="report-card">
+          <div class="report-sec-head">
+            <h3>E. Complete Original Record &amp; Metadata</h3>
+            <span style="font-size:.72rem;color:var(--ink-soft)">Original stored DB data separated from any edits</span>
+          </div>
+          ${resHtml}
+          <details open>
+            <summary style="cursor:pointer;font-weight:800;font-size:.82rem;color:var(--bio);margin-bottom:.55rem">View Structured Original Stored Record (JSON)</summary>
+            <pre class="report-json-pre" id="reportRawJsonPre">${escapeHtml(canonicalJsonPretty)}</pre>
+          </details>
+        </div>
+
+      </div>
+    </div>`;
+}
+
+function showReportActionBanner(msg, kind = 'ok'){
+  const el = document.getElementById('reportActionBanner');
+  if(!el) return;
+  el.style.display = 'block';
+  el.style.background = kind === 'err' ? '#fef2f2' : (kind === 'info' ? '#eff6ff' : '#f0fdf4');
+  el.style.color = kind === 'err' ? '#b91c1c' : (kind === 'info' ? '#1d4ed8' : 'var(--bio)');
+  el.style.border = kind === 'err' ? '1px solid #fecaca' : (kind === 'info' ? '1px solid #bfdbfe' : '1px solid #bbf7d0');
+  el.textContent = msg;
+}
+
+function openReportImageZoom(){
+  if(!activeReportRecord || !activeReportRecord.thumbUrl || activeReportRecord.image_available === false) return;
+  const modal = document.getElementById('reportImageModal');
+  const zImg = document.getElementById('reportZoomImg');
+  const zTitle = document.getElementById('reportZoomTitle');
+  const zDims = document.getElementById('reportZoomDims');
+  if(!modal || !zImg) return;
+  _reportZoomScale = 1;
+  zImg.style.transform = 'scale(1)';
+  zImg.src = activeReportRecord.thumbUrl;
+  zImg.onload = () => {
+    if(zDims) zDims.textContent = `(${zImg.naturalWidth} × ${zImg.naturalHeight} px)`;
+  };
+  if(zTitle) zTitle.textContent = `${activeReportRecord.scanId} — ${activeReportRecord.object_name || activeReportRecord.label}`;
+  const pct = document.getElementById('reportZoomPct');
+  if(pct) pct.textContent = '100%';
+  modal.classList.add('open');
+}
+
+function adjustReportZoom(delta, reset = false){
+  const zImg = document.getElementById('reportZoomImg');
+  const pct = document.getElementById('reportZoomPct');
+  if(!zImg) return;
+  _reportZoomScale = reset ? 1 : Math.min(4, Math.max(0.25, _reportZoomScale + delta));
+  zImg.style.transform = `scale(${_reportZoomScale})`;
+  if(pct) pct.textContent = `${Math.round(_reportZoomScale * 100)}%`;
+}
+
+function closeReportImageZoom(){
+  const modal = document.getElementById('reportImageModal');
+  if(modal) modal.classList.remove('open');
+}
+
+async function downloadReportImage(){
+  if(!activeReportRecord || !activeReportRecord.thumbUrl) return;
+  const safeName = String(activeReportRecord.object_name || 'scan').replace(/[^a-zA-Z0-9_-]+/g, '_').slice(0, 40);
+  try {
+    const resp = await fetch(activeReportRecord.thumbUrl);
+    if(!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const blob = await resp.blob();
+    const ext = blob.type.includes('png') ? 'png' : (blob.type.includes('webp') ? 'webp' : 'jpg');
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${activeReportRecord.scanId}_${safeName}.${ext}`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } catch(e){
+    alert('Could not download the original image: ' + e.message);
+  }
+}
+
+function printScanReport(){
+  if(!activeReportRecord) return;
+  const prevTitle = document.title;
+  document.title = `${activeReportRecord.scanId} - ${activeReportRecord.object_name || 'Scan Report'} | GreenMind`;
+  const detailsEl = document.querySelector('#scanReportContainer details');
+  if(detailsEl) detailsEl.open = true;
+  window.print();
+  setTimeout(() => { document.title = prevTitle; }, 600);
+}
+
+function downloadReportPDF(){
+  if(!activeReportRecord) return;
+  showReportActionBanner('Opening print-ready report view — choose "Save as PDF" as the destination in your browser dialog.', 'info');
+  printScanReport();
+}
+
+function exportSingleRecordJSON(){
+  if(!activeReportRecord) return;
+  const payload = buildSingleRecordCanonicalExport(activeReportRecord);
+  const safeName = String(activeReportRecord.object_name || 'scan').replace(/[^a-zA-Z0-9_-]+/g, '_').slice(0, 40);
+  downloadBlob(JSON.stringify(payload, null, 2), `${activeReportRecord.scanId}_${safeName}_report.json`, 'application/json');
+}
+
+function toggleReclassifyForm(forceOpen = null){
+  const drawer = document.getElementById('reclassifyDrawer');
+  if(!drawer) return;
+  const next = forceOpen !== null ? forceOpen : !drawer.classList.contains('open');
+  drawer.classList.toggle('open', next);
+}
+
+async function submitReclassifyReport(){
+  if(!activeReportRecord) return;
+  const objName = (document.getElementById('rcObjName')?.value || '').trim();
+  const cat = (document.getElementById('rcCategory')?.value || '').trim();
+  const mat = (document.getElementById('rcMaterial')?.value || '').trim();
+  const bio = (document.getElementById('rcBio')?.value || 'uncertain').trim();
+  const recyc = (document.getElementById('rcRecyclable')?.value || 'unknown').trim();
+  const reason = (document.getElementById('rcReason')?.value || '').trim();
+
+  if(!objName || !cat){
+    alert('Please provide both Corrected Object Name and Category.');
+    return;
+  }
+
+  const correction = {
+    corrected_object_name: objName,
+    corrected_category: cat,
+    corrected_primary_material: mat || 'Not specified',
+    corrected_biodegradability: bio,
+    corrected_recyclable: recyc,
+    correction_reason: reason,
+    corrected_by: currentPortalUser?.email || currentPortalUser?.id || 'Authorized User',
+    corrected_at: new Date().toISOString()
+  };
+
+  const token = getServerSessionToken();
+  if(token){
+    try {
+      const resp = await fetch('/api/scans/reclassify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Session-Token': token },
+        body: JSON.stringify({ scanId: activeReportRecord.scanId, ...correction })
+      });
+      if(resp.ok){
+        const data = await resp.json();
+        if(data.record){
+          activeReportRecord = data.record;
+        }
+      }
+    } catch(e){}
+  }
+
+  activeReportRecord.user_reclassification = activeReportRecord.user_reclassification || correction;
+  const idx = history.findIndex(h => h.scanId === activeReportRecord.scanId);
+  if(idx !== -1){
+    history[idx] = { ...history[idx], user_reclassification: activeReportRecord.user_reclassification };
+    saveUserPortalData();
+    refreshAllDatasetViews();
+  }
+  renderScanReport(activeReportRecord, false);
+  showReportActionBanner('✓ User reclassification saved separately — original stored AI prediction preserved intact.', 'ok');
+}
+
+async function reanalyzeScanReport(){
+  if(!activeReportRecord || !activeReportRecord.thumbUrl){
+    alert('Original image is not available for re-analysis.');
+    return;
+  }
+  const btn = document.getElementById('btnReportReanalyze');
+  if(btn){ btn.disabled = true; btn.textContent = '⏳ Analyzing…'; }
+  showReportActionBanner('Running explicit Vision AI re-analysis on saved image (original stored record will remain intact)…', 'info');
+
+  try {
+    const respImg = await fetch(activeReportRecord.thumbUrl);
+    if(!respImg.ok) throw new Error('Unable to load original image from storage.');
+    const blob = await respImg.blob();
+    const dataUrl = await new Promise((resolve, reject) => {
+      const fr = new FileReader();
+      fr.onload = () => resolve(fr.result);
+      fr.onerror = () => reject(new Error('Failed reading image data.'));
+      fr.readAsDataURL(blob);
+    });
+    const imgEl = new Image();
+    imgEl.src = dataUrl;
+    await new Promise((res) => { imgEl.onload = res; imgEl.onerror = res; setTimeout(res, 1500); });
+    const quality = analyzeImageQuality(imgEl);
+    const result = await analyzeVisionWaste(imgEl, quality, { rawDataUrl: dataUrl });
+    if(result.isVisionError){
+      showReportActionBanner(`Re-analysis notice: ${result.description || result.label}. Original record left unchanged.`, 'err');
+      return;
+    }
+
+    const snapshot = {
+      object_name: result.object_name || result.label,
+      category: result.category || result.type,
+      primary_material: result.primary_material || result.material,
+      biodegradability: result.biodegradability,
+      recyclable: result.recyclable,
+      visual_evidence: result.visual_evidence || result.description || '',
+      model_used: result.model_used || null,
+      source: result.source || 'gemini_multimodal_vision',
+      reanalyzed_at: new Date().toISOString()
+    };
+
+    const token = getServerSessionToken();
+    if(token){
+      const saveResp = await fetch('/api/scans/reanalysis', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Session-Token': token },
+        body: JSON.stringify({ scanId: activeReportRecord.scanId, reanalysis_comparison: snapshot })
+      });
+      if(saveResp.ok){
+        const saveData = await saveResp.json();
+        if(saveData.record) activeReportRecord = saveData.record;
+      }
+    }
+    activeReportRecord.reanalysis_comparison = activeReportRecord.reanalysis_comparison || snapshot;
+    const idx = history.findIndex(h => h.scanId === activeReportRecord.scanId);
+    if(idx !== -1){
+      history[idx] = { ...history[idx], reanalysis_comparison: activeReportRecord.reanalysis_comparison };
+      saveUserPortalData();
+    }
+    renderScanReport(activeReportRecord, false);
+    showReportActionBanner('✓ Re-analysis comparison completed and displayed separately from the original stored result.', 'ok');
+  } catch(e){
+    showReportActionBanner('Re-analysis failed: ' + e.message + ' — original stored record remains intact.', 'err');
+  } finally {
+    const b = document.getElementById('btnReportReanalyze');
+    if(b){ b.disabled = false; b.textContent = '🔄 Analyze Again'; }
+  }
+}
+
+document.addEventListener('keydown', (e) => {
+  if(e.key === 'Escape'){
+    const zModal = document.getElementById('reportImageModal');
+    if(zModal && zModal.classList.contains('open')){
+      closeReportImageZoom();
+      return;
+    }
+    const rPage = document.getElementById('scanReportPage');
+    if(rPage && rPage.classList.contains('active')){
+      closeScanReport();
+    }
+  }
+});
 
 function escapeCSV(val){
   if(val === null || val === undefined) return '""';
@@ -8788,6 +9912,7 @@ async function handleAuthSubmit(e){
 }
 
 function logoutUser(){
+  closeScanReport(false);
   cameraStopAll();
   const srvTok = getServerSessionToken();
   if(srvTok){

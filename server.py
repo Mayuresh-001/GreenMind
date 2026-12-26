@@ -191,6 +191,14 @@ def init_db():
                 );
                 """
             )
+            existing_cols = {row[1] for row in conn.execute("PRAGMA table_info(scans)").fetchall()}
+            for col_name, col_def in (
+                ("extra_meta_json", "TEXT"),
+                ("reclassification_json", "TEXT"),
+                ("reanalysis_json", "TEXT"),
+            ):
+                if col_name not in existing_cols:
+                    conn.execute(f"ALTER TABLE scans ADD COLUMN {col_name} {col_def}")
             conn.commit()
         finally:
             conn.close()
@@ -276,8 +284,8 @@ def save_scan_image(user_key, scan_id, data_url):
     if HAS_PIL:
         try:
             img = Image.open(io.BytesIO(raw_bytes)).convert("RGB")
-            img.thumbnail((640, 640))
-            img.save(target_path, format="JPEG", quality=84, optimize=True)
+            img.thumbnail((1280, 1280))
+            img.save(target_path, format="JPEG", quality=88, optimize=True)
             return f"/uploads/{digest}/{filename}"
         except Exception:
             pass
@@ -1028,6 +1036,9 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
             return self.handle_health()
         if path == "/api/scans":
             return self.handle_get_scans(parsed.query)
+        if path.startswith("/api/scans/"):
+            scan_id = urllib.parse.unquote(path[len("/api/scans/"):]).strip("/")
+            return self.handle_get_scan_by_id(scan_id)
         if path == "/api/research":
             return self.handle_research_get(parsed.query)
         if path.startswith("/uploads/"):
@@ -1062,6 +1073,10 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
             return self.handle_auth_logout()
         if path == "/api/scans":
             return self.handle_post_scan()
+        if path == "/api/scans/reclassify":
+            return self.handle_post_reclassify()
+        if path == "/api/scans/reanalysis":
+            return self.handle_post_reanalysis()
         if path == "/api/vision-classify":
             return self.handle_vision_classify()
         if path == "/api/research":
@@ -1257,13 +1272,55 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
     # HANDLERS: SCANS DATABASE CRUD (USER-ISOLATED)
     # --------------------------------------------------------
     def _row_to_scan(self, row):
-        return {
+        keys = set(row.keys()) if hasattr(row, "keys") else set()
+        extra_meta = {}
+        if "extra_meta_json" in keys and row["extra_meta_json"]:
+            try:
+                extra_meta = json.loads(row["extra_meta_json"]) or {}
+            except Exception:
+                extra_meta = {}
+        reclass = None
+        if "reclassification_json" in keys and row["reclassification_json"]:
+            try:
+                reclass = json.loads(row["reclassification_json"])
+            except Exception:
+                reclass = None
+        reanalysis = None
+        if "reanalysis_json" in keys and row["reanalysis_json"]:
+            try:
+                reanalysis = json.loads(row["reanalysis_json"])
+            except Exception:
+                reanalysis = None
+
+        env_analysis = json.loads(row["environmental_json"]) if row["environmental_json"] else {}
+        img_path = row["image_path"]
+        img_available = False
+        if img_path and isinstance(img_path, str):
+            if img_path.startswith("/uploads/"):
+                rel = img_path[len("/uploads/"):]
+                candidate = (UPLOADS_DIR / rel).resolve()
+                img_available = (UPLOADS_DIR.resolve() in candidate.parents and candidate.is_file())
+            elif img_path.startswith("data:image/"):
+                img_available = True
+
+        rec = {
             "scanId": row["scan_id"],
             "record_type": row["record_type"],
             "isDemo": row["record_type"] == "DEMO",
             "object_name": row["object_name"],
             "item": row["object_name"],
             "label": row["object_name"],
+            "common_name": extra_meta.get("common_name"),
+            "technical_name": extra_meta.get("technical_name"),
+            "description": extra_meta.get("description"),
+            "visual_evidence": extra_meta.get("visual_evidence"),
+            "is_mixed_material": extra_meta.get("is_mixed_material"),
+            "possible_uses": extra_meta.get("possible_uses") or [],
+            "confidence_explanation": extra_meta.get("confidence_explanation"),
+            "uncertainties": extra_meta.get("uncertainties") or [],
+            "uncertainty_note": extra_meta.get("uncertainty_note"),
+            "model_used": extra_meta.get("model_used"),
+            "sdk": extra_meta.get("sdk"),
             "objects_detected": json.loads(row["objects_detected_json"]) if row["objects_detected_json"] else [],
             "type": row["category"],
             "category": row["category"],
@@ -1276,6 +1333,7 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
             "recyclable": row["recyclable"],
             "compostable": row["compostable"],
             "reusability": row["reusability"] or "Unknown",
+            "recommended_disposal": extra_meta.get("recommended_disposal") or env_analysis.get("recommended_disposal"),
             "conf": f"{row['confidence']:.1f}" if row["confidence"] is not None else "Uncertain",
             "confidence": row["confidence"],
             "tier": row["confidence_tier"],
@@ -1284,11 +1342,36 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
             "decompYears": row["decomp_years"],
             "decompLabel": row["decomp_label"] or "Unknown",
             "co2AvoidedKg": row["co2_avoided_kg"],
-            "environmental_analysis": json.loads(row["environmental_json"]) if row["environmental_json"] else {},
+            "environmental_analysis": env_analysis,
             "research": json.loads(row["research_json"]) if row["research_json"] else None,
-            "thumbUrl": row["image_path"],
+            "thumbUrl": img_path,
+            "image_available": img_available,
             "timestamp": row["timestamp_iso"],
+            "created_at": row["created_at"],
+            "user_reclassification": reclass,
+            "reanalysis_comparison": reanalysis,
+            "extra_meta": extra_meta,
         }
+        return rec
+
+    def handle_get_scan_by_id(self, scan_id):
+        user = self.get_authenticated_user()
+        if not user:
+            return self.send_json(401, {"status": "error", "message": "Authentication required."})
+        if not scan_id:
+            return self.send_json(400, {"status": "error", "message": "Missing scan_id."})
+        with db_lock:
+            conn = get_db_conn()
+            try:
+                row = conn.execute(
+                    "SELECT * FROM scans WHERE user_key = ? AND scan_id = ?",
+                    (user["user_key"], scan_id),
+                ).fetchone()
+            finally:
+                conn.close()
+        if not row:
+            return self.send_json(404, {"status": "error", "message": f"Record {scan_id} was not found."})
+        self.send_json(200, {"status": "ok", "record": self._row_to_scan(row)})
 
     def handle_get_scans(self, query_str):
         user = self.get_authenticated_user()
@@ -1296,7 +1379,12 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
             return self.send_json(401, {"status": "error", "message": "Authentication required."})
 
         qs = urllib.parse.parse_qs(query_str)
+        scan_id = (qs.get("scan_id", [""])[0] or "").strip()
+        if scan_id:
+            return self.handle_get_scan_by_id(scan_id)
+
         scope = (qs.get("scope", ["all"])[0] or "all").lower()
+        q = (qs.get("q", [""])[0] or "").strip().lower()
 
         sql = "SELECT * FROM scans WHERE user_key = ?"
         params = [user["user_key"]]
@@ -1304,6 +1392,10 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
             sql += " AND record_type = 'REAL'"
         elif scope == "demo_only":
             sql += " AND record_type = 'DEMO'"
+        if q:
+            like_q = f"%{q}%"
+            sql += " AND (LOWER(scan_id) LIKE ? OR LOWER(object_name) LIKE ? OR LOWER(category) LIKE ? OR LOWER(primary_material) LIKE ? OR LOWER(timestamp_iso) LIKE ?)"
+            params.extend([like_q, like_q, like_q, like_q, like_q])
         sql += " ORDER BY timestamp_iso DESC, rowid DESC"
 
         with db_lock:
@@ -1368,9 +1460,44 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
                 except ValueError as ve:
                     return self.send_json(400, {"status": "error", "message": str(ve)})
 
+        extra_meta = {
+            k: req.get(k)
+            for k in (
+                "common_name",
+                "technical_name",
+                "description",
+                "visual_evidence",
+                "is_mixed_material",
+                "possible_uses",
+                "confidence_explanation",
+                "uncertainties",
+                "uncertainty_note",
+                "recommended_disposal",
+                "model_used",
+                "sdk",
+            )
+            if req.get(k) not in (None, "", [])
+        }
+        reclass_json = json.dumps(req.get("user_reclassification")) if req.get("user_reclassification") else None
+        reanalysis_json = json.dumps(req.get("reanalysis_comparison")) if req.get("reanalysis_comparison") else None
+
         with db_lock:
             conn = get_db_conn()
             try:
+                existing = conn.execute(
+                    "SELECT reclassification_json, reanalysis_json, extra_meta_json FROM scans WHERE scan_id = ? AND user_key = ?",
+                    (scan_id, user["user_key"]),
+                ).fetchone()
+                if existing:
+                    if not reclass_json:
+                        reclass_json = existing["reclassification_json"]
+                    if not reanalysis_json:
+                        reanalysis_json = existing["reanalysis_json"]
+                    if existing["extra_meta_json"] and not extra_meta:
+                        try:
+                            extra_meta = json.loads(existing["extra_meta_json"]) or {}
+                        except Exception:
+                            pass
                 conn.execute(
                     """
                     INSERT OR REPLACE INTO scans (
@@ -1378,8 +1505,9 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
                         category, primary_material, secondary_material, plastic_code, components_json,
                         biodegradability, recyclable, compostable, reusability, confidence, confidence_tier,
                         quality_status, weight_kg, decomp_years, decomp_label, co2_avoided_kg,
-                        environmental_json, research_json, image_path, timestamp_iso, created_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        environmental_json, research_json, image_path, timestamp_iso, created_at,
+                        extra_meta_json, reclassification_json, reanalysis_json
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         scan_id,
@@ -1408,6 +1536,9 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
                         image_path,
                         timestamp_iso,
                         now_iso,
+                        json.dumps(extra_meta) if extra_meta else None,
+                        reclass_json,
+                        reanalysis_json,
                     ),
                 )
                 conn.commit()
@@ -1415,6 +1546,89 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
                 conn.close()
 
         self.send_json(201, {"status": "ok", "scanId": scan_id, "image_path": image_path})
+
+    def handle_post_reclassify(self):
+        """Save an authorized user correction WITHOUT overwriting the original AI prediction."""
+        user = self.get_authenticated_user()
+        if not user:
+            return self.send_json(401, {"status": "error", "message": "Authentication required."})
+        req = self.read_json_body()
+        if req is None:
+            return
+        scan_id = str(req.get("scanId") or "").strip()
+        if not scan_id:
+            return self.send_json(400, {"status": "error", "message": "Missing scanId."})
+
+        correction = {
+            "corrected_object_name": str(req.get("corrected_object_name") or "").strip()[:120],
+            "corrected_category": str(req.get("corrected_category") or "").strip()[:40],
+            "corrected_primary_material": str(req.get("corrected_primary_material") or "").strip()[:160],
+            "corrected_biodegradability": str(req.get("corrected_biodegradability") or "uncertain").strip()[:32],
+            "corrected_recyclable": str(req.get("corrected_recyclable") or "unknown").strip()[:32],
+            "correction_reason": str(req.get("correction_reason") or "").strip()[:400],
+            "corrected_by": user["user_key"],
+            "corrected_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        }
+        if not correction["corrected_object_name"] or not correction["corrected_category"]:
+            return self.send_json(400, {"status": "error", "message": "Object name and category are required."})
+
+        with db_lock:
+            conn = get_db_conn()
+            try:
+                row = conn.execute(
+                    "SELECT * FROM scans WHERE user_key = ? AND scan_id = ?",
+                    (user["user_key"], scan_id),
+                ).fetchone()
+                if not row:
+                    return self.send_json(404, {"status": "error", "message": f"Record {scan_id} not found."})
+                conn.execute(
+                    "UPDATE scans SET reclassification_json = ? WHERE user_key = ? AND scan_id = ?",
+                    (json.dumps(correction), user["user_key"], scan_id),
+                )
+                conn.commit()
+                updated = conn.execute(
+                    "SELECT * FROM scans WHERE user_key = ? AND scan_id = ?",
+                    (user["user_key"], scan_id),
+                ).fetchone()
+            finally:
+                conn.close()
+        self.send_json(200, {"status": "ok", "record": self._row_to_scan(updated)})
+
+    def handle_post_reanalysis(self):
+        """Save an explicit re-analysis comparison snapshot separately from original stored results."""
+        user = self.get_authenticated_user()
+        if not user:
+            return self.send_json(401, {"status": "error", "message": "Authentication required."})
+        req = self.read_json_body()
+        if req is None:
+            return
+        scan_id = str(req.get("scanId") or "").strip()
+        snapshot = req.get("reanalysis_comparison")
+        if not scan_id or not isinstance(snapshot, dict):
+            return self.send_json(400, {"status": "error", "message": "Missing scanId or reanalysis payload."})
+
+        snapshot["reanalyzed_at"] = snapshot.get("reanalyzed_at") or time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        with db_lock:
+            conn = get_db_conn()
+            try:
+                row = conn.execute(
+                    "SELECT scan_id FROM scans WHERE user_key = ? AND scan_id = ?",
+                    (user["user_key"], scan_id),
+                ).fetchone()
+                if not row:
+                    return self.send_json(404, {"status": "error", "message": f"Record {scan_id} not found."})
+                conn.execute(
+                    "UPDATE scans SET reanalysis_json = ? WHERE user_key = ? AND scan_id = ?",
+                    (json.dumps(snapshot), user["user_key"], scan_id),
+                )
+                conn.commit()
+                updated = conn.execute(
+                    "SELECT * FROM scans WHERE user_key = ? AND scan_id = ?",
+                    (user["user_key"], scan_id),
+                ).fetchone()
+            finally:
+                conn.close()
+        self.send_json(200, {"status": "ok", "record": self._row_to_scan(updated)})
 
     def handle_delete_scans(self, query_str):
         user = self.get_authenticated_user()

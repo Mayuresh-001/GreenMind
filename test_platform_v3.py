@@ -144,6 +144,58 @@ def run_tests():
     st_demo, d_demo = req_json("GET", "/api/scans?scope=demo_only", token=tok_a)
     check("Backend real_only vs demo_only filtering", d_real.get("count") == 1 and d_demo.get("count") == 1, f"real={d_real.get('count')}, demo={d_demo.get('count')}")
 
+    # Verify search query filtering on backend (?q=)
+    st_q, d_q = req_json("GET", "/api/scans?q=Clothespin", token=tok_a)
+    check("Backend search query (?q=) filtering", st_q == 200 and d_q.get("count") == 1 and d_q["records"][0]["scanId"] == "GM-T101", f"count={d_q.get('count')}")
+
+    # Verify GET /api/scans/<scan_id> single-record retrieval & cross-user isolation
+    st_one, d_one = req_json("GET", "/api/scans/GM-T101", token=tok_a)
+    one_rec = d_one.get("record") or {}
+    check(
+        "GET /api/scans/<id> returns full record + image_available",
+        st_one == 200 and d_one.get("status") == "ok" and one_rec.get("scanId") == "GM-T101" and one_rec.get("image_available") is True and bool(one_rec.get("created_at")),
+        f"status={st_one}, img_avail={one_rec.get('image_available')}",
+    )
+    st_one_b, _ = req_json("GET", "/api/scans/GM-T101", token=tok_b)
+    check("GET /api/scans/<id> blocks cross-user access (404)", st_one_b == 404, f"status={st_one_b}")
+
+    # Verify POST /api/scans/reclassify preserves original prediction
+    st_rc, d_rc = req_json("POST", "/api/scans/reclassify", {
+        "scanId": "GM-T101",
+        "corrected_object_name": "Heavy-Duty Clothespin",
+        "corrected_category": "plastic",
+        "corrected_primary_material": "Recycled Polypropylene",
+        "corrected_biodegradability": "non_biodegradable",
+        "corrected_recyclable": "conditional",
+        "correction_note": "Manual inspection confirmed heavy spring clip.",
+    }, token=tok_a)
+    rc_rec = d_rc.get("record") or {}
+    check(
+        "POST /api/scans/reclassify saves correction without overwriting original prediction",
+        st_rc == 200 and rc_rec.get("object_name") == "Plastic Clothespin with Metal Spring" and rc_rec.get("category") == "mixed" and (rc_rec.get("user_reclassification") or {}).get("corrected_object_name") == "Heavy-Duty Clothespin",
+        f"orig={rc_rec.get('object_name')}, corr={(rc_rec.get('user_reclassification') or {}).get('corrected_object_name')}",
+    )
+
+    # Verify POST /api/scans/reanalysis preserves original prediction
+    st_ra, d_ra = req_json("POST", "/api/scans/reanalysis", {
+        "scanId": "GM-T101",
+        "reanalysis_comparison": {
+            "analyzed_at": "2026-12-26T10:30:00Z",
+            "model_used": "gemini-2.5-flash",
+            "object_name": "Clothespin (Re-check)",
+            "category": "mixed",
+            "primary_material": "Polypropylene",
+            "confidence": 91.0,
+            "biodegradability": "non_biodegradable",
+        },
+    }, token=tok_a)
+    ra_rec = d_ra.get("record") or {}
+    check(
+        "POST /api/scans/reanalysis stores comparison separately",
+        st_ra == 200 and ra_rec.get("object_name") == "Plastic Clothespin with Metal Spring" and (ra_rec.get("reanalysis_comparison") or {}).get("object_name") == "Clothespin (Re-check)",
+        f"orig={ra_rec.get('object_name')}, re={(ra_rec.get('reanalysis_comparison') or {}).get('object_name')}",
+    )
+
     # Verify saved image is accessible and then deleted with scan
     img_req = urllib.request.urlopen(BASE + img_path, timeout=5)
     check("Saved scan image accessible via /uploads/", img_req.status == 200, img_path)
