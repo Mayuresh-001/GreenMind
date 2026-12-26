@@ -1561,7 +1561,7 @@ footer strong{color:var(--bio)}
 }
 
 /* =========================================================
-   CINEMATIC 7-STAGE STARTUP ANIMATION (1000157700.png REFERENCE)
+   ANIME-CINEMATIC 12-STEP STARTUP ANIMATION & WATER PHYSICS
 ========================================================= */
 body.gm-splash-lock{
   overflow:hidden !important;
@@ -1577,83 +1577,91 @@ html.gm-skip-intro .gm-startup-splash{
   align-items:center;
   justify-content:center;
   padding:clamp(.75rem, 2.5vw, 1.75rem);
-  background:radial-gradient(ellipse 85% 65% at 50% 42%, #082914 0%, #03150a 56%, #010804 100%);
+  background:radial-gradient(ellipse 90% 70% at 50% 48%, #092c16 0%, #03150a 56%, #010703 100%);
   color:#ffffff;
   user-select:none;
   pointer-events:auto;
   overflow:hidden;
   opacity:0;
-  transition:opacity .85s cubic-bezier(0.4, 0, 0.2, 1), transform .85s cubic-bezier(0.4, 0, 0.2, 1);
+  transition:opacity 1.0s cubic-bezier(0.4, 0, 0.2, 1), transform .95s cubic-bezier(0.4, 0, 0.2, 1);
 }
-.gm-startup-splash.is-s1{
+.gm-startup-splash.is-step-1{
   opacity:1;
 }
 .gm-startup-splash.is-exiting{
   opacity:0;
-  transform:scale(1.02);
+  transform:scale(1.025);
   pointer-events:none;
 }
-.gm-bg-glow{
+.gm-env-canvas{
   position:absolute;
-  left:50%;top:44%;
-  width:min(760px, 95vw);height:min(520px, 70vh);
-  transform:translate(-50%,-50%);
-  background:radial-gradient(circle, rgba(74,222,128,0.28) 0%, rgba(34,197,94,0.12) 40%, transparent 72%);
-  filter:blur(34px);
-  opacity:0;
-  transition:opacity 1.1s ease;
+  inset:0;
+  width:100%;
+  height:100%;
+  display:block;
   pointer-events:none;
+  z-index:1;
 }
-.gm-startup-splash.is-s1 .gm-bg-glow{
+
+/* Soft atmospheric forest bokeh & blurred perimeter foliage */
+.gm-forest-depth{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  z-index:2;
+  background:
+    radial-gradient(circle at 12% 16%, rgba(16,85,40,0.42) 0%, transparent 32%),
+    radial-gradient(circle at 88% 14%, rgba(22,101,52,0.38) 0%, transparent 30%),
+    radial-gradient(ellipse 65% 24% at 50% 66%, rgba(110,231,183,0.18) 0%, transparent 72%);
+  opacity:0;
+  transition:opacity 1.2s ease;
+}
+.gm-startup-splash.is-step-1 .gm-forest-depth{
   opacity:1;
-  animation:gmAuraPulse 3.6s ease-in-out infinite alternate;
 }
 
-/* Water reflection band across lower third */
-.gm-water-layer{
+/* Subtle mist layer drifting smoothly above the waterline */
+.gm-mist-band{
   position:absolute;
-  left:0;right:0;bottom:0;height:36%;
-  background:linear-gradient(180deg, rgba(6,34,16,0) 0%, rgba(8,48,22,0.55) 28%, rgba(3,18,8,0.92) 100%);
+  left:-10%;right:-10%;
+  top:58%;height:18%;
+  background:linear-gradient(90deg, transparent 0%, rgba(134,239,172,0.11) 28%, rgba(167,243,208,0.18) 50%, rgba(134,239,172,0.10) 75%, transparent 100%);
+  filter:blur(22px);
   opacity:0;
-  transition:opacity 1s ease;
   pointer-events:none;
+  z-index:2;
+  transition:opacity 1.3s ease;
 }
-.gm-startup-splash.is-s1 .gm-water-layer{opacity:1;}
-.gm-water-shimmer{
-  position:absolute;
-  left:50%;top:8%;
-  width:min(680px, 92vw);height:110px;
-  transform:translateX(-50%);
-  background:radial-gradient(ellipse 60% 45% at 50% 25%, rgba(85,242,56,0.34), rgba(34,197,94,0.08) 55%, transparent 75%);
-  filter:blur(8px);
-  animation:gmWaterShimmer 3.2s ease-in-out infinite alternate;
-}
-.gm-water-ripples{
-  position:absolute;
-  left:50%;top:12%;
-  width:min(760px, 94vw);height:95px;
-  transform:translateX(-50%);
-  opacity:0.75;
+.gm-startup-splash.is-step-1 .gm-mist-band{
+  opacity:1;
+  animation:gmMistDrift 7.5s ease-in-out infinite alternate;
 }
 
-/* Foreground corner foliage */
+/* Foreground soft-focus sunlit anime leaves & mossy rock corners */
 .gm-corner-leaf{
   position:absolute;
   bottom:-10px;
-  width:clamp(110px, 18vw, 240px);
+  width:clamp(120px, 19vw, 260px);
   opacity:0;
-  transition:opacity 1.1s ease, transform 1.1s ease;
+  transition:opacity 1.15s ease, transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events:none;
-  z-index:4;
+  z-index:5;
+  filter:drop-shadow(0 8px 18px rgba(0,0,0,0.65));
 }
-.gm-corner-leaf.left{left:-12px;transform:translate(-14px, 14px);}
-.gm-corner-leaf.right{right:-12px;transform:translate(14px, 14px);}
-.gm-startup-splash.is-s1 .gm-corner-leaf{opacity:0.95;transform:translate(0,0);}
+.gm-corner-leaf.left{left:-14px;transform:translate(-16px, 14px);}
+.gm-corner-leaf.right{right:-14px;transform:translate(16px, 14px);}
+.gm-corner-leaf.top-right{
+  top:-12px;bottom:auto;right:-10px;
+  width:clamp(95px, 14vw, 190px);
+  transform:translate(14px, -14px);
+  filter:drop-shadow(0 0 18px rgba(134,239,172,0.28));
+}
+.gm-startup-splash.is-step-1 .gm-corner-leaf{opacity:0.96;transform:translate(0,0);}
 
-/* Main Responsive Stage Grid */
+/* Main Responsive Stage Grid with Subtle Cinematic Camera Motion */
 .gm-scene-shell{
   position:relative;
-  z-index:3;
+  z-index:4;
   width:100%;
   max-width:1120px;
   display:flex;
@@ -1661,48 +1669,54 @@ html.gm-skip-intro .gm-startup-splash{
   align-items:center;
   justify-content:center;
   gap:clamp(.55rem, 1.5vh, 1rem);
+  transform:scale(1.035);
+  transition:transform 7.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.gm-startup-splash.is-step-1 .gm-scene-shell{
+  transform:scale(1);
 }
 .gm-scene-grid{
   width:100%;
   display:grid;
-  grid-template-columns:minmax(185px, 235px) minmax(280px, 460px) minmax(185px, 235px);
+  grid-template-columns:minmax(185px, 238px) minmax(280px, 468px) minmax(185px, 238px);
   align-items:center;
   justify-content:center;
-  gap:clamp(.6rem, 2vw, 1.75rem);
+  gap:clamp(.6rem, 2vw, 1.8rem);
 }
 .gm-hud-col{
   display:flex;
   flex-direction:column;
   gap:clamp(.75rem, 2vw, 1.35rem);
-  z-index:3;
+  z-index:4;
 }
 
-/* Stage 3 Glassmorphic Interface Cards */
+/* Steps 5–8: Holographic Side Panels — strictly staggered one by one */
 .gm-hud-card{
-  background:linear-gradient(145deg, rgba(6,32,16,0.82), rgba(3,18,9,0.74));
-  border:1px solid rgba(85,242,56,0.46);
+  background:linear-gradient(145deg, rgba(5,30,15,0.78), rgba(2,16,8,0.72));
+  border:1px solid rgba(110,231,183,0.44);
   border-radius:14px;
   padding:.82rem .92rem;
-  box-shadow:0 10px 30px rgba(0,0,0,0.45), 0 0 18px rgba(74,222,128,0.16), inset 0 1px 0 rgba(167,243,208,0.18);
+  box-shadow:0 12px 28px rgba(0,0,0,0.48), 0 0 16px rgba(74,222,128,0.16), inset 0 1px 0 rgba(167,243,208,0.22);
   backdrop-filter:blur(8px);
   opacity:0;
-  transition:opacity .65s cubic-bezier(0.22, 1, 0.36, 1), transform .65s cubic-bezier(0.22, 1, 0.36, 1), box-shadow .65s ease;
+  pointer-events:none;
+  transition:opacity .68s cubic-bezier(0.22, 1, 0.36, 1), transform .68s cubic-bezier(0.22, 1, 0.36, 1), box-shadow .68s ease;
   display:flex;
   align-items:center;
   gap:.78rem;
   min-height:84px;
   position:relative;
 }
-.gm-hud-col.left .gm-hud-card{transform:translateX(-30px) scale(0.96);}
-.gm-hud-col.right .gm-hud-card{transform:translateX(30px) scale(0.96);}
+.gm-hud-col.left .gm-hud-card{transform:translateX(-36px) scale(0.95);}
+.gm-hud-col.right .gm-hud-card{transform:translateX(36px) scale(0.95);}
 
-.gm-startup-splash.is-s3a #gmCardRecycle,
-.gm-startup-splash.is-s3b #gmCardBottle,
-.gm-startup-splash.is-s3c #gmCardChart,
-.gm-startup-splash.is-s3d #gmCardTree{
+.gm-startup-splash.is-step-5 #gmCardRecycle,
+.gm-startup-splash.is-step-6 #gmCardBottle,
+.gm-startup-splash.is-step-7 #gmCardChart,
+.gm-startup-splash.is-step-8 #gmCardTree{
   opacity:1;
   transform:translateX(0) scale(1);
-  box-shadow:0 12px 32px rgba(0,0,0,0.5), 0 0 24px rgba(85,242,56,0.25), inset 0 1px 0 rgba(187,247,208,0.26);
+  box-shadow:0 12px 32px rgba(0,0,0,0.52), 0 0 22px rgba(74,222,128,0.28), inset 0 1px 0 rgba(187,247,208,0.28);
 }
 .gm-hud-text{
   display:flex;
@@ -1720,8 +1734,8 @@ html.gm-skip-intro .gm-startup-splash{
   font-family:var(--font-head);
   font-size:.9rem;
   font-weight:800;
-  color:#5cf53e;
-  text-shadow:0 0 10px rgba(92,245,62,0.35);
+  color:#6ee7b7;
+  text-shadow:0 0 10px rgba(74,222,128,0.38);
 }
 .gm-tree-card{
   justify-content:center;
@@ -1729,7 +1743,7 @@ html.gm-skip-intro .gm-startup-splash{
   min-height:108px;
 }
 
-/* Center Focal Pedestal + G Logo + Title */
+/* Center Focal Pedestal + Globe + G Logo + Title */
 .gm-center-stage{
   position:relative;
   display:flex;
@@ -1740,22 +1754,28 @@ html.gm-skip-intro .gm-startup-splash{
 }
 .gm-logo-island-stack{
   position:relative;
-  width:min(430px, 90vw);
-  height:clamp(225px, 34vw, 305px);
+  width:min(440px, 90vw);
+  height:clamp(235px, 34vw, 315px);
   display:flex;
   align-items:flex-end;
   justify-content:center;
 }
 
-/* Stage 1 Mossy Stepped Island */
+/* Step 2: Waterline Clipping & Vertical Island Emergence */
+.gm-island-waterclip{
+  width:100%;
+  overflow:hidden;
+  padding-top:12px;
+  position:relative;
+}
 .gm-island-wrap{
   position:relative;
   width:100%;
   opacity:0;
-  transform:translateY(24px) scale(0.94);
-  transition:opacity .9s cubic-bezier(0.22, 1, 0.36, 1), transform .9s cubic-bezier(0.22, 1, 0.36, 1);
+  transform:translateY(105%) scale(0.95);
+  transition:opacity .75s ease, transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.gm-startup-splash.is-s1 .gm-island-wrap{
+.gm-startup-splash.is-step-2 .gm-island-wrap{
   opacity:1;
   transform:translateY(0) scale(1);
 }
@@ -1763,68 +1783,91 @@ html.gm-skip-intro .gm-startup-splash{
   width:100%;
   height:auto;
   display:block;
-  filter:drop-shadow(0 16px 32px rgba(0,0,0,0.75));
+  filter:drop-shadow(0 14px 28px rgba(0,0,0,0.75));
 }
 
-/* Stage 2 Layered G-World Emblem */
+/* Step 3: Layered Globe FIRST -> G Formation Around Globe -> Leaves & Orbit Ring */
 .gm-g-emblem{
   position:absolute;
-  top:0;
+  top:2px;
   left:50%;
-  width:clamp(165px, 24vw, 225px);
+  width:clamp(168px, 24vw, 230px);
   transform:translateX(-50%);
   pointer-events:none;
   z-index:2;
 }
 .gm-g-emblem svg{width:100%;height:auto;overflow:visible;display:block;}
-.gm-layer-g-arc{
-  opacity:0;
-  transform-box:fill-box;
-  transform-origin:50% 62%;
-  transform:translateY(26px) scale(0.68);
-  transition:opacity .72s cubic-bezier(0.22, 1, 0.36, 1), transform .72s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.gm-startup-splash.is-s2a .gm-layer-g-arc{
-  opacity:1;
-  transform:translateY(0) scale(1);
-  filter:drop-shadow(0 0 18px rgba(85,242,56,0.45));
-}
+
 .gm-layer-earth{
   opacity:0;
   transform-box:fill-box;
   transform-origin:center;
-  transform:scale(0.45);
-  transition:opacity .55s cubic-bezier(0.22, 1, 0.36, 1), transform .55s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transform:translateY(16px) scale(0.45);
+  transition:opacity .7s cubic-bezier(0.22, 1, 0.36, 1), transform .75s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
-.gm-startup-splash.is-s2b .gm-layer-earth{
+.gm-startup-splash.is-step-3a .gm-layer-earth{
   opacity:1;
-  transform:scale(1);
+  transform:translateY(0) scale(1);
+  filter:drop-shadow(0 0 16px rgba(52,211,153,0.42));
 }
-.gm-layer-leaves{
+
+.gm-g-stroke-trace{
+  stroke-dasharray:760;
+  stroke-dashoffset:760;
+  opacity:0;
+  transition:stroke-dashoffset 0.85s cubic-bezier(0.4, 0, 0.2, 1), opacity .3s ease;
+}
+.gm-startup-splash.is-step-3b .gm-g-stroke-trace{
+  stroke-dashoffset:0;
+  opacity:1;
+}
+.gm-layer-g-arc{
   opacity:0;
   transform-box:fill-box;
-  transform-origin:70% 90%;
-  transform:scale(0.4) rotate(-14deg);
-  transition:opacity .55s ease, transform .6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transform-origin:50% 62%;
+  transform:scale(0.88);
+  transition:opacity .75s cubic-bezier(0.22, 1, 0.36, 1) .12s, transform .75s cubic-bezier(0.22, 1, 0.36, 1) .12s;
 }
-.gm-startup-splash.is-s2c .gm-layer-leaves{
+.gm-startup-splash.is-step-3b .gm-layer-g-arc{
+  opacity:1;
+  transform:scale(1);
+  filter:drop-shadow(0 0 18px rgba(74,222,128,0.42));
+}
+
+.gm-leaf-left{
+  opacity:0;
+  transform-box:fill-box;
+  transform-origin:92% 92%;
+  transform:scale(0.18) rotate(-30deg);
+  transition:opacity .55s ease, transform .75s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.gm-leaf-right{
+  opacity:0;
+  transform-box:fill-box;
+  transform-origin:8% 92%;
+  transform:scale(0.18) rotate(30deg);
+  transition:opacity .55s ease .12s, transform .75s cubic-bezier(0.175, 0.885, 0.32, 1.275) .12s;
+}
+.gm-startup-splash.is-step-3c .gm-leaf-left,
+.gm-startup-splash.is-step-3c .gm-leaf-right{
   opacity:1;
   transform:scale(1) rotate(0deg);
 }
+
 .gm-layer-orbits{
   opacity:0;
   transform-box:fill-box;
   transform-origin:center;
-  transform:scale(0.84);
-  transition:opacity .65s ease, transform .75s cubic-bezier(0.22, 1, 0.36, 1);
+  transform:scale(0.82);
+  transition:opacity .7s ease .15s, transform .8s cubic-bezier(0.22, 1, 0.36, 1) .15s;
 }
-.gm-startup-splash.is-s2c .gm-layer-orbits{
+.gm-startup-splash.is-step-3c .gm-layer-orbits{
   opacity:1;
   transform:scale(1);
   animation:gmOrbitGlow 2.8s ease-in-out infinite alternate;
 }
 
-/* Stage 4 & 5 Title & Subtitle on Island Front */
+/* Steps 9 & 10: Title & Subtitle Centered on Island Front */
 .gm-title-anchor{
   position:absolute;
   bottom:clamp(22px, 4.4vw, 38px);
@@ -1832,7 +1875,7 @@ html.gm-skip-intro .gm-startup-splash{
   transform:translateX(-50%);
   width:100%;
   text-align:center;
-  z-index:4;
+  z-index:5;
   pointer-events:none;
 }
 .gm-splash-title{
@@ -1842,15 +1885,15 @@ html.gm-skip-intro .gm-startup-splash{
   letter-spacing:-0.03em;
   line-height:1;
   color:#ffffff;
-  text-shadow:0 4px 18px rgba(0,0,0,0.85), 0 0 22px rgba(74,222,128,0.22);
+  text-shadow:0 4px 18px rgba(0,0,0,0.88), 0 0 22px rgba(74,222,128,0.22);
   opacity:0;
   transform:translateY(12px) scale(0.92);
-  transition:opacity .65s cubic-bezier(0.22, 1, 0.36, 1), transform .65s cubic-bezier(0.22, 1, 0.36, 1);
+  transition:opacity .7s cubic-bezier(0.22, 1, 0.36, 1), transform .7s cubic-bezier(0.22, 1, 0.36, 1);
   display:inline-flex;
   align-items:baseline;
   justify-content:center;
 }
-.gm-startup-splash.is-s4 .gm-splash-title{
+.gm-startup-splash.is-step-9 .gm-splash-title{
   opacity:1;
   transform:translateY(0) scale(1);
 }
@@ -1858,7 +1901,7 @@ html.gm-skip-intro .gm-startup-splash{
   color:#58f43b;
   position:relative;
   display:inline-block;
-  text-shadow:0 0 18px rgba(88,244,59,0.45), 0 4px 16px rgba(0,0,0,0.85);
+  text-shadow:0 0 18px rgba(88,244,59,0.45), 0 4px 16px rgba(0,0,0,0.88);
 }
 .gm-title-leaf{
   position:absolute;
@@ -1874,7 +1917,7 @@ html.gm-skip-intro .gm-startup-splash{
   font-weight:600;
   letter-spacing:.06em;
   color:#f1f5f9;
-  margin-top:.32rem;
+  margin-top:.34rem;
   display:flex;
   align-items:center;
   justify-content:center;
@@ -1882,9 +1925,9 @@ html.gm-skip-intro .gm-startup-splash{
   opacity:0;
   transform:translateY(8px);
   transition:opacity .65s ease, transform .65s ease;
-  text-shadow:0 2px 10px rgba(0,0,0,0.9);
+  text-shadow:0 2px 10px rgba(0,0,0,0.92);
 }
-.gm-startup-splash.is-s5 .gm-splash-tagline{
+.gm-startup-splash.is-step-10 .gm-splash-tagline{
   opacity:1;
   transform:translateY(0);
 }
@@ -1893,26 +1936,26 @@ html.gm-skip-intro .gm-startup-splash{
   content:'';
   width:clamp(18px, 3.5vw, 38px);
   height:1px;
-  background:linear-gradient(90deg, transparent, rgba(167,243,208,0.65), transparent);
+  background:linear-gradient(90deg, transparent, rgba(167,243,208,0.68), transparent);
 }
 .gm-splash-tagline .hl{
   color:#58f43b;
   font-weight:700;
 }
 
-/* Stage 6 Loading Screen Bar + Leaf Motif */
+/* Step 11: Loading Bar + Leaf Motif + Caption */
 .gm-loader-stage{
-  width:min(440px, 86vw);
+  width:min(450px, 88vw);
   display:flex;
   flex-direction:column;
   align-items:center;
   gap:.45rem;
-  margin-top:.2rem;
+  margin-top:.25rem;
   opacity:0;
   transform:translateY(10px);
-  transition:opacity .6s ease, transform .6s ease;
+  transition:opacity .65s ease, transform .65s ease;
 }
-.gm-startup-splash.is-s6 .gm-loader-stage{
+.gm-startup-splash.is-step-11 .gm-loader-stage{
   opacity:1;
   transform:translateY(0);
 }
@@ -1926,9 +1969,9 @@ html.gm-skip-intro .gm-startup-splash{
   flex:1;
   height:12px;
   border-radius:999px;
-  background:rgba(4,22,11,0.88);
-  border:1.5px solid rgba(88,244,59,0.58);
-  box-shadow:0 0 16px rgba(88,244,59,0.2), inset 0 2px 5px rgba(0,0,0,0.75);
+  background:rgba(3,18,9,0.88);
+  border:1.5px solid rgba(110,231,183,0.58);
+  box-shadow:0 0 16px rgba(74,222,128,0.22), inset 0 2px 5px rgba(0,0,0,0.8);
   overflow:hidden;
   padding:2px;
 }
@@ -1936,9 +1979,9 @@ html.gm-skip-intro .gm-startup-splash{
   width:0%;
   height:100%;
   border-radius:999px;
-  background:linear-gradient(90deg, #16a34a 0%, #4ade80 55%, #84cc16 100%);
-  box-shadow:0 0 12px rgba(88,244,59,0.8);
-  transition:width .35s cubic-bezier(0.22, 1, 0.36, 1);
+  background:linear-gradient(90deg, #16a34a 0%, #4ade80 55%, #a3e635 100%);
+  box-shadow:0 0 12px rgba(74,222,128,0.78);
+  transition:width .38s cubic-bezier(0.22, 1, 0.36, 1);
   position:relative;
 }
 .gm-progress-fill::after{
@@ -1947,14 +1990,14 @@ html.gm-skip-intro .gm-startup-splash{
   inset:0;
   background:linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent);
   transform:translateX(-100%);
-  animation:gmBarSweep 1.2s ease-in-out infinite;
+  animation:gmBarSweep 1.25s ease-in-out infinite;
 }
 .gm-progress-leaf{
-  width:24px;
-  height:24px;
+  width:25px;
+  height:25px;
   flex-shrink:0;
-  filter:drop-shadow(0 0 8px rgba(88,244,59,0.65));
-  animation:gmLeafBob 1.6s ease-in-out infinite alternate;
+  filter:drop-shadow(0 0 8px rgba(74,222,128,0.65));
+  animation:gmLeafBob 1.7s ease-in-out infinite alternate;
 }
 .gm-loading-caption{
   font-family:var(--font-body);
@@ -1962,26 +2005,23 @@ html.gm-skip-intro .gm-startup-splash{
   font-weight:600;
   letter-spacing:.12em;
   text-transform:uppercase;
-  color:#cbd5e1;
+  color:#e2e8f0;
   text-align:center;
+  text-shadow:0 1px 8px rgba(0,0,0,0.85);
 }
 .gm-loading-caption strong{color:#58f43b;}
 .gm-loading-sub{
   font-size:.69rem;
-  color:#86efac;
-  opacity:.88;
+  color:#a7f3d0;
+  opacity:.9;
 }
 
-@keyframes gmAuraPulse{
-  0%{opacity:.78;transform:translate(-50%,-50%) scale(.96);}
-  100%{opacity:1;transform:translate(-50%,-50%) scale(1.06);}
-}
-@keyframes gmWaterShimmer{
-  0%{opacity:.58;transform:translateX(-50%) scaleX(.95);}
-  100%{opacity:1;transform:translateX(-50%) scaleX(1.06);}
+@keyframes gmMistDrift{
+  0%{transform:translateX(-3%) scaleY(0.96);opacity:0.7;}
+  100%{transform:translateX(3%) scaleY(1.06);opacity:1;}
 }
 @keyframes gmOrbitGlow{
-  0%{filter:drop-shadow(0 0 8px rgba(88,244,59,0.5));}
+  0%{filter:drop-shadow(0 0 8px rgba(88,244,59,0.45));}
   100%{filter:drop-shadow(0 0 18px rgba(134,239,172,0.85));}
 }
 @keyframes gmBarSweep{
@@ -1989,8 +2029,8 @@ html.gm-skip-intro .gm-startup-splash{
   100%{transform:translateX(200%);}
 }
 @keyframes gmLeafBob{
-  0%{transform:rotate(-6deg) scale(0.95);}
-  100%{transform:rotate(6deg) scale(1.08);}
+  0%{transform:rotate(-6deg) scale(0.96);}
+  100%{transform:rotate(6deg) scale(1.07);}
 }
 
 /* Tablet & Mobile Responsive Layout */
@@ -2017,19 +2057,22 @@ html.gm-skip-intro .gm-startup-splash{
   .gm-tree-card svg{height:48px !important;}
   .gm-hud-text span{font-size:.66rem;}
   .gm-hud-text strong{font-size:.72rem;}
-  .gm-logo-island-stack{height:clamp(185px, 42vw, 235px);}
-  .gm-g-emblem{width:clamp(128px, 32vw, 175px);}
+  .gm-logo-island-stack{height:clamp(190px, 42vw, 240px);}
+  .gm-g-emblem{width:clamp(130px, 32vw, 178px);}
   .gm-title-anchor{bottom:16px;}
   .gm-splash-title{font-size:clamp(1.7rem, 7.5vw, 2.35rem);}
   .gm-splash-tagline{font-size:.72rem;gap:.4rem;}
 }
 @media (prefers-reduced-motion: reduce){
   .gm-startup-splash,
+  .gm-scene-shell,
   .gm-hud-card,
   .gm-island-wrap,
   .gm-layer-g-arc,
+  .gm-g-stroke-trace,
   .gm-layer-earth,
-  .gm-layer-leaves,
+  .gm-leaf-left,
+  .gm-leaf-right,
   .gm-layer-orbits,
   .gm-splash-title,
   .gm-splash-tagline,
@@ -2038,7 +2081,7 @@ html.gm-skip-intro .gm-startup-splash{
     transition-duration:0.15s !important;
     transform:none !important;
   }
-  .gm-bg-glow,.gm-water-shimmer,.gm-layer-orbits,.gm-progress-fill::after,.gm-progress-leaf{
+  .gm-mist-band,.gm-layer-orbits,.gm-progress-fill::after,.gm-progress-leaf{
     animation:none !important;
   }
   .auth-screen{animation:none !important;}
@@ -2622,38 +2665,35 @@ html.gm-skip-intro .gm-startup-splash{
 </script>
 
 <!-- ======================================================
-     CINEMATIC 7-STAGE STARTUP SPLASH (1000157700.png REFERENCE)
+     ANIME-CINEMATIC 12-STEP STARTUP SPLASH & WATER PHYSICS
 ====================================================== -->
 <div class="gm-startup-splash" id="gmStartupSplash" role="status" aria-live="polite" aria-label="GreenMind loading">
-  <div class="gm-bg-glow" aria-hidden="true"></div>
+  <canvas class="gm-env-canvas" id="gmAnimeEnvCanvas" aria-hidden="true"></canvas>
+  <div class="gm-forest-depth" aria-hidden="true"></div>
+  <div class="gm-mist-band" aria-hidden="true"></div>
 
-  <!-- Water reflection & concentric ripples at bottom -->
-  <div class="gm-water-layer" aria-hidden="true">
-    <div class="gm-water-shimmer"></div>
-    <svg class="gm-water-ripples" viewBox="0 0 760 95" fill="none">
-      <ellipse cx="380" cy="26" rx="250" ry="14" stroke="#4ade80" stroke-opacity="0.32" stroke-width="1.5"/>
-      <ellipse cx="380" cy="30" rx="315" ry="21" stroke="#22c55e" stroke-opacity="0.22" stroke-width="1.2"/>
-      <ellipse cx="380" cy="35" rx="368" ry="29" stroke="#16a34a" stroke-opacity="0.16" stroke-width="1"/>
-    </svg>
-  </div>
-
-  <!-- Foreground foliage corners -->
-  <svg class="gm-corner-leaf left" viewBox="0 0 180 140" fill="none" aria-hidden="true">
-    <path d="M-8 145C8 105 42 78 88 74C66 105 34 134 -8 145Z" fill="#166534"/>
-    <path d="M10 145C36 100 84 82 130 92C92 122 52 140 10 145Z" fill="#22c55e" fill-opacity="0.88"/>
-    <path d="M-12 115C14 82 52 64 95 62" stroke="#86efac" stroke-width="1.5" stroke-opacity="0.5"/>
-    <ellipse cx="42" cy="128" rx="46" ry="18" fill="#062814"/>
+  <!-- Sunlit upper-right backlit anime foliage + foreground mossy corner leaves -->
+  <svg class="gm-corner-leaf top-right" viewBox="0 0 180 130" fill="none" aria-hidden="true">
+    <path d="M185 -6C145 4 115 26 98 62C136 58 168 34 185 -6Z" fill="#4ade80" fill-opacity="0.88"/>
+    <path d="M178 -4C144 16 122 36 104 58" stroke="#bbf7d0" stroke-width="1.6" stroke-opacity="0.72"/>
+    <path d="M188 22C158 32 138 52 126 78C154 74 176 54 188 22Z" fill="#166534" fill-opacity="0.82"/>
   </svg>
-  <svg class="gm-corner-leaf right" viewBox="0 0 180 140" fill="none" aria-hidden="true">
-    <path d="M188 145C172 105 138 78 92 74C114 105 146 134 188 145Z" fill="#166534"/>
-    <path d="M170 145C144 100 96 82 50 92C88 122 128 140 170 145Z" fill="#22c55e" fill-opacity="0.88"/>
-    <ellipse cx="138" cy="128" rx="46" ry="18" fill="#062814"/>
+  <svg class="gm-corner-leaf left" viewBox="0 0 190 150" fill="none" aria-hidden="true">
+    <path d="M-8 154C10 108 48 76 98 70C74 106 38 140 -8 154Z" fill="#14532d"/>
+    <path d="M12 154C40 102 92 84 140 94C98 128 56 146 12 154Z" fill="#22c55e" fill-opacity="0.88"/>
+    <path d="M-12 120C18 82 58 64 104 60" stroke="#86efac" stroke-width="1.5" stroke-opacity="0.55"/>
+    <ellipse cx="44" cy="136" rx="50" ry="20" fill="#052311"/>
+  </svg>
+  <svg class="gm-corner-leaf right" viewBox="0 0 190 150" fill="none" aria-hidden="true">
+    <path d="M198 154C180 108 142 76 92 70C116 106 152 140 198 154Z" fill="#14532d"/>
+    <path d="M178 154C150 102 98 84 50 94C92 128 134 146 178 154Z" fill="#22c55e" fill-opacity="0.88"/>
+    <ellipse cx="146" cy="136" rx="50" ry="20" fill="#052311"/>
   </svg>
 
   <div class="gm-scene-shell">
     <div class="gm-scene-grid">
 
-      <!-- LEFT HUD PANELS (Stage 3.1 & 3.2) -->
+      <!-- LEFT HUD PANELS (Step 5: Recycling, Step 6: Plastic Bottle) -->
       <div class="gm-hud-col left">
         <div class="gm-hud-card" id="gmCardRecycle">
           <svg viewBox="0 0 48 48" width="40" height="40" fill="none" aria-hidden="true">
@@ -2686,11 +2726,11 @@ html.gm-skip-intro .gm-startup-splash{
         </div>
       </div>
 
-      <!-- CENTER ISLAND + G WORLD LOGO + TITLE + SUBTITLE -->
+      <!-- CENTER ISLAND + GLOBE + G LOGO + TITLE + SUBTITLE -->
       <div class="gm-center-stage">
         <div class="gm-logo-island-stack">
 
-          <!-- STAGE 2: Separate Layered G Logo, Earth, Leaves & Orbital Rings -->
+          <!-- Step 3: Earth FIRST -> G Forms Around It -> Leaves Unfold & Orbit Ring -->
           <div class="gm-g-emblem" aria-hidden="true">
             <svg viewBox="0 0 240 210" fill="none">
               <defs>
@@ -2699,9 +2739,9 @@ html.gm-skip-intro .gm-startup-splash{
                   <stop offset="48%" stop-color="#4ade80"/>
                   <stop offset="100%" stop-color="#15803d"/>
                 </linearGradient>
-                <radialGradient id="gmEarthGrad" cx="42%" cy="38%" r="60%">
-                  <stop offset="0%" stop-color="#34d399"/>
-                  <stop offset="55%" stop-color="#065f46"/>
+                <radialGradient id="gmEarthGrad" cx="38%" cy="35%" r="62%">
+                  <stop offset="0%" stop-color="#6ee7b7"/>
+                  <stop offset="45%" stop-color="#047857"/>
                   <stop offset="100%" stop-color="#022c22"/>
                 </radialGradient>
                 <linearGradient id="gmLeafAccent" x1="65" y1="6" x2="132" y2="56" gradientUnits="userSpaceOnUse">
@@ -2710,89 +2750,98 @@ html.gm-skip-intro .gm-startup-splash{
                 </linearGradient>
               </defs>
 
-              <!-- 2a: Big Neon-Green G Letterform -->
-              <g class="gm-layer-g-arc">
-                <path d="M168 78C156 54 132 42 108 44C68 47 46 78 46 112C46 148 73 176 113 176C149 176 175 151 177 116H122V95H197C199 102 199 108 199 114C199 162 162 196 113 196C62 196 26 158 26 112C26 65 62 24 111 24C144 24 171 39 185 65L168 78Z" fill="url(#gmGGrad)" stroke="#bbf7d0" stroke-opacity="0.45" stroke-width="1.5"/>
-              </g>
-
-              <!-- 2b: Earth Inside the G -->
+              <!-- 3a: Earth Globe Revealed First -->
               <g class="gm-layer-earth">
-                <circle cx="115" cy="111" r="34" fill="url(#gmEarthGrad)" stroke="#6ee7b7" stroke-opacity="0.65" stroke-width="1.5"/>
-                <path d="M97 95C105 90 116 92 122 99C118 106 124 111 120 118C113 123 108 130 100 124C94 118 92 104 97 95Z" fill="#4ade80" fill-opacity="0.88"/>
-                <path d="M130 88C138 92 143 102 140 114C135 120 130 114 128 105C127 98 126 91 130 88Z" fill="#86efac" fill-opacity="0.78"/>
-                <circle cx="115" cy="111" r="34" fill="none" stroke="rgba(167,243,208,0.35)" stroke-width="3"/>
+                <circle cx="115" cy="111" r="35" fill="url(#gmEarthGrad)" stroke="#a7f3d0" stroke-opacity="0.72" stroke-width="1.5"/>
+                <path d="M97 95C105 90 116 92 122 99C118 106 124 111 120 118C113 123 108 130 100 124C94 118 92 104 97 95Z" fill="#4ade80" fill-opacity="0.9"/>
+                <path d="M130 88C138 92 143 102 140 114C135 120 130 114 128 105C127 98 126 91 130 88Z" fill="#86efac" fill-opacity="0.82"/>
+                <ellipse cx="105" cy="96" rx="14" ry="7" transform="rotate(-24 105 96)" fill="#ffffff" fill-opacity="0.22"/>
+                <circle cx="115" cy="111" r="35" fill="none" stroke="rgba(167,243,208,0.42)" stroke-width="3"/>
               </g>
 
-              <!-- 2c: Sprouting Leaves + Orbital Neon Rings -->
-              <g class="gm-layer-leaves">
+              <!-- 3b: Neon-Green G Formed Around Earth (Outline Sweep + Solid Body) -->
+              <path class="gm-g-stroke-trace" d="M168 78C156 54 132 42 108 44C68 47 46 78 46 112C46 148 73 176 113 176C149 176 175 151 177 116H122V95H197C199 102 199 108 199 114C199 162 162 196 113 196C62 196 26 158 26 112C26 65 62 24 111 24C144 24 171 39 185 65L168 78Z" stroke="#6ee7b7" stroke-width="2.4" stroke-linecap="round"/>
+              <g class="gm-layer-g-arc">
+                <path d="M168 78C156 54 132 42 108 44C68 47 46 78 46 112C46 148 73 176 113 176C149 176 175 151 177 116H122V95H197C199 102 199 108 199 114C199 162 162 196 113 196C62 196 26 158 26 112C26 65 62 24 111 24C144 24 171 39 185 65L168 78Z" fill="url(#gmGGrad)" stroke="#bbf7d0" stroke-opacity="0.48" stroke-width="1.4"/>
+              </g>
+
+              <!-- 3c: Leaves Unfolding Naturally + Orbiting Energy Ring -->
+              <g class="gm-leaf-left">
                 <path d="M104 42C82 36 64 22 57 4C79 7 97 19 104 42Z" fill="url(#gmLeafAccent)"/>
                 <path d="M62 8C77 18 91 29 102 41" stroke="#052e16" stroke-width="1.8" stroke-linecap="round"/>
+              </g>
+              <g class="gm-leaf-right">
                 <path d="M108 42C109 23 122 10 142 5C138 24 125 38 108 42Z" fill="#4ade80"/>
                 <path d="M138 8C127 19 116 30 109 41" stroke="#052e16" stroke-width="1.6" stroke-linecap="round"/>
               </g>
 
               <g class="gm-layer-orbits">
-                <ellipse cx="116" cy="112" rx="108" ry="34" transform="rotate(-18 116 112)" stroke="#58f43b" stroke-width="2.4" stroke-opacity="0.88"/>
-                <ellipse cx="116" cy="112" rx="102" ry="30" transform="rotate(14 116 112)" stroke="#86efac" stroke-width="1.4" stroke-opacity="0.58" stroke-dasharray="180 65"/>
-                <circle cx="28" cy="144" r="3.5" fill="#bbf7d0"/>
-                <circle cx="206" cy="79" r="3" fill="#58f43b"/>
+                <ellipse cx="116" cy="112" rx="108" ry="34" transform="rotate(-18 116 112)" stroke="#58f43b" stroke-width="2.3" stroke-opacity="0.9"/>
+                <ellipse cx="116" cy="112" rx="102" ry="30" transform="rotate(14 116 112)" stroke="#a7f3d0" stroke-width="1.3" stroke-opacity="0.6" stroke-dasharray="180 65"/>
+                <circle cx="28" cy="144" r="3.6" fill="#d1fae5"/>
+                <circle cx="206" cy="79" r="3.2" fill="#58f43b"/>
               </g>
             </svg>
           </div>
 
-          <!-- STAGE 1: Moss-Covered Circular Stone Island / Pedestal -->
-          <div class="gm-island-wrap">
-            <svg class="gm-island-svg" viewBox="0 0 460 165" fill="none" aria-hidden="true">
-              <defs>
-                <linearGradient id="gmStoneDark" x1="230" y1="68" x2="230" y2="156" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#183823"/>
-                  <stop offset="55%" stop-color="#0b1f12"/>
-                  <stop offset="100%" stop-color="#040d07"/>
-                </linearGradient>
-                <linearGradient id="gmMossCap" x1="230" y1="36" x2="230" y2="95" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#4ade80"/>
-                  <stop offset="50%" stop-color="#16a34a"/>
-                  <stop offset="100%" stop-color="#0d3b1e"/>
-                </linearGradient>
-                <radialGradient id="gmBaseGlow" cx="50%" cy="85%" r="52%">
-                  <stop offset="0%" stop-color="#58f43b" stop-opacity="0.55"/>
-                  <stop offset="100%" stop-color="#16a34a" stop-opacity="0"/>
-                </radialGradient>
-              </defs>
+          <!-- Step 2: Moss-Covered Island Emerging Vertically From Beneath Water -->
+          <div class="gm-island-waterclip">
+            <div class="gm-island-wrap">
+              <svg class="gm-island-svg" viewBox="0 0 460 165" fill="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="gmStoneDark" x1="230" y1="68" x2="230" y2="156" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#1d422a"/>
+                    <stop offset="52%" stop-color="#0d2516"/>
+                    <stop offset="100%" stop-color="#040d07"/>
+                  </linearGradient>
+                  <linearGradient id="gmMossCap" x1="230" y1="36" x2="230" y2="95" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#4ade80"/>
+                    <stop offset="50%" stop-color="#16a34a"/>
+                    <stop offset="100%" stop-color="#0d3b1e"/>
+                  </linearGradient>
+                  <radialGradient id="gmBaseGlow" cx="50%" cy="85%" r="52%">
+                    <stop offset="0%" stop-color="#58f43b" stop-opacity="0.52"/>
+                    <stop offset="100%" stop-color="#16a34a" stop-opacity="0"/>
+                  </radialGradient>
+                </defs>
 
-              <!-- Green reflection pool directly under island -->
-              <ellipse cx="230" cy="150" rx="212" ry="14" fill="url(#gmBaseGlow)"/>
+                <!-- Glowing emerald water reflection directly under emerging island -->
+                <ellipse cx="230" cy="150" rx="212" ry="14" fill="url(#gmBaseGlow)"/>
 
-              <!-- Lower wider stone ring -->
-              <path d="M26 116C26 98 118 86 230 86C342 86 434 98 434 116V138C434 150 342 158 230 158C118 158 26 150 26 138V116Z" fill="url(#gmStoneDark)" stroke="#4ade80" stroke-opacity="0.32" stroke-width="1.2"/>
-              <ellipse cx="230" cy="116" rx="204" ry="22" fill="#0e2c18" stroke="#4ade80" stroke-opacity="0.45" stroke-width="1"/>
+                <!-- Lower wet basalt ring with rock striations -->
+                <path d="M26 116C26 98 118 86 230 86C342 86 434 98 434 116V138C434 150 342 158 230 158C118 158 26 150 26 138V116Z" fill="url(#gmStoneDark)" stroke="#4ade80" stroke-opacity="0.35" stroke-width="1.2"/>
+                <path d="M72 122V148M138 126V154M298 127V153M378 122V148" stroke="#06140b" stroke-width="2" stroke-opacity="0.65"/>
+                <ellipse cx="230" cy="116" rx="204" ry="22" fill="#0f301b" stroke="#4ade80" stroke-opacity="0.48" stroke-width="1"/>
 
-              <!-- Upper moss-topped circular pedestal -->
-              <path d="M84 72C84 58 150 48 230 48C310 48 376 58 376 72V112C376 122 310 130 230 130C150 130 84 122 84 112V72Z" fill="url(#gmStoneDark)" stroke="#22c55e" stroke-opacity="0.35" stroke-width="1.2"/>
-              <ellipse cx="230" cy="70" rx="146" ry="20" fill="url(#gmMossCap)"/>
+                <!-- Upper stepped stone pedestal -->
+                <path d="M84 72C84 58 150 48 230 48C310 48 376 58 376 72V112C376 122 310 130 230 130C150 130 84 122 84 112V72Z" fill="url(#gmStoneDark)" stroke="#22c55e" stroke-opacity="0.38" stroke-width="1.2"/>
+                <path d="M116 80V116M180 84V124M278 84V124M342 80V116" stroke="#06140b" stroke-width="1.8" stroke-opacity="0.6"/>
+                <ellipse cx="230" cy="70" rx="146" ry="20" fill="url(#gmMossCap)"/>
 
-              <!-- Sculpted moss & sprout accents along pedestal ledges -->
-              <path d="M44 110C58 98 84 96 102 104C116 98 134 102 142 110H44Z" fill="#22c55e" fill-opacity="0.82"/>
-              <path d="M322 109C338 97 368 96 392 105C404 100 416 104 422 111H322Z" fill="#22c55e" fill-opacity="0.82"/>
-              <path d="M126 66C146 48 182 44 210 53C224 44 252 44 268 53C294 46 322 52 338 66H126Z" fill="#4ade80" fill-opacity="0.9"/>
-              <path d="M168 56C190 42 225 40 245 50C268 42 292 48 304 58H168Z" fill="#86efac" fill-opacity="0.72"/>
-            </svg>
+                <!-- Detailed lush anime moss clusters & grass tufts -->
+                <path d="M44 110C58 96 84 95 102 104C116 97 134 102 142 110H44Z" fill="#22c55e" fill-opacity="0.88"/>
+                <path d="M322 109C338 96 368 95 392 105C404 100 416 104 422 111H322Z" fill="#22c55e" fill-opacity="0.88"/>
+                <path d="M126 66C146 47 182 43 210 53C224 43 252 43 268 53C294 45 322 52 338 66H126Z" fill="#4ade80" fill-opacity="0.92"/>
+                <path d="M168 56C190 41 225 39 245 50C268 41 292 47 304 58H168Z" fill="#86efac" fill-opacity="0.78"/>
+                <path d="M150 48L154 38L158 49M208 44L212 33L216 44M274 45L278 35L282 46M314 52L319 42L322 53" stroke="#86efac" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
           </div>
 
-          <!-- STAGE 4 & 5: Exact Title & Subtitle Centered on Island -->
+          <!-- Steps 9 & 10: Title & Subtitle Centered on Island -->
           <div class="gm-title-anchor">
             <div class="gm-splash-title" id="gmBrandTitle">
               <span>Green</span><span class="gm-mind">Mind<svg class="gm-title-leaf" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 4C12 4 6 9 5 18C13 18 19 13 20 4Z" fill="#58f43b"/><path d="M6 17C10 13 14 9 18 6" stroke="#03150a" stroke-width="1.6" stroke-linecap="round"/></svg></span>
             </div>
             <div class="gm-splash-tagline" id="gmBrandSubtitle">
-              <span>Think <span class="hl">Green</span>. Live <span class="hl">Green</span>.</span>
+              <span>Think <span class="hl">Green</span>. Live <span class="hl">Clean</span>.</span>
             </div>
           </div>
 
         </div>
       </div>
 
-      <!-- RIGHT HUD PANELS (Stage 3.3 & 3.4) -->
+      <!-- RIGHT HUD PANELS (Step 7: Greener Tomorrow Chart, Step 8: Tree Panel) -->
       <div class="gm-hud-col right">
         <div class="gm-hud-card" id="gmCardChart">
           <svg viewBox="0 0 58 46" width="50" height="40" fill="none" aria-hidden="true">
@@ -2815,16 +2864,16 @@ html.gm-skip-intro .gm-startup-splash{
             <circle cx="40" cy="34" r="13" fill="#15803d"/>
             <circle cx="70" cy="34" r="13" fill="#15803d"/>
             <circle cx="55" cy="21" r="14" fill="#4ade80" fill-opacity="0.9"/>
-            <circle cx="45" cy="29" r="9" fill="#86efac" fill-opacity="0.65"/>
-            <circle cx="65" cy="28" r="8" fill="#22c55e" fill-opacity="0.85"/>
-            <ellipse cx="55" cy="68" rx="34" ry="4" fill="#22c55e" fill-opacity="0.35"/>
+            <circle cx="45" cy="29" r="9" fill="#86efac" fill-opacity="0.68"/>
+            <circle cx="65" cy="28" r="8" fill="#22c55e" fill-opacity="0.88"/>
+            <ellipse cx="55" cy="68" rx="34" ry="4" fill="#22c55e" fill-opacity="0.38"/>
           </svg>
         </div>
       </div>
 
     </div>
 
-    <!-- STAGE 6: Animated Neon-Green Loading Indicator with Leaf Motif -->
+    <!-- Step 11: Leaf-Tipped Progress Bar & Exact Message -->
     <div class="gm-loader-stage" id="gmLoaderStage">
       <div class="gm-progress-row">
         <div class="gm-progress-track">
@@ -2835,7 +2884,7 @@ html.gm-skip-intro .gm-startup-splash{
           <path d="M6 21C11 16 16 11 22 6" stroke="#03150a" stroke-width="1.8" stroke-linecap="round"/>
         </svg>
       </div>
-      <div class="gm-loading-caption">LET'S BUILD A <strong>GREENER</strong> PLANET TOGETHER ♡</div>
+      <div class="gm-loading-caption">LET’S BUILD A <strong>GREENER</strong> PLANET TOGETHER.</div>
       <div class="gm-loading-sub" id="gmLoadingStatus">Initializing GreenMind Vision Engine &amp; Session…</div>
     </div>
 
@@ -3592,7 +3641,7 @@ html.gm-skip-intro .gm-startup-splash{
      FOOTER
 ====================================================== -->
 <footer>
-  <p>Built with ❤️ &amp; <strong>Gemini Multimodal Vision + TensorFlow.js &amp; SQLite</strong> — <strong>v3.2.0</strong> (<a href="javascript:window.location.reload(true);" style="color:var(--bio);text-decoration:underline;">Refresh Build</a>)</p>
+  <p>Built with ❤️ &amp; <strong>Gemini Multimodal Vision + TensorFlow.js &amp; SQLite</strong> — <strong>v3.3.0</strong> (<a href="javascript:window.location.reload(true);" style="color:var(--bio);text-decoration:underline;">Refresh Build</a>)</p>
 </footer>
 
 </div><!-- /app -->
@@ -3604,7 +3653,7 @@ html.gm-skip-intro .gm-startup-splash{
 /* ============================================================
    CACHE-BUSTING BUILD ENFORCER & VERSION CHECK
 ============================================================ */
-const GREENMIND_APP_BUILD = '3.2.0';
+const GREENMIND_APP_BUILD = '3.3.0';
 (function enforceBuildVersion(){
   try {
     const params = new URLSearchParams(window.location.search);
@@ -7604,10 +7653,228 @@ function clearAuthInputs(){
 
 let _startupTimers = [];
 let _introCompletedThisDocument = false;
+let _envCanvasRaf = null;
+let _envSplashTriggers = { droplets: [], ripples: [], floatingLeaves: [] };
+
+function stopAnimeEnvCanvas(){
+  if(_envCanvasRaf){
+    cancelAnimationFrame(_envCanvasRaf);
+    _envCanvasRaf = null;
+  }
+}
+
+function triggerIslandEmergenceSplash(){
+  const cv = document.getElementById('gmAnimeEnvCanvas');
+  const w = cv ? cv.clientWidth || window.innerWidth : window.innerWidth;
+  const h = cv ? cv.clientHeight || window.innerHeight : window.innerHeight;
+  const cx = w * 0.5;
+  const waterY = h * 0.655;
+  const baseRadius = Math.min(220, w * 0.34);
+
+  // Expanding concentric circular ripples
+  for(let i = 0; i < 5; i++){
+    _envSplashTriggers.ripples.push({
+      x: cx,
+      y: waterY + (i * 2),
+      rx: baseRadius * (0.45 + i * 0.14),
+      ry: 7 + i * 2,
+      alpha: 0.78 - i * 0.12,
+      speed: 1.55 + i * 0.25,
+      delay: i * 160,
+      born: performance.now()
+    });
+  }
+
+  // Ballistic water splashes + cascading stone droplets
+  for(let i = 0; i < 42; i++){
+    const side = (Math.random() - 0.5) * 2; // -1..1 across island base
+    const angle = -Math.PI / 2 + side * 0.95;
+    const speed = 2.4 + Math.random() * 4.2;
+    _envSplashTriggers.droplets.push({
+      x: cx + side * baseRadius * (0.35 + Math.random() * 0.65),
+      y: waterY - Math.random() * 14,
+      vx: Math.cos(angle) * speed * 0.75 + side * 0.7,
+      vy: Math.sin(angle) * speed,
+      r: 1.4 + Math.random() * 2.5,
+      alpha: 0.65 + Math.random() * 0.35,
+      life: 1.0
+    });
+  }
+}
+
+function startAnimeEnvironmentCanvas(isReducedMotion){
+  const cv = document.getElementById('gmAnimeEnvCanvas');
+  if(!cv) return;
+  const ctx = cv.getContext('2d');
+  if(!ctx) return;
+
+  stopAnimeEnvCanvas();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  function resize(){
+    const w = cv.clientWidth || window.innerWidth;
+    const h = cv.clientHeight || window.innerHeight;
+    cv.width = Math.max(1, Math.floor(w * dpr));
+    cv.height = Math.max(1, Math.floor(h * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+
+  const w0 = cv.clientWidth || window.innerWidth;
+  const h0 = cv.clientHeight || window.innerHeight;
+
+  // Floating backlit anime leaves & atmospheric pollen motes
+  _envSplashTriggers.floatingLeaves = Array.from({ length: 18 }, (_, i) => ({
+    x: Math.random() * w0,
+    y: Math.random() * (h0 * 0.68),
+    size: 4 + Math.random() * 7,
+    vx: 0.18 + Math.random() * 0.32,
+    vy: 0.08 + Math.random() * 0.22,
+    rot: Math.random() * Math.PI * 2,
+    vrot: (Math.random() - 0.5) * 0.025,
+    glow: i % 3 === 0,
+    alpha: 0.35 + Math.random() * 0.5
+  }));
+
+  function drawFrame(ts){
+    const w = cv.clientWidth || window.innerWidth;
+    const h = cv.clientHeight || window.innerHeight;
+    const waterY = h * 0.655;
+    const t = ts * 0.001;
+
+    ctx.clearRect(0, 0, w, h);
+
+    // 1. Deep forest canopy -> glowing emerald horizon sky
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, waterY + 2);
+    skyGrad.addColorStop(0, '#010804');
+    skyGrad.addColorStop(0.55, '#041e0e');
+    skyGrad.addColorStop(0.86, '#0b3d1e');
+    skyGrad.addColorStop(1, '#1d7a3c');
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, w, waterY + 2);
+
+    // 2. Volumetric emerald god-rays from upper forest gap
+    ctx.save();
+    for(let r = 0; r < 4; r++){
+      const rx = w * (0.34 + r * 0.11);
+      const sway = isReducedMotion ? 0 : Math.sin(t * 0.45 + r) * 18;
+      const beam = ctx.createLinearGradient(rx, 0, rx + sway, waterY);
+      beam.addColorStop(0, 'rgba(134,239,172,0.09)');
+      beam.addColorStop(0.65, 'rgba(74,222,128,0.05)');
+      beam.addColorStop(1, 'rgba(167,243,208,0)');
+      ctx.fillStyle = beam;
+      ctx.beginPath();
+      ctx.moveTo(rx - 22, 0);
+      ctx.lineTo(rx + 28, 0);
+      ctx.lineTo(rx + 95 + sway, waterY);
+      ctx.lineTo(rx - 65 + sway, waterY);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // 3. Radiant anime horizon bloom centered behind island
+    const horGlow = ctx.createRadialGradient(w * 0.5, waterY, 8, w * 0.5, waterY, Math.min(w * 0.55, 420));
+    horGlow.addColorStop(0, 'rgba(209,250,229,0.58)');
+    horGlow.addColorStop(0.28, 'rgba(88,244,59,0.28)');
+    horGlow.addColorStop(0.7, 'rgba(22,163,74,0.08)');
+    horGlow.addColorStop(1, 'rgba(2,12,6,0)');
+    ctx.fillStyle = horGlow;
+    ctx.fillRect(0, waterY - 220, w, 240);
+
+    // 4. Crisp emerald horizon line
+    const lineGrad = ctx.createLinearGradient(w * 0.12, waterY, w * 0.88, waterY);
+    lineGrad.addColorStop(0, 'rgba(74,222,128,0)');
+    lineGrad.addColorStop(0.5, 'rgba(220,252,231,0.72)');
+    lineGrad.addColorStop(1, 'rgba(74,222,128,0)');
+    ctx.fillStyle = lineGrad;
+    ctx.fillRect(w * 0.1, waterY - 1, w * 0.8, 2);
+
+    // 5. Realistic reflective anime water surface (y >= waterY)
+    const waterGrad = ctx.createLinearGradient(0, waterY, 0, h);
+    waterGrad.addColorStop(0, '#072a15');
+    waterGrad.addColorStop(0.35, '#03170b');
+    waterGrad.addColorStop(1, '#010703');
+    ctx.fillStyle = waterGrad;
+    ctx.fillRect(0, waterY, w, h - waterY);
+
+    // Shimmering vertical reflection column & horizontal wave glints
+    const rows = 42;
+    for(let row = 0; row < rows; row++){
+      const p = row / rows;
+      const y = waterY + p * (h - waterY);
+      const waveOffset = isReducedMotion ? 0 : Math.sin(t * 2.1 + row * 0.72) * (6 + p * 18);
+      const bandW = Math.min(w * 0.7, (110 + p * 260) + Math.sin(row * 1.4 + t) * 28);
+      const alpha = (1 - p * 0.75) * (0.22 + 0.14 * Math.sin(t * 2.7 + row));
+      ctx.fillStyle = row % 3 === 0 ? `rgba(187,247,208,${alpha.toFixed(3)})` : `rgba(74,222,128,${(alpha * 0.8).toFixed(3)})`;
+      ctx.fillRect((w * 0.5) - bandW * 0.5 + waveOffset, y, bandW, 1.3 + p * 1.4);
+    }
+
+    // 6. Expanding elliptical ripples from island emergence
+    const nowMs = performance.now();
+    _envSplashTriggers.ripples = _envSplashTriggers.ripples.filter(rp => {
+      if(nowMs - rp.born < rp.delay) return true;
+      rp.rx += rp.speed;
+      rp.ry += rp.speed * 0.08;
+      rp.alpha *= 0.985;
+      if(rp.alpha < 0.03) return false;
+      ctx.beginPath();
+      ctx.ellipse(rp.x, rp.y, rp.rx, rp.ry, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(167,243,208,${rp.alpha.toFixed(3)})`;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      return true;
+    });
+
+    // 7. Ballistic water splashes & cascading droplets
+    _envSplashTriggers.droplets = _envSplashTriggers.droplets.filter(d => {
+      d.x += d.vx;
+      d.y += d.vy;
+      d.vy += 0.14; // gravity
+      d.life -= 0.016;
+      if(d.life <= 0 || d.y > h) return false;
+      ctx.beginPath();
+      ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(209,250,229,${(d.alpha * d.life).toFixed(3)})`;
+      ctx.fill();
+      return true;
+    });
+
+    // 8. Gently floating sunlit leaves & motes
+    for(const lf of _envSplashTriggers.floatingLeaves){
+      if(!isReducedMotion){
+        lf.x += lf.vx;
+        lf.y += lf.vy + Math.sin(t * 1.6 + lf.x * 0.02) * 0.15;
+        lf.rot += lf.vrot;
+        if(lf.x > w + 20) lf.x = -20;
+        if(lf.y > waterY - 8){ lf.y = -15; lf.x = Math.random() * w; }
+      }
+      ctx.save();
+      ctx.translate(lf.x, lf.y);
+      ctx.rotate(lf.rot);
+      ctx.fillStyle = lf.glow ? `rgba(163,230,53,${lf.alpha})` : `rgba(74,222,128,${lf.alpha})`;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, lf.size, lf.size * 0.44, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    if(!isReducedMotion){
+      _envCanvasRaf = requestAnimationFrame(drawFrame);
+    }
+  }
+
+  if(isReducedMotion){
+    drawFrame(0);
+  } else {
+    _envCanvasRaf = requestAnimationFrame(drawFrame);
+  }
+}
 
 function hideStartupSplashImmediate(){
   _startupTimers.forEach(t => clearTimeout(t));
   _startupTimers = [];
+  stopAnimeEnvCanvas();
   _introCompletedThisDocument = true;
   document.documentElement.classList.add('gm-skip-intro');
   document.body.classList.remove('gm-splash-lock');
@@ -7637,7 +7904,7 @@ async function waitForGreenMindAppInit(statusEl){
       await fetch('/api/health', { signal: ac.signal }).catch(() => {});
       clearTimeout(tid);
     }
-    if(statusEl) statusEl.textContent = 'Preparing AI interface & portal session…';
+    if(statusEl) statusEl.textContent = 'Preparing AI interface & login portal…';
   } catch(e){}
   return true;
 }
@@ -7660,6 +7927,7 @@ function runCinematicStartupAndOpenApp(onReadyCallback){
 
   _startupTimers.forEach(t => clearTimeout(t));
   _startupTimers = [];
+  _envSplashTriggers = { droplets: [], ripples: [], floatingLeaves: [] };
 
   document.documentElement.classList.remove('gm-skip-intro');
   document.body.classList.add('gm-splash-lock');
@@ -7671,10 +7939,11 @@ function runCinematicStartupAndOpenApp(onReadyCallback){
   const statusEl = document.getElementById('gmLoadingStatus');
   if(fillEl) fillEl.style.width = '0%';
 
+  startAnimeEnvironmentCanvas(prefersReduced);
   const initPromise = waitForGreenMindAppInit(statusEl);
 
   if(prefersReduced){
-    ['is-s1','is-s2a','is-s2b','is-s2c','is-s3a','is-s3b','is-s3c','is-s3d','is-s4','is-s5','is-s6'].forEach(c => splash.classList.add(c));
+    ['is-step-1','is-step-2','is-step-3a','is-step-3b','is-step-3c','is-step-5','is-step-6','is-step-7','is-step-8','is-step-9','is-step-10','is-step-11'].forEach(c => splash.classList.add(c));
     if(fillEl) fillEl.style.width = '85%';
     initPromise.then(() => {
       if(fillEl) fillEl.style.width = '100%';
@@ -7690,30 +7959,47 @@ function runCinematicStartupAndOpenApp(onReadyCallback){
     return;
   }
 
-  // Exact strict chained sequential order (5.35s intro -> Stage 6 loading -> Stage 7 app):
-  // Each step waits for paint before scheduling the next stage so no stages ever bunch up.
-  const stages = [
-    [40,  'is-s1'],
-    [900, 'is-s2a'],
-    [450, 'is-s2b'],
-    [400, 'is-s2c'],
-    [550, 'is-s3a'],
-    [420, 'is-s3b'],
-    [420, 'is-s3c'],
-    [420, 'is-s3d'],
-    [450, 'is-s4'],
-    [650, 'is-s5'],
-    [650, 'is-s6']
+  // Exact 12-Step Chained Cinematic Sequence:
+  // 1. Forest, mist, floating leaves & reflective water (0ms)
+  // 2. Moss island rises from water + splash droplets & expanding ripples (950ms)
+  // 3a. Earth globe revealed FIRST (2050ms)
+  // 3b. Glowing G logo forms around Earth (2500ms)
+  // 3c. Leaves unfold naturally & orbiting energy ring illuminates (2950ms)
+  // 4. Brief dramatic pause (3450ms -> 4250ms) before any panel appears
+  // 5. Upper-left recycling panel (4250ms)
+  // 6. Lower-left plastic identification panel (4720ms)
+  // 7. Upper-right Greener Tomorrow chart (5190ms)
+  // 8. Lower-right tree & greenery panel (5660ms)
+  // 9. GreenMind title (6220ms)
+  // 10. Subtitle "Think Green. Live Clean." (6820ms)
+  // 11. Leaf-tipped loading bar + real init completion (7400ms)
+  // 12. Smooth transition to login / dashboard after init completes
+  const steps = [
+    [40,   'is-step-1'],
+    [910,  'is-step-2'],
+    [1100, 'is-step-3a'],
+    [450,  'is-step-3b'],
+    [450,  'is-step-3c'],
+    [1300, 'is-step-5'],  // includes Step 4 dramatic 800ms pause after 3c completes
+    [470,  'is-step-6'],
+    [470,  'is-step-7'],
+    [470,  'is-step-8'],
+    [560,  'is-step-9'],
+    [600,  'is-step-10'],
+    [580,  'is-step-11']
   ];
 
-  function runStage(idx){
-    if(idx >= stages.length) return;
-    const [delayMs, cls] = stages[idx];
+  function runStep(idx){
+    if(idx >= steps.length) return;
+    const [delayMs, cls] = steps[idx];
     _startupTimers.push(setTimeout(() => {
       splash.classList.add(cls);
-      if(cls === 'is-s6'){
-        if(fillEl) fillEl.style.width = '38%';
-        _startupTimers.push(setTimeout(() => { if(fillEl) fillEl.style.width = '78%'; }, 420));
+      if(cls === 'is-step-2'){
+        triggerIslandEmergenceSplash();
+      }
+      if(cls === 'is-step-11'){
+        if(fillEl) fillEl.style.width = '40%';
+        _startupTimers.push(setTimeout(() => { if(fillEl) fillEl.style.width = '82%'; }, 420));
         Promise.all([
           initPromise,
           new Promise(r => setTimeout(r, 1150))
@@ -7728,16 +8014,16 @@ function runCinematicStartupAndOpenApp(onReadyCallback){
             _startupTimers.push(setTimeout(() => {
               hideStartupSplashImmediate();
               if(typeof window.__startDeferredModels === 'function') window.__startDeferredModels();
-            }, 850));
-          }, 320));
+            }, 900));
+          }, 340));
         });
         return;
       }
-      requestAnimationFrame(() => runStage(idx + 1));
+      requestAnimationFrame(() => runStep(idx + 1));
     }, delayMs));
   }
 
-  runStage(0);
+  runStep(0);
 }
 
 function initAuthSession(){
