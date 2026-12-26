@@ -3916,7 +3916,7 @@ html.gm-skip-intro .gm-startup-splash{
      FOOTER
 ====================================================== -->
 <footer>
-  <p>Built with ❤️ &amp; <strong>Gemini Multimodal Vision + TensorFlow.js &amp; SQLite</strong> — <strong>v3.4.1</strong> (<a href="javascript:window.location.reload(true);" style="color:var(--bio);text-decoration:underline;">Refresh Build</a>)</p>
+  <p>Built with ❤️ &amp; <strong>Gemini Multimodal Vision + TensorFlow.js &amp; SQLite</strong> — <strong>v3.4.2</strong> (<a href="javascript:window.location.reload(true);" style="color:var(--bio);text-decoration:underline;">Refresh Build</a>)</p>
 </footer>
 
 </div><!-- /app -->
@@ -3958,7 +3958,7 @@ html.gm-skip-intro .gm-startup-splash{
 /* ============================================================
    CACHE-BUSTING BUILD ENFORCER & VERSION CHECK
 ============================================================ */
-const GREENMIND_APP_BUILD = '3.4.1';
+const GREENMIND_APP_BUILD = '3.4.2';
 (function enforceBuildVersion(){
   try {
     const params = new URLSearchParams(window.location.search);
@@ -7377,56 +7377,6 @@ function getCategoryDisplayName(cat){
   return map[key] || fmtReportVal(cat, 'Uncategorized');
 }
 
-function buildSingleRecordCanonicalExport(rec){
-  return {
-    export_type: 'GreenMind Complete Historical Scan Report',
-    exported_at: new Date().toISOString(),
-    scan_id: rec.scanId,
-    record_type: rec.record_type || (rec.isDemo ? 'DEMO' : 'REAL'),
-    original_stored_record: {
-      scan_id: rec.scanId,
-      object_name: rec.object_name || rec.label,
-      common_name: rec.common_name || null,
-      technical_name: rec.technical_name || null,
-      description: rec.description || null,
-      category: rec.category || rec.type || 'unknown',
-      primary_material: rec.primary_material || rec.material || 'N/A',
-      secondary_material: rec.secondary_material || 'N/A',
-      plastic_code: rec.plastic_code || 'N/A',
-      is_mixed_material: Boolean(rec.is_mixed_material),
-      components: rec.components || [],
-      objects_detected: rec.objects_detected || [],
-      possible_uses: rec.possible_uses || [],
-      confidence: typeof rec.confidence === 'number' ? rec.confidence : (isNaN(parseFloat(rec.conf)) ? null : parseFloat(rec.conf)),
-      confidence_tier: rec.tier || 'uncertain',
-      confidence_explanation: rec.confidence_explanation || null,
-      visual_evidence: rec.visual_evidence || null,
-      uncertainties: rec.uncertainties || [],
-      uncertainty_note: rec.uncertainty_note || null,
-      quality_status: rec.qualityStatus || 'Verified',
-      biodegradability: rec.biodegradability || 'uncertain',
-      recyclable: rec.recyclable || 'unknown',
-      compostable: rec.compostable || 'unknown',
-      reusability: rec.reusability || 'Not Available',
-      recommended_disposal: rec.recommended_disposal || (rec.environmental_analysis && rec.environmental_analysis.recommended_disposal) || 'Not Available',
-      environmental_analysis: rec.environmental_analysis || {},
-      weight_kg: typeof rec.weightKg === 'number' ? rec.weightKg : null,
-      decomp_years: typeof rec.decompYears === 'number' ? rec.decompYears : null,
-      decomp_label: rec.decompLabel || 'Not Available',
-      co2_avoided_kg: typeof rec.co2AvoidedKg === 'number' ? rec.co2AvoidedKg : null,
-      model_used: rec.model_used || null,
-      sdk: rec.sdk || null,
-      image_path: rec.thumbUrl || null,
-      timestamp: rec.timestamp || null,
-      created_at: rec.created_at || null,
-      research: rec.research || null,
-      extra_meta: rec.extra_meta || {}
-    },
-    user_reclassification: rec.user_reclassification || null,
-    reanalysis_comparison: rec.reanalysis_comparison || null
-  };
-}
-
 async function fetchSingleScanReport(scanId){
   const token = getServerSessionToken();
   if(!token) return null;
@@ -7658,8 +7608,6 @@ function renderScanReport(rec, isSyncing = false){
         <button type="button" class="report-action-btn" onclick="openReportImageZoom()" ${(!hasImgRef || imgKnownMissing) ? 'disabled title="No saved image available"' : ''}>🔍 View Original Image</button>
         <button type="button" class="report-action-btn" onclick="downloadReportImage()" ${(!hasImgRef || imgKnownMissing) ? 'disabled title="No saved image available"' : ''}>🖼️ Download Image</button>
         <button type="button" class="report-action-btn" onclick="downloadReportPDF()">📄 Download PDF Report</button>
-        <button type="button" class="report-action-btn" onclick="printScanReport()">🖨️ Print Report</button>
-        <button type="button" class="report-action-btn" onclick="exportSingleRecordJSON()">📥 Export JSON</button>
         <button type="button" class="report-action-btn primary" id="btnReportReanalyze" onclick="reanalyzeScanReport()" ${(!hasImgRef || imgKnownMissing) ? 'disabled title="Original image required to re-analyze"' : ''}>🔄 Analyze Again</button>
         <button type="button" class="report-action-btn" onclick="toggleReclassifyForm()">✏️ Reclassify</button>
       </div>
@@ -7899,27 +7847,13 @@ async function downloadReportImage(){
   }
 }
 
-function printScanReport(){
-  if(!activeReportRecord) return;
-  const prevTitle = document.title;
-  document.title = `${activeReportRecord.scanId} - ${activeReportRecord.object_name || 'Scan Report'} | GreenMind`;
-  const detailsEl = document.querySelector('#scanReportContainer details');
-  if(detailsEl) detailsEl.open = true;
-  window.print();
-  setTimeout(() => { document.title = prevTitle; }, 600);
-}
-
 function downloadReportPDF(){
   if(!activeReportRecord) return;
   showReportActionBanner('Opening print-ready report view — choose "Save as PDF" as the destination in your browser dialog.', 'info');
-  printScanReport();
-}
-
-function exportSingleRecordJSON(){
-  if(!activeReportRecord) return;
-  const payload = buildSingleRecordCanonicalExport(activeReportRecord);
-  const safeName = String(activeReportRecord.object_name || 'scan').replace(/[^a-zA-Z0-9_-]+/g, '_').slice(0, 40);
-  downloadBlob(JSON.stringify(payload, null, 2), `${activeReportRecord.scanId}_${safeName}_report.json`, 'application/json');
+  const prevTitle = document.title;
+  document.title = `${activeReportRecord.scanId} - ${activeReportRecord.object_name || 'Scan Report'} | GreenMind`;
+  window.print();
+  setTimeout(() => { document.title = prevTitle; }, 600);
 }
 
 function toggleReclassifyForm(forceOpen = null){
