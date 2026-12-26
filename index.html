@@ -1207,10 +1207,6 @@ video.mirrored, canvas.mirrored{
   padding:.16rem .52rem;border-radius:999px;background:#dbeafe;color:#1d4ed8;border:1px solid #bfdbfe;
   text-transform:uppercase;
 }
-.report-json-pre{
-  background:#111827;color:#d1fae5;border-radius:var(--r-sm);padding:.9rem 1rem;
-  font-family:monospace;font-size:.75rem;line-height:1.45;overflow-x:auto;max-height:420px;overflow-y:auto;
-}
 .reclassify-drawer{
   background:#f0fdf4;border:1px solid #bbf7d0;border-radius:var(--r-md);
   padding:1rem;margin-top:.85rem;display:none;
@@ -1261,7 +1257,6 @@ video.mirrored, canvas.mirrored{
   .report-image-frame{max-height:320px !important}
   .report-image-frame img{max-height:320px !important}
   .report-card{box-shadow:none !important;border:1px solid #ccc !important;page-break-inside:avoid;margin-bottom:.85rem}
-  .report-json-pre{max-height:none !important;white-space:pre-wrap;word-break:break-word;background:#f8fafc !important;color:#111 !important;border:1px solid #cbd5e1}
 }
 
 /* =========================================================
@@ -7627,9 +7622,6 @@ function renderScanReport(rec, isSyncing = false){
        </div>`
     : `<p style="font-size:.82rem;color:var(--ink-soft);margin-bottom:.85rem">No external research references were saved for this record.</p>`;
 
-  const canonicalObj = buildSingleRecordCanonicalExport(rec);
-  const canonicalJsonPretty = JSON.stringify(canonicalObj, null, 2);
-
   container.innerHTML = `
     <div class="report-topbar">
       <div class="report-title-block">
@@ -7812,10 +7804,6 @@ function renderScanReport(rec, isSyncing = false){
             <span style="font-size:.72rem;color:var(--ink-soft)">Original stored DB data separated from any edits</span>
           </div>
           ${resHtml}
-          <details open>
-            <summary style="cursor:pointer;font-weight:800;font-size:.82rem;color:var(--bio);margin-bottom:.55rem">View Structured Original Stored Record (JSON)</summary>
-            <pre class="report-json-pre" id="reportRawJsonPre">${escapeHtml(canonicalJsonPretty)}</pre>
-          </details>
         </div>
 
       </div>
