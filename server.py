@@ -71,6 +71,40 @@ USER_AGENT = "GreenMind-WasteIntelligence/3.0 (https://mayuresh-001.github.io/Gr
 db_lock = threading.Lock()
 rate_lock = threading.Lock()
 rate_buckets = defaultdict(deque)
+gemini_quota_lock = threading.Lock()
+_gemini_quota_blocked_until = 0.0
+_gemini_quota_note = ""
+
+
+class GeminiQuotaCooldownError(RuntimeError):
+    def __init__(self, remaining_sec, message):
+        super().__init__(message)
+        self.remaining_sec = int(max(1, remaining_sec))
+
+
+def get_gemini_cooldown_remaining():
+    with gemini_quota_lock:
+        rem = _gemini_quota_blocked_until - time.time()
+        return max(0, int(round(rem))) if rem > 0 else 0
+
+
+def trip_gemini_quota_cooldown(seconds=90, reason=""):
+    global _gemini_quota_blocked_until, _gemini_quota_note
+    sec = max(15, min(int(seconds or 90), 600))
+    with gemini_quota_lock:
+        _gemini_quota_blocked_until = max(_gemini_quota_blocked_until, time.time() + sec)
+        _gemini_quota_note = str(reason or "Gemini API quota limit reached (HTTP 429).")[:240]
+    return get_gemini_cooldown_remaining()
+
+
+def _extract_retry_seconds(text_or_hdr, default_sec=90):
+    m = re.search(r"retry\s*(?:in|after)?\s*[:=]?\s*(\d+(?:\.\d+)?)\s*s?", str(text_or_hdr or ""), re.IGNORECASE)
+    if m:
+        try:
+            return max(15, min(int(float(m.group(1)) + 2), 600))
+        except Exception:
+            pass
+    return default_sec
 
 
 # ============================================================
@@ -361,25 +395,38 @@ def http_json_request(url, payload=None, headers=None, timeout=12, retries=2):
 
 
 def call_gemini_with_fallback(payload, api_key, timeout=10):
-    """Try supported Gemini models in order, surfacing clear quota/auth errors."""
+    """Try supported Gemini models in order, surfacing clear quota/auth errors and avoiding quota hammering."""
+    rem = get_gemini_cooldown_remaining()
+    if rem > 0:
+        raise GeminiQuotaCooldownError(rem, f"Gemini API quota cooldown active ({rem}s remaining after HTTP 429).")
+
     last_error = None
-    for model_name in GEMINI_MODELS:
+    saw_quota = False
+    for model_name in GEMINI_MODELS[:3]:
         url = f"https://generativelanguage.googleapis.com/v1/models/{model_name}:generateContent"
-        try:
-            resp = http_json_request(url, payload=payload, headers={"x-goog-api-key": api_key}, timeout=timeout, retries=0)
-            return resp, model_name
-        except RuntimeError as e:
-            msg = str(e)
-            last_error = e
-            # Stop immediately on invalid API key or quota exhaustion
-            if "HTTP 400" in msg and "API_KEY" in msg.upper():
-                raise RuntimeError("Invalid Gemini API key configured on server.")
-            if "HTTP 401" in msg or "HTTP 403" in msg:
-                raise RuntimeError(f"Gemini API authorization error: {msg}")
-            if "HTTP 404" in msg or "HTTP 503" in msg or "HTTP 500" in msg or "timed out" in msg.lower():
-                continue  # try next model version on deprecation, latency spike, or demand spike
-            if "HTTP 429" in msg:
-                raise RuntimeError("Gemini API quota limit exceeded (HTTP 429). Please retry later.")
+        for backoff_idx in range(2):
+            try:
+                resp = http_json_request(url, payload=payload, headers={"x-goog-api-key": api_key}, timeout=min(timeout, 6), retries=0)
+                return resp, model_name
+            except RuntimeError as e:
+                msg = str(e)
+                last_error = e
+                if "HTTP 400" in msg and "API_KEY" in msg.upper():
+                    raise RuntimeError("Invalid Gemini API key configured on server.")
+                if "HTTP 401" in msg or "HTTP 403" in msg:
+                    raise RuntimeError(f"Gemini API authorization error: {msg}")
+                if "HTTP 429" in msg:
+                    cd = trip_gemini_quota_cooldown(_extract_retry_seconds(msg, 90), msg)
+                    raise GeminiQuotaCooldownError(cd, f"Gemini API quota limit exceeded (HTTP 429). Cooldown active for {cd}s.")
+                if "HTTP 404" in msg or "HTTP 503" in msg or "HTTP 500" in msg or "timed out" in msg.lower():
+                    if backoff_idx == 0 and ("HTTP 503" in msg or "HTTP 500" in msg):
+                        time.sleep(1.0 * (2 ** backoff_idx))
+                        continue
+                    break
+                break
+    if saw_quota:
+        cd = trip_gemini_quota_cooldown(_extract_retry_seconds(str(last_error), 90), str(last_error))
+        raise GeminiQuotaCooldownError(cd, f"Gemini API quota limit exceeded (HTTP 429). Cooldown active for {cd}s.")
     raise last_error or RuntimeError("All Gemini endpoints failed.")
 
 
@@ -401,6 +448,10 @@ def parse_json_from_model_text(text_content):
 
 def call_gemini_vision_with_sdk(img_bytes, mime_type, api_key, timeout=25):
     """Call Gemini multimodal vision using the official google-genai SDK (or REST fallback)."""
+    rem = get_gemini_cooldown_remaining()
+    if rem > 0:
+        raise GeminiQuotaCooldownError(rem, f"Gemini Vision API quota cooldown active ({rem}s remaining after HTTP 429).")
+
     if not HAS_GENAI:
         payload = {
             "contents": [
@@ -422,6 +473,7 @@ def call_gemini_vision_with_sdk(img_bytes, mime_type, api_key, timeout=25):
     client = genai.Client(api_key=api_key, http_options={"timeout": int(timeout * 1000)})
     last_error = None
     saw_timeout = False
+    saw_quota = False
     for model_name in GEMINI_MODELS:
         for use_thinking_zero in (True, False):
             try:
@@ -450,7 +502,11 @@ def call_gemini_vision_with_sdk(img_bytes, mime_type, api_key, timeout=25):
                 if "API_KEY" in up or "API KEY" in up or "401" in msg or "403" in msg or "PERMISSION_DENIED" in up:
                     raise RuntimeError("Invalid or unauthorized Gemini API key configured on server.")
                 if "429" in msg or "RESOURCE_EXHAUSTED" in up or "QUOTA" in up:
-                    raise RuntimeError("Gemini API quota limit exceeded (HTTP 429). Please retry later.")
+                    saw_quota = True
+                    if use_thinking_zero:
+                        time.sleep(1.5)
+                        continue
+                    break  # try fallback model cleanly instead of instant abort
                 if ("400" in msg or "INVALID_ARGUMENT" in up) and use_thinking_zero:
                     continue  # retry same model without thinking_budget=0
                 if "404" in msg or "NOT_FOUND" in up or "500" in msg:
@@ -458,12 +514,15 @@ def call_gemini_vision_with_sdk(img_bytes, mime_type, api_key, timeout=25):
                 if "503" in msg or "UNAVAILABLE" in up:
                     if use_thinking_zero:
                         time.sleep(1.5)
-                        continue  # one brief retry on transient demand spike before next fallback model
+                        continue
                     break
                 if "TIMEOUT" in up or "TIMED OUT" in up or "DEADLINE_EXCEEDED" in up:
                     saw_timeout = True
-                    break  # try faster fallback model
+                    break
                 break
+    if saw_quota:
+        cd = trip_gemini_quota_cooldown(_extract_retry_seconds(str(last_error), 90), str(last_error))
+        raise GeminiQuotaCooldownError(cd, f"Gemini Vision API quota limit exceeded (HTTP 429). Cooldown active for {cd}s.")
     if saw_timeout and last_error and ("TIMEOUT" in str(last_error).upper() or "TIMED OUT" in str(last_error).upper()):
         raise TimeoutError(f"Gemini Vision request timed out: {last_error}")
     raise last_error or RuntimeError("All Gemini Vision endpoints failed.")
@@ -1130,6 +1189,7 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
                 "cache_entries": cache_count,
                 "google_genai_sdk": HAS_GENAI,
                 "gemini_api_configured": bool(get_gemini_api_key()),
+                "gemini_quota_cooldown_sec": get_gemini_cooldown_remaining(),
                 "google_cse_configured": bool(cse_key and cse_cx),
                 "wikipedia_search_ready": True,
             },
@@ -1947,12 +2007,24 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
                     "message": "Gemini Vision returned an unreadable or malformed response. Please retry.",
                 },
             )
+        except GeminiQuotaCooldownError as qe:
+            print(f"[VISION QUOTA] {qe}")
+            return self.send_json(
+                429,
+                {
+                    "status": "error",
+                    "error_type": "quota_exceeded",
+                    "cooldown_remaining_sec": qe.remaining_sec,
+                    "message": str(qe),
+                },
+            )
         except Exception as e:
             msg = str(e)
             up = msg.upper()
             print(f"[VISION ERROR] {msg}")
             if "QUOTA" in up or "429" in msg:
-                return self.send_json(429, {"status": "error", "error_type": "quota_exceeded", "message": "Gemini API quota exceeded (HTTP 429). Please wait or check billing/quota limits."})
+                cd = trip_gemini_quota_cooldown(_extract_retry_seconds(msg, 90), msg)
+                return self.send_json(429, {"status": "error", "error_type": "quota_exceeded", "cooldown_remaining_sec": cd, "message": f"Gemini API quota exceeded (HTTP 429). Cooldown active for {cd}s."})
             if "API KEY" in up or "UNAUTHORIZED" in up or "401" in msg or "403" in msg:
                 return self.send_json(401, {"status": "error", "error_type": "invalid_api_key", "message": "Server Gemini API key is invalid or unauthorized. Verify GEMINI_API_KEY in .env."})
             return self.send_json(
@@ -2032,10 +2104,11 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
                 seen_urls.add(u)
                 unique_sources.append(s)
 
-        # 2. Gemini AI Analysis (when GEMINI_API_KEY is configured in server .env)
+        # 2. Gemini AI Analysis (when GEMINI_API_KEY is configured in server .env and not in quota cooldown)
         api_key = get_gemini_api_key()
         gemini_error = None
-        if api_key:
+        gemini_cooldown_sec = get_gemini_cooldown_remaining()
+        if api_key and gemini_cooldown_sec == 0:
             try:
                 gem_data, grounding_sources, model_used = synthesize_research_with_gemini(
                     obj_name, primary_mat, secondary_mat, category, extracts, api_key
@@ -2073,26 +2146,34 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
                     finally:
                         conn.close()
                 return self.send_json(200, {"status": "ok", "source": "gemini_plus_external_search", "research": research_payload})
+            except GeminiQuotaCooldownError as qe:
+                gemini_cooldown_sec = qe.remaining_sec
+                gemini_error = str(qe)
+                print(f"[GEMINI RESEARCH COOLDOWN] {gemini_error}")
             except Exception as e:
                 gemini_error = str(e)
                 print(f"[GEMINI RESEARCH ERROR] {gemini_error}")
+        elif api_key and gemini_cooldown_sec > 0:
+            gemini_error = f"Gemini API quota cooldown active ({gemini_cooldown_sec}s remaining after HTTP 429). Serving verified external sources without retrying Gemini."
 
         # 3. External Search Active (Wikipedia / Google CSE) without Gemini synthesis
         if unique_sources or extracts:
             combined_facts = "\n\n".join([f"{e['topic']}: {e['summary']}" for e in extracts[:2]])
+            gem_status = "quota_cooldown" if (api_key and gemini_cooldown_sec > 0) else ("error" if gemini_error else "unconfigured")
             research_payload = {
                 "object_name": obj_name,
                 "retrieval_mode": "external_search_only",
                 "external_facts_summary": combined_facts or f"External encyclopedia articles retrieved for {obj_name}.",
                 "ai_analysis_summary": (
-                    f"Gemini AI synthesis inactive ({gemini_error})."
+                    f"Gemini AI synthesis paused ({gemini_error}). Displaying verified Wikipedia REST references."
                     if gemini_error
                     else "Server GEMINI_API_KEY not configured — displaying live retrieved external search references alongside local AI material analysis."
                 ),
                 "material_composition": primary_mat or "See external reference articles.",
                 "sources": unique_sources,
                 "retrieved_at": retrieved_at,
-                "gemini_status": "error" if gemini_error else "unconfigured",
+                "gemini_status": gem_status,
+                "cooldown_remaining_sec": gemini_cooldown_sec,
                 "gemini_note": gemini_error or "Set GEMINI_API_KEY in server .env to enable Gemini AI synthesis + Google Search grounding.",
             }
             return self.send_json(200, {"status": "ok", "source": "external_search_only", "research": research_payload})

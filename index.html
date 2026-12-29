@@ -4823,7 +4823,7 @@ body[data-theme="light"] .gm-select { background: #ffffff; }
             <img id="upPreview" alt="Uploaded object preview"/>
 
             <div class="btn-row" id="upBtns" style="display:none">
-              <button class="btn btn-green" onclick="upClassify()">🔍 Classify Object</button>
+              <button class="btn btn-green" id="btnUpClassify" onclick="upClassify()">🔍 Classify Object</button>
               <button class="btn btn-outline" onclick="upClear()">✕ Clear</button>
             </div>
 
@@ -5398,7 +5398,8 @@ body[data-theme="light"] .gm-select { background: #ffffff; }
             <div class="glass-card-title">💾 Data &amp; Storage</div>
             <span style="font-size:.72rem;color:var(--ink-soft)" id="setStorageBytes">Calculating…</span>
           </div>
-          <p style="font-size:.77rem;color:var(--ink-soft);margin-bottom:.75rem">Stored Records: <strong style="color:var(--ink)" id="setStoredCount">0</strong> · Clear temporary AI cache without deleting your saved scan history.</p>
+          <p style="font-size:.77rem;color:var(--ink-soft);margin-bottom:.55rem">Stored Records: <strong style="color:var(--ink)" id="setStoredCount">0</strong> · Clear temporary AI cache without deleting your saved scan history.</p>
+          <div id="setStorageNotice" style="font-size:.73rem;padding:.5rem .65rem;border-radius:10px;border:1px solid var(--border);background:rgba(34,229,104,0.07);color:var(--ink-mid);margin-bottom:.7rem">Detecting deployment &amp; database mode…</div>
           <div style="display:flex;gap:.5rem;flex-wrap:wrap">
             <button type="button" class="btn-eco-ghost" style="padding:.44rem .82rem;font-size:.76rem" onclick="clearClientCache()">🧹 Clear AI Cache</button>
             <button type="button" class="btn-sm btn-seed" onclick="loadSampleTelemetry()">✨ Load Demo Data</button>
@@ -5410,7 +5411,7 @@ body[data-theme="light"] .gm-select { background: #ffffff; }
         <div class="glass-card">
           <div class="glass-card-head">
             <div class="glass-card-title">ℹ️ About GreenMind</div>
-            <span class="gm-pill-tag bio">v4.0.0 Eco-Tech</span>
+            <span class="gm-pill-tag bio">v4.0.2 Eco-Tech</span>
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;font-size:.76rem">
             <div><span style="color:var(--ink-soft)">Vision Engine:</span><br/><strong id="setEngineStatus">Gemini Multimodal + TF.js</strong></div>
@@ -5450,6 +5451,7 @@ body[data-theme="light"] .gm-select { background: #ffffff; }
         </div>
 
         <div class="gm-dataset-toolbar">
+          <div id="datasetStorageNotice" style="width:100%;font-size:.72rem;color:var(--ink-soft);margin-bottom:.15rem"></div>
           <div class="history-search-wrap" style="flex:1.4;min-width:210px">
             <input type="search" id="historySearchInput" class="history-search-input gm-input" style="width:100%" placeholder="🔍 Search Record ID (e.g. GM-1001), object, category, material..." oninput="setHistorySearch(this.value)"/>
             <button type="button" class="history-search-clear" id="historySearchClearBtn" onclick="clearHistorySearch()" title="Clear search" style="display:none">✕</button>
@@ -5503,7 +5505,7 @@ body[data-theme="light"] .gm-select { background: #ffffff; }
     </section>
 
     <footer style="margin-top:1.75rem;text-align:center;font-size:.75rem;color:var(--ink-soft)">
-      <p>GreenMind Smart Waste AI — <strong>Think Green. Live Clean.</strong> · Built with Gemini Multimodal Vision, TensorFlow.js &amp; SQLite — <strong>v4.0.1</strong> (<a href="javascript:window.location.reload(true);" style="color:var(--gm-neon);text-decoration:underline;">Refresh Build</a>)</p>
+      <p>GreenMind Smart Waste AI — <strong>Think Green. Live Clean.</strong> · Built with Gemini Multimodal Vision, TensorFlow.js &amp; SQLite — <strong>v4.0.2</strong> (<a href="javascript:window.location.reload(true);" style="color:var(--gm-neon);text-decoration:underline;">Refresh Build</a>)</p>
     </footer>
   </div><!-- /gm-workspace -->
 </div><!-- /gm-app-shell -->
@@ -5546,7 +5548,7 @@ body[data-theme="light"] .gm-select { background: #ffffff; }
 /* ============================================================
    CACHE-BUSTING BUILD ENFORCER & VERSION CHECK
 ============================================================ */
-const GREENMIND_APP_BUILD = '4.0.1';
+const GREENMIND_APP_BUILD = '4.0.2';
 (function enforceBuildVersion(){
   try {
     const params = new URLSearchParams(window.location.search);
@@ -7194,7 +7196,7 @@ async function triggerExternalResearch(wrapId, scanResult, scanId = null){
 
   try {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 16000);
+    const timeoutId = setTimeout(() => controller.abort(), 22000);
 
     const resp = await fetch('/api/research', {
       method: 'POST',
@@ -7219,7 +7221,7 @@ async function triggerExternalResearch(wrapId, scanResult, scanId = null){
       }
     }
 
-    if(resp.status === 404){
+    if(!resp.ok || resp.status === 404 || resp.status === 405){
       const staticRes = await fetchStaticWikipediaResearch(objectName, primaryMat, secondaryMat);
       if(staticRes){
         researchCardState[wrapId].lastData = staticRes;
@@ -7258,7 +7260,9 @@ function attachResearchToHistory(scanId, researchObj){
 
 function renderResearchCard(wrap, wrapId, r, source){
   let badgeLabel = 'External Search Active';
-  if(source === 'gemini_plus_external_search' || r.retrieval_mode === 'gemini_plus_external_search'){
+  if(r.gemini_status === 'quota_cooldown'){
+    badgeLabel = `Wikipedia Verified (Gemini Cooldown ${r.cooldown_remaining_sec ? r.cooldown_remaining_sec + 's' : 'Active'})`;
+  } else if(source === 'gemini_plus_external_search' || r.retrieval_mode === 'gemini_plus_external_search'){
     badgeLabel = `Gemini (${r.model_used || 'AI'}) + External Search`;
   } else if(source === 'cache' || r.cached){
     badgeLabel = 'Cached External Research';
@@ -7673,7 +7677,7 @@ async function liveStart(){
     btnStart.disabled = false;
     btnStart.textContent = '▶ Start Camera';
   }catch(e){
-    console.error('liveStart error:', e);
+    console.warn('liveStart notice:', e && e.name ? e.name : e);
     btnStart.disabled = false;
     btnStart.textContent = '▶ Start Camera';
     handleCamError('liveBox', e, liveStart);
@@ -7709,11 +7713,12 @@ function startAutoScanLoop(){
   stopAutoScanLoop();
   const loop = async ()=>{
     if(!liveAutoScan || !activeCameraStream) return;
-    if(!liveIsScanning && model){
+    if(!liveIsScanning && (getVisionApiEndpoint() || model)){
       await runLiveInference(true);
     }
     if(liveAutoScan){
-      liveScanTimer = setTimeout(loop, 600); // 600ms non-blocking interval
+      // Space continuous scans at 4.5s to prevent rapid API quota exhaustion
+      liveScanTimer = setTimeout(loop, 4500);
     }
   };
   loop();
@@ -7728,6 +7733,7 @@ function stopAutoScanLoop(){
 
 /* Manual Single Scan */
 async function liveScan(){
+  if(liveIsScanning) return;
   await runLiveInference(false);
 }
 
@@ -7802,6 +7808,8 @@ async function runLiveInference(isContinuous = false){
       if(result.isVisionError){
         stopAutoScanLoop();
         liveAutoScan = false;
+        const autoBtn = document.getElementById('btnLiveAuto');
+        if(autoBtn){ autoBtn.className = 'btn btn-outline'; autoBtn.textContent = '⚡ Auto Scan: OFF'; }
         showLiveResultQuiet(result);
         return;
       }
@@ -7846,9 +7854,15 @@ async function runLiveInference(isContinuous = false){
 }
 
 function showLiveResultQuiet(r){
+  ['resUp','resSnap'].forEach(rid => {
+    const el = document.getElementById(rid);
+    if(el){ el.className = 'result'; el.innerHTML = ''; }
+  });
+  const idleHint = document.getElementById('scanIdleHint');
+  if(idleHint) idleHint.style.display = 'none';
   const card = document.getElementById('resLive');
   card.className = `result on ${r.type}`;
-  card.innerHTML = buildResult(r);
+  card.innerHTML = buildResult(r, 'resLive');
   const b = card.querySelector('.bar-inner');
   if(b) b.style.width = b.dataset.w;
   updateStats();
@@ -7871,7 +7885,7 @@ async function snapStart(){
     btnStart.disabled = false;
     btnStart.textContent = '▶ Start Camera';
   }catch(e){
-    console.error('snapStart error:', e);
+    console.warn('snapStart notice:', e && e.name ? e.name : e);
     btnStart.disabled = false;
     btnStart.textContent = '▶ Start Camera';
     handleCamError('snapBox', e, snapStart);
@@ -7882,7 +7896,9 @@ function snapStop(){
   cameraStopAll();
 }
 
+let _snapIsCapturing = false;
 async function snapCapture(){
+  if(_snapIsCapturing) return;
   const vid = document.getElementById('snapVid');
   const cv  = document.getElementById('snapCanvas');
   const fl  = document.getElementById('flashEl');
@@ -7891,6 +7907,9 @@ async function snapCapture(){
     alert('Camera not ready yet. Please ensure camera is active.');
     return;
   }
+  _snapIsCapturing = true;
+  const capBtn = document.getElementById('btnSnapCapture');
+  if(capBtn) capBtn.disabled = true;
 
   // 1. Shutter sound & flash effect
   playShutter();
@@ -7967,7 +7986,9 @@ async function snapCapture(){
     console.error('snapCapture classification error:', e);
     alert('Error classifying photo: ' + e.message);
   }finally{
+    _snapIsCapturing = false;
     document.getElementById('loaderSnap').classList.remove('on');
+    updateCameraButtons();
   }
 }
 
@@ -8180,9 +8201,14 @@ function renderUpload(f){
   };
   r.readAsDataURL(f);
 }
+let _upIsClassifying = false;
 async function upClassify(){
+  if(_upIsClassifying) return;
   const p = document.getElementById('upPreview');
   if(!p.src || p.src===location.href){ alert('Please upload an image.'); return; }
+  _upIsClassifying = true;
+  const upBtn = document.getElementById('btnUpClassify');
+  if(upBtn){ upBtn.disabled = true; upBtn.textContent = '⏳ Classifying…'; }
 
   // Ensure image element dimensions are decoded
   if(!p.complete || p.naturalWidth === 0){
@@ -8226,7 +8252,12 @@ async function upClassify(){
     result.highResDataUrl = sourceToResizedDataUrl(tempCv, 1280, 0.88) || p.src;
     showResult('resUp', result);
   }catch(e){ alert('Error: '+e.message); console.error(e); }
-  finally{ document.getElementById('loaderUp').classList.remove('on'); }
+  finally{
+    _upIsClassifying = false;
+    const upBtn = document.getElementById('btnUpClassify');
+    if(upBtn){ upBtn.disabled = false; upBtn.textContent = '🔍 Classify Object'; }
+    document.getElementById('loaderUp').classList.remove('on');
+  }
 }
 function upClear(){
   _lastUploadedImageRef = null;
@@ -9271,7 +9302,7 @@ function renderScanReport(rec, isSyncing = false){
   container.innerHTML = `
     <div class="report-topbar">
       <div class="report-title-block">
-        <button type="button" class="report-back-btn" onclick="closeScanReport()">← Back to Records</button>
+        <button type="button" class="report-back-btn" onclick="closeScanReport()">← Back to Scan History</button>
         <span class="report-id-pill">${escapeHtml(rec.scanId)}</span>
         <h2 class="report-heading">${escapeHtml(objName)}</h2>
         ${sourceBadge}
@@ -12201,8 +12232,9 @@ async function saveProfileSettings(){
   const msgEl = document.getElementById('editProfMsg');
   if(!newName){ alert('Name cannot be empty.'); return; }
 
+  let savedToBackend = false;
   const token = getServerSessionToken();
-  if(token){
+  if(token && window.__gmBackendState && window.__gmBackendState.hasSqliteBackend !== false){
     try {
       const resp = await fetch('/api/auth/profile', {
         method: 'POST',
@@ -12212,6 +12244,7 @@ async function saveProfileSettings(){
       if(resp.ok){
         const d = await resp.json();
         if(d.user) Object.assign(currentPortalUser, d.user);
+        savedToBackend = true;
       }
     } catch(e){}
   }
@@ -12226,7 +12259,13 @@ async function saveProfileSettings(){
   setTxt('userDropdownName', newName);
   setTxt('dashWelcomeName', `${newName.split(' ')[0]}! 🌿`);
   renderSettingsPage();
-  if(msgEl){ msgEl.textContent = '✓ Profile saved!'; msgEl.style.display = 'block'; setTimeout(() => { msgEl.style.display = 'none'; toggleEditProfileForm(false); }, 1100); }
+  if(msgEl){
+    msgEl.textContent = savedToBackend
+      ? '✓ Profile saved to SQLite database!'
+      : '✓ Saved in browser localStorage (no SQLite backend connected).';
+    msgEl.style.display = 'block';
+    setTimeout(() => { msgEl.style.display = 'none'; toggleEditProfileForm(false); }, 1400);
+  }
 }
 
 function renderSettingsTelemetry(){
@@ -12288,6 +12327,78 @@ function clearClientCache(){
   alert(`✓ Cleared ${cleared} cached lookup entr${cleared === 1 ? 'y' : 'ies'}. Saved scan records were kept intact.`);
 }
 
+window.__gmBackendState = {
+  probed: false,
+  isStaticHost: (location.hostname || '').toLowerCase().includes('github.io') || location.protocol === 'file:',
+  hasSqliteBackend: false,
+  geminiConfigured: false,
+  geminiCooldownSec: 0,
+  visionProxyUrl: ''
+};
+
+async function probeBackendRuntime(){
+  const host = (location.hostname || '').toLowerCase();
+  const isStatic = host.includes('github.io') || location.protocol === 'file:';
+  const visionUrl = getVisionApiEndpoint();
+  window.__gmBackendState.isStaticHost = isStatic;
+  window.__gmBackendState.visionProxyUrl = visionUrl || '';
+
+  if(!isStatic){
+    try {
+      const ac = new AbortController();
+      const tid = setTimeout(() => ac.abort(), 2000);
+      const r = await fetch('/api/health', { signal: ac.signal });
+      clearTimeout(tid);
+      if(r.ok){
+        const d = await r.json();
+        window.__gmBackendState.probed = true;
+        window.__gmBackendState.hasSqliteBackend = (d.database === 'sqlite3');
+        window.__gmBackendState.geminiConfigured = Boolean(d.gemini_api_configured);
+        window.__gmBackendState.geminiCooldownSec = Number(d.gemini_quota_cooldown_sec || 0);
+        updateStorageDeploymentNotices();
+        return window.__gmBackendState;
+      }
+    } catch(e){}
+  }
+
+  window.__gmBackendState.probed = true;
+  window.__gmBackendState.hasSqliteBackend = false;
+  updateStorageDeploymentNotices();
+  return window.__gmBackendState;
+}
+
+function updateStorageDeploymentNotices(){
+  const st = window.__gmBackendState || {};
+  const hasSql = Boolean(st.hasSqliteBackend && getServerSessionToken());
+  const isLocalBackend = Boolean(st.hasSqliteBackend);
+  const visionUrl = getVisionApiEndpoint();
+
+  const setTxt = (id, v) => { const el = document.getElementById(id); if(el) el.textContent = v; };
+  setTxt(
+    'setEngineStatus',
+    visionUrl
+      ? (st.geminiCooldownSec > 0 ? `Gemini Cooldown (${st.geminiCooldownSec}s) + TF.js` : 'Gemini Multimodal + TF.js')
+      : 'TensorFlow.js Local Only'
+  );
+  setTxt(
+    'setDbStatus',
+    hasSql
+      ? 'SQLite Database + Server Session'
+      : (isLocalBackend ? 'Local Server Ready (Sign in via server for SQLite)' : 'Browser LocalStorage Only (Static Host)')
+  );
+
+  const storageMsg = hasSql
+    ? '✅ Connected to local Python SQLite backend: user profile, scan history, images, and research reports persist cleanly on server.'
+    : isLocalBackend
+      ? 'ℹ️ Running on localhost Python server, but active session is using browser localStorage fallback. Sign in cleanly for full SQLite DB persistence.'
+      : '⚠️ Static Host Mode (Browser LocalStorage Fallback): Server SQLite DB & server auth are unavailable on GitHub Pages/static hosting. Records stay in this browser only, will not sync across devices, and are cleared if browser site data is wiped.';
+
+  const sNotice = document.getElementById('setStorageNotice');
+  if(sNotice) sNotice.textContent = storageMsg;
+  const dNotice = document.getElementById('datasetStorageNotice');
+  if(dNotice) dNotice.textContent = hasSql ? 'Storage: SQLite Server DB (persistent across restarts)' : 'Storage: Browser LocalStorage Fallback (device-local; will not sync across devices)';
+}
+
 function renderSettingsPage(){
   const u = currentPortalUser;
   const setTxt = (id, v) => { const el = document.getElementById(id); if(el) el.textContent = v; };
@@ -12314,11 +12425,15 @@ function renderSettingsPage(){
   } catch(e){}
   setTxt('setStorageBytes', `~${(totalBytes / 1024).toFixed(1)} KB Local Storage`);
   setTxt('setStoredCount', `${history.length} total (${history.filter(h=>h.record_type==='REAL'||!h.isDemo).length} Real / ${history.filter(h=>h.record_type==='DEMO'||h.isDemo).length} Demo)`);
-  setTxt('setEngineStatus', getVisionApiEndpoint() ? 'Gemini Multimodal + TF.js' : 'TensorFlow.js Local');
-  setTxt('setDbStatus', getServerSessionToken() ? 'SQLite Server Synced' : 'Browser Portal Storage');
+  updateStorageDeploymentNotices();
+  if(!window.__gmBackendState.probed){
+    probeBackendRuntime();
+  }
 
   renderSettingsTelemetry();
 }
+
+probeBackendRuntime();
 
 </script>
 </body>

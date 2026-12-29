@@ -64,7 +64,7 @@ def run_tests():
 
     # 1. Health check
     st, health = req_json("GET", "/api/health")
-    check("Health endpoint", st == 200 and health.get("database") == "sqlite3", json.dumps(health))
+    check("Health endpoint", st == 200 and health.get("database") == "sqlite3" and "gemini_quota_cooldown_sec" in health, json.dumps(health))
 
     # 2. Protected file security (cannot read .env or greenmind.db)
     st_db, _ = req_json("GET", "/greenmind.db")

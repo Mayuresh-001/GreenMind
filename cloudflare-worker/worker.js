@@ -170,6 +170,7 @@ export default {
       { temperature: 0.1 },
     ];
 
+    let sawQuota = false;
     for (const modelName of GEMINI_MODELS) {
       let resp = null;
       for (const genCfg of configs) {
@@ -194,6 +195,7 @@ export default {
         }
         break;
       }
+      if (resp && resp.status === 429) { sawQuota = true; continue; }
       if (!resp || resp.status === 404 || resp.status === 503) continue;
       if (resp.status === 401 || resp.status === 403) {
         return new Response(
@@ -224,6 +226,9 @@ export default {
       }
     }
 
+    if (sawQuota) {
+      return new Response(JSON.stringify({ status: "error", error_type: "quota_exceeded", message: "Gemini API quota limit exceeded (HTTP 429). Please retry later." }), { status: 429, headers });
+    }
     return new Response(JSON.stringify({ status: "error", message: "All Gemini Vision endpoints failed." }), { status: 502, headers });
   },
 };
