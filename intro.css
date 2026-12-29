@@ -1,0 +1,258 @@
+/* =====================================================================
+   GreenMind Isolated Cinematic Intro Stylesheet (intro.css)
+   Scoped strictly to #gmStartupSplash so existing landing/app styles
+   remain completely untouched.
+   ===================================================================== */
+
+.gm-startup-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  width: 100vw;
+  height: 100svh;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: #000000;
+  color: #ffffff;
+  overflow: hidden;
+  isolation: isolate;
+  user-select: none;
+  pointer-events: auto;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 1.15s ease, visibility 1.15s ease;
+}
+
+.gm-startup-splash.gm-intro-exiting {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.gm-startup-splash canvas {
+  position: relative;
+  z-index: 0;
+  width: 100vw;
+  height: 100svh;
+  max-width: none;
+  aspect-ratio: auto;
+  object-fit: contain;
+  display: block;
+  image-rendering: auto;
+  filter: saturate(1.08) contrast(1.04);
+}
+
+/* Vignette & subtle film grain — disabled during Scene 1 pure-black hold */
+.gm-startup-splash::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.68), transparent 19%, transparent 72%, rgba(0, 0, 0, 0.72)),
+    radial-gradient(ellipse at center, transparent 42%, rgba(0, 0, 0, 0.42) 100%);
+}
+
+.gm-startup-splash.intro-ready::before {
+  opacity: 1;
+}
+
+.gm-startup-splash::after {
+  content: "";
+  position: absolute;
+  inset: -30%;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.24'/%3E%3C/svg%3E");
+  animation: gmFilmGrain 0.22s steps(2) infinite;
+}
+
+.gm-startup-splash.intro-ready::after {
+  opacity: 0.12;
+}
+
+@keyframes gmFilmGrain {
+  0%   { transform: translate(0, 0); }
+  25%  { transform: translate(1%, -1%); }
+  50%  { transform: translate(-1%, 1%); }
+  75%  { transform: translate(1%, 1%); }
+  100% { transform: translate(-1%, -1%); }
+}
+
+.gm-startup-splash .cine-top {
+  position: absolute;
+  z-index: 5;
+  top: clamp(24px, 5vh, 58px);
+  left: clamp(24px, 6vw, 90px);
+  right: clamp(24px, 6vw, 90px);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #d9f9df;
+  font: 600 10px/1.4 "Segoe UI", system-ui, sans-serif;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.9s ease;
+}
+
+.gm-startup-splash.intro-ready .cine-top {
+  opacity: 0.78;
+}
+
+.gm-startup-splash .cine-mark {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.gm-startup-splash .cine-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #70f18a;
+  box-shadow: 0 0 15px #70f18a;
+}
+
+.gm-startup-splash .cine-caption {
+  position: absolute;
+  z-index: 5;
+  left: 20px;
+  right: 20px;
+  bottom: clamp(74px, 11vh, 120px);
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.9s ease, transform 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.gm-startup-splash .cine-caption.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.gm-startup-splash .cine-eyebrow {
+  display: block;
+  margin-bottom: 13px;
+  color: #9ff5b1;
+  font: 600 10px/1.4 "Segoe UI", system-ui, sans-serif;
+  letter-spacing: 0.38em;
+  text-transform: uppercase;
+}
+
+.gm-startup-splash .cine-line {
+  display: block;
+  color: #ffffff;
+  font: 500 clamp(19px, 3.1vw, 38px)/1.15 "Segoe UI", system-ui, sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-shadow: 0 3px 28px #000000;
+}
+
+.gm-startup-splash .cine-rule {
+  display: block;
+  width: 42px;
+  height: 1px;
+  margin: 19px auto 0;
+  background: linear-gradient(90deg, transparent, #9bffac, transparent);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 1.1s ease 0.25s;
+}
+
+.gm-startup-splash .cine-caption.visible .cine-rule {
+  transform: scaleX(1);
+}
+
+.gm-startup-splash .cine-bars {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  pointer-events: none;
+}
+
+.gm-startup-splash .cine-bars::before,
+.gm-startup-splash .cine-bars::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  background: #020403;
+  transition: height 1.1s cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+.gm-startup-splash .cine-bars::before { top: 0; }
+.gm-startup-splash .cine-bars::after { bottom: 0; }
+
+.gm-startup-splash.cinema-framed .cine-bars::before,
+.gm-startup-splash.cinema-framed .cine-bars::after {
+  height: clamp(18px, 4.2vh, 48px);
+}
+
+.gm-startup-splash #gmSkipIntroBtn {
+  position: fixed;
+  right: clamp(16px, 3vw, 28px);
+  bottom: clamp(16px, 3vh, 28px);
+  top: auto;
+  z-index: 10;
+  background: rgba(2, 26, 14, 0.84);
+  color: #ffffff;
+  border: 1px solid #5dff8f;
+  border-radius: 8px;
+  padding: 9px 16px;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease, background 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+}
+
+.gm-startup-splash.intro-ready #gmSkipIntroBtn {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.gm-startup-splash #gmSkipIntroBtn:hover {
+  background: rgba(11, 58, 32, 0.93);
+  border-color: #a0ffb4;
+  transform: translateY(-1px);
+}
+
+@media (max-width: 600px) {
+  .gm-startup-splash .cine-top {
+    letter-spacing: 0.16em;
+  }
+  .gm-startup-splash .cine-caption {
+    bottom: 76px;
+  }
+  .gm-startup-splash .cine-line {
+    letter-spacing: 0.07em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gm-startup-splash,
+  .gm-startup-splash::after,
+  .gm-startup-splash .cine-caption,
+  .gm-startup-splash .cine-rule,
+  .gm-startup-splash .cine-bars::before,
+  .gm-startup-splash .cine-bars::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

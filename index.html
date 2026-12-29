@@ -26,6 +26,8 @@
 <!-- Three.js WebGL & GSAP Timeline Engine (Local Vendor) -->
 <script src="assets/vendor/three.min.js"></script>
 <script src="assets/vendor/gsap.min.js"></script>
+<!-- Isolated Cinematic Opening Module -->
+<script src="intro.js"></script>
 
 <!-- Google Identity Services (GIS) Official OAuth 2.0 SDK -->
 <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -1827,98 +1829,7 @@ html.gm-skip-intro .gm-startup-splash{
   position:fixed;
   inset:0;
   z-index:99999;
-  width:100vw;
-  height:100svh;
-  margin:0;
-  padding:0;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  background:#010703;
-  color:#ffffff;
-  user-select:none;
-  pointer-events:auto;
-  overflow:hidden;
-}
-.gm-intro-backdrop-glow{
-  position:absolute;
-  inset:0;
-  z-index:0;
-  pointer-events:none;
-  background:
-    radial-gradient(ellipse 68% 64% at 50% 48%, rgba(22,163,74,0.20) 0%, rgba(4,28,14,0.52) 48%, #010703 86%);
-}
-.gm-intro-media-wrap{
-  position:relative;
-  z-index:2;
-  width:100vw;
-  height:100svh;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:0;
-  pointer-events:none;
-}
-.gm-intro-media{
-  width:100vw;
-  height:100svh;
-  max-width:100%;
-  max-height:100%;
-  object-fit:contain;
-  display:block;
-  opacity:0;
-  transition:opacity 0.4s ease;
-  filter:drop-shadow(0 0 42px rgba(34,197,94,0.22));
-}
-.gm-intro-media.ready{
-  opacity:1;
-}
-.gm-intro-bottom-bar{
-  position:fixed;
-  left:50%;
-  bottom:clamp(12px, 2.4vh, 24px);
-  transform:translateX(-50%);
-  z-index:11;
-  width:min(420px, 76vw);
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  gap:6px;
-  pointer-events:none;
-}
-.gm-intro-progress-track{
-  width:100%;
-  height:4px;
-  border-radius:999px;
-  background:rgba(4,24,12,0.78);
-  border:1px solid rgba(74,222,128,0.32);
-  overflow:hidden;
-}
-.gm-intro-progress-fill{
-  width:0%;
-  height:100%;
-  border-radius:999px;
-  background:linear-gradient(90deg, #16a34a 0%, #4ade80 60%, #bef264 100%);
-  box-shadow:0 0 12px rgba(88,244,59,0.75);
-}
-.gm-vignette-layer{
-  position:absolute;
-  inset:0;
-  z-index:3;
-  pointer-events:none;
-  background:radial-gradient(ellipse 88% 82% at 50% 48%, rgba(2,14,7,0) 56%, rgba(1,8,4,0.38) 86%, rgba(0,4,2,0.75) 100%);
-}
-.gm-exit-veil{
-  position:absolute;
-  inset:-6%;
-  z-index:8;
-  pointer-events:none;
-  opacity:0;
-  transform:scale(0.96);
-  background:
-    repeating-conic-gradient(from 0deg at 50% 44%, rgba(88,244,59,0.22) 0deg 3deg, transparent 3deg 15deg),
-    radial-gradient(circle at 50% 44%, rgba(167,243,208,0.82) 0%, rgba(34,229,104,0.42) 34%, rgba(3,18,9,0.94) 80%);
-  backdrop-filter:blur(0px);
+  background:#000000;
 }
 .gm-corner-foliage{
   position:absolute;
@@ -2132,33 +2043,7 @@ html.gm-skip-intro .gm-startup-splash{
   opacity:.92;
 }
 
-.gm-skip-intro-btn{
-  position:fixed;
-  top:clamp(.75rem, 2.2vw, 1.3rem);
-  right:clamp(.85rem, 2.4vw, 1.5rem);
-  bottom:auto;
-  z-index:12;
-  padding:.42rem .92rem;
-  border-radius:999px;
-  border:1px solid rgba(110,231,183,0.48);
-  background:rgba(2,16,8,0.76);
-  backdrop-filter:blur(10px);
-  color:#d1fae5;
-  font-family:var(--font-body);
-  font-size:.74rem;
-  font-weight:700;
-  letter-spacing:.03em;
-  cursor:pointer;
-  transition:all .2s ease;
-  box-shadow:0 4px 16px rgba(0,0,0,0.48);
-  pointer-events:auto;
-}
-.gm-skip-intro-btn:hover{
-  background:rgba(22,163,74,0.34);
-  border-color:#58f43b;
-  color:#ffffff;
-  transform:translateY(-1px);
-}
+/* Skip Intro button styles live cleanly in isolated intro.css */
 
 @media(max-width:860px){
   .gm-intro-hud{
@@ -4321,6 +4206,7 @@ body[data-theme="light"] .gm-select { background: #ffffff; }
   .gm-page.active, .gm-sidebar, .glass-card { animation: none !important; transition: none !important; }
 }
 </style>
+<link rel="stylesheet" href="intro.css"/>
 </head>
 
 <body>
@@ -4396,29 +4282,21 @@ body[data-theme="light"] .gm-select { background: #ffffff; }
 </svg>
 
 <!-- ======================================================
-     GREENMIND CHATGPT INTRO ANIMATION SPLASH
+     ISOLATED CINEMATIC OPENING SEQUENCE (FROM ZIP)
 ====================================================== -->
 <div class="gm-startup-splash" id="gmStartupSplash" role="status" aria-live="polite" aria-label="GreenMind loading">
-  <div class="gm-intro-backdrop-glow" aria-hidden="true"></div>
-  <div class="gm-intro-media-wrap">
-    <img
-      id="gmIntroMedia"
-      class="gm-intro-media"
-      src="assets/greenmind-chatgpt-intro.gif"
-      alt="GreenMind: From Forest to Future intro animation"
-      decoding="async"
-      fetchpriority="high"
-    />
+  <canvas id="gmIntroCanvas" width="1494" height="996" role="img" aria-label="GreenMind opening animation"></canvas>
+  <div class="cine-top" aria-hidden="true">
+    <span class="cine-mark"><i class="cine-dot"></i> GREENMIND</span>
+    <span>FROM FOREST TO FUTURE</span>
   </div>
-  <div class="gm-vignette-layer" aria-hidden="true"></div>
-  <div class="gm-exit-veil" id="gmExitVeil" aria-hidden="true"></div>
-  <button type="button" class="gm-skip-intro-btn" id="gmSkipIntroBtn" onclick="skipCinematicIntro()" aria-label="Skip intro animation">Skip Intro →</button>
-  <div class="gm-intro-bottom-bar">
-    <div class="gm-intro-progress-track" aria-hidden="true">
-      <div class="gm-intro-progress-fill" id="gmIntroProgressFill"></div>
-    </div>
-    <div class="gm-loading-sub" id="gmLoadingStatus">Playing GreenMind Intro…</div>
+  <div class="cine-caption" aria-live="polite">
+    <span class="cine-eyebrow">A living planet. A smarter future.</span>
+    <span class="cine-line">Every choice leaves a footprint.</span>
+    <span class="cine-rule"></span>
   </div>
+  <div class="cine-bars" aria-hidden="true"></div>
+  <button type="button" id="gmSkipIntroBtn" onclick="skipCinematicIntro()" aria-label="Skip intro animation">Skip Intro</button>
 </div>
 
 <!-- ======================================================
@@ -10768,6 +10646,9 @@ function hideStartupSplashImmediate(){
     _introTimeline = null;
   }
   disposeGreenMind3DScene();
+  if(window.GreenMindIntro && typeof window.GreenMindIntro.dispose === 'function'){
+    window.GreenMindIntro.dispose();
+  }
   _introCompletedThisDocument = true;
   document.documentElement.classList.add('gm-skip-intro');
   document.body.classList.remove('gm-splash-lock');
@@ -10778,9 +10659,8 @@ function hideStartupSplashImmediate(){
   }
 }
 
-async function waitForGreenMindAppInit(statusEl){
+async function waitForGreenMindAppInit(){
   try {
-    if(statusEl) statusEl.textContent = 'Verifying secure workspace & authentication…';
     if(document.readyState !== 'complete'){
       await new Promise(resolve => {
         const done = () => resolve();
@@ -10790,13 +10670,11 @@ async function waitForGreenMindAppInit(statusEl){
     }
     const host = (location.hostname || '').toLowerCase();
     if(host === 'localhost' || host === '127.0.0.1'){
-      if(statusEl) statusEl.textContent = 'Connecting to GreenMind Vision backend…';
       const ac = new AbortController();
       const tid = setTimeout(() => ac.abort(), 1200);
       await fetch('/api/health', { signal: ac.signal }).catch(() => {});
       clearTimeout(tid);
     }
-    if(statusEl) statusEl.textContent = 'GreenMind Ready — Launching Platform…';
   } catch(e){}
   return true;
 }
@@ -10804,30 +10682,15 @@ async function waitForGreenMindAppInit(statusEl){
 let _activeIntroCallback = null;
 
 function skipCinematicIntro(){
-  const splash = document.getElementById('gmStartupSplash');
-  _startupTimers.forEach(t => clearTimeout(t));
-  _startupTimers = [];
-  if(_introTimeline){
-    try { _introTimeline.kill(); } catch(e){}
-    _introTimeline = null;
+  if(window.GreenMindIntro && typeof window.GreenMindIntro.skip === 'function'){
+    window.GreenMindIntro.skip();
+    return;
   }
   const cb = _activeIntroCallback;
   _activeIntroCallback = null;
   if(cb) cb();
-  if(splash && window.gsap){
-    gsap.to(splash, {
-      opacity: 0,
-      duration: 0.28,
-      ease: 'power2.out',
-      onComplete: () => {
-        hideStartupSplashImmediate();
-        if(typeof window.__startDeferredModels === 'function') window.__startDeferredModels();
-      }
-    });
-  } else {
-    hideStartupSplashImmediate();
-    if(typeof window.__startDeferredModels === 'function') window.__startDeferredModels();
-  }
+  hideStartupSplashImmediate();
+  if(typeof window.__startDeferredModels === 'function') window.__startDeferredModels();
 }
 
 function gmCreateEarthTextures(){
@@ -11633,7 +11496,6 @@ function initGreenMind3DScene(){
 
 function runCinematicStartupAndOpenApp(onReadyCallback){
   const splash = document.getElementById('gmStartupSplash');
-  const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const appEl = document.getElementById('mainApp');
   const authEl = document.getElementById('authScreen');
   const landEl = document.getElementById('landingPage');
@@ -11642,7 +11504,7 @@ function runCinematicStartupAndOpenApp(onReadyCallback){
   if(authEl) authEl.style.display = 'none';
   if(landEl) landEl.style.display = 'none';
 
-  if(!splash || _introCompletedThisDocument){
+  if(!splash || _introCompletedThisDocument || !window.GreenMindIntro){
     hideStartupSplashImmediate();
     if(typeof window.__startDeferredModels === 'function') window.__startDeferredModels();
     onReadyCallback();
@@ -11660,105 +11522,18 @@ function runCinematicStartupAndOpenApp(onReadyCallback){
 
   document.documentElement.classList.remove('gm-skip-intro');
   document.body.classList.add('gm-splash-lock');
-  splash.style.display = 'flex';
-  splash.style.opacity = '1';
-  splash.removeAttribute('aria-hidden');
 
-  const mediaEl = document.getElementById('gmIntroMedia');
-  const fillEl = document.getElementById('gmIntroProgressFill');
-  const statusEl = document.getElementById('gmLoadingStatus');
-  if(fillEl) fillEl.style.width = '0%';
-  const exitVeil = document.getElementById('gmExitVeil');
-  if(exitVeil){ exitVeil.style.opacity = '0'; exitVeil.style.backdropFilter = 'blur(0px)'; }
-
-  const initPromise = waitForGreenMindAppInit(statusEl);
-  const INTRO_FULL_CYCLE_MS = 24030; // 9 frames x 2670 ms from ChatGPT animated intro
-
-  const beginExitToSite = () => {
-    Promise.resolve(initPromise).then(() => {
-      if(fillEl) fillEl.style.width = '100%';
-      if(window.gsap){
-        const exitTl = gsap.timeline();
-        _introTimeline = exitTl;
-        if(exitVeil){
-          exitTl.to(exitVeil, { opacity: 1, scale: 1.08, backdropFilter: 'blur(8px)', duration: 0.75, ease: 'power2.inOut' }, 0);
-        }
-        exitTl.call(() => {
-          const cb = _activeIntroCallback;
-          _activeIntroCallback = null;
-          if(cb) cb();
-        }, null, 0.55);
-        exitTl.to(splash, {
-          opacity: 0,
-          duration: 0.65,
-          ease: 'power2.out',
-          onComplete: () => {
-            hideStartupSplashImmediate();
-            if(typeof window.__startDeferredModels === 'function') window.__startDeferredModels();
-          }
-        }, 0.7);
-      } else {
-        const cb = _activeIntroCallback;
-        _activeIntroCallback = null;
-        if(cb) cb();
-        hideStartupSplashImmediate();
-        if(typeof window.__startDeferredModels === 'function') window.__startDeferredModels();
-      }
-    });
-  };
-
-  if(prefersReduced){
-    if(mediaEl) mediaEl.classList.add('ready');
-    if(fillEl) fillEl.style.width = '100%';
-    initPromise.then(() => {
-      _startupTimers.push(setTimeout(() => {
-        const cb = _activeIntroCallback;
-        _activeIntroCallback = null;
-        if(cb) cb();
-        hideStartupSplashImmediate();
-        if(typeof window.__startDeferredModels === 'function') window.__startDeferredModels();
-      }, 450));
-    });
-    return;
-  }
-
-  const startPlaybackSequence = () => {
-    if(mediaEl) mediaEl.classList.add('ready');
-    const startedElapsed = Math.max(0, ((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now()) - (window.__gmSplashStartTime || 0));
-    const holdMs = Math.max(2500, INTRO_FULL_CYCLE_MS - Math.min(startedElapsed, 1200) - 700);
-    const holdSec = holdMs / 1000;
-
-    if(window.gsap){
-      const tl = gsap.timeline();
-      _introTimeline = tl;
-      if(fillEl){
-        tl.to(fillEl, { width: '96%', duration: holdSec, ease: 'none' }, 0);
-      }
-      tl.call(beginExitToSite, null, holdSec);
-    } else {
-      if(fillEl){
-        fillEl.style.transition = `width ${holdSec}s linear`;
-        requestAnimationFrame(() => { fillEl.style.width = '96%'; });
-      }
-      _startupTimers.push(setTimeout(beginExitToSite, holdMs));
+  const initPromise = waitForGreenMindAppInit();
+  window.GreenMindIntro.start({
+    initPromise: initPromise,
+    onComplete: () => {
+      const cb = _activeIntroCallback;
+      _activeIntroCallback = null;
+      _introCompletedThisDocument = true;
+      document.documentElement.classList.add('gm-skip-intro');
+      if(cb) cb();
     }
-  };
-
-  if(mediaEl){
-    const freshSrc = 'assets/greenmind-chatgpt-intro.gif?play=' + Date.now();
-    let started = false;
-    const triggerOnce = () => {
-      if(started) return;
-      started = true;
-      startPlaybackSequence();
-    };
-    mediaEl.addEventListener('load', triggerOnce, { once: true });
-    mediaEl.addEventListener('error', triggerOnce, { once: true });
-    mediaEl.src = freshSrc;
-    _startupTimers.push(setTimeout(triggerOnce, 1800));
-  } else {
-    startPlaybackSequence();
-  }
+  });
 }
 
 function initAuthSession(){
