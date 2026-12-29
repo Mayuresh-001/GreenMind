@@ -21,7 +21,7 @@
 
   const W = 1494;
   const H = 996;
-  const TOTAL_SEC = 27.0;
+  const TOTAL_SEC = 24.6;
   const G = 360;
 
   const BEATS = [
@@ -674,65 +674,20 @@
     const c = state.ctx;
     if (!c || !state.splashEl) return;
 
-    const isAwake = t >= 1.15;
+    const isAwake = t >= 0.6;
     state.splashEl.classList.toggle('intro-ready', isAwake);
     state.splashEl.classList.toggle('cinema-framed', isAwake);
 
-    if (t < 3) {
+    if (t < 0.6) {
       c.setTransform(1, 0, 0, 1, 0, 0);
       c.clearRect(0, 0, W, H);
-      if (t < 1.15) {
-        // Scene 1: Deliberate empty #000 black frame
-        c.fillStyle = '#000';
-        c.fillRect(0, 0, W, H);
-      } else {
-        // Scene 2: Full-screen anime-inspired emerald awakening bloom
-        const p = cl((t - 1.15) / 1.85);
-        const g = c.createRadialGradient(W * 0.5, H * 0.48, 0, W * 0.5, H * 0.48, W * 0.78);
-        g.addColorStop(0, '#baff9a');
-        g.addColorStop(0.2, '#55ed68');
-        g.addColorStop(0.58, '#0e9c42');
-        g.addColorStop(1, '#022d18');
-        c.fillStyle = g;
-        c.fillRect(0, 0, W, H);
-
-        c.save();
-        c.globalCompositeOperation = 'screen';
-        const pulse = 0.5 + 0.5 * Math.sin(t * 5.2);
-        const halo = c.createRadialGradient(W * 0.5, H * 0.48, 20, W * 0.5, H * 0.48, W * (0.2 + 0.12 * pulse));
-        halo.addColorStop(0, 'rgba(230,255,205,' + 0.22 * p + ')');
-        halo.addColorStop(1, 'rgba(130,255,130,0)');
-        c.fillStyle = halo;
-        c.fillRect(0, 0, W, H);
-
-        for (let i = 0; i < 34; i++) {
-          const a = rnd(i) * Math.PI * 2 + t * (0.35 + rnd(i + 4) * 0.2);
-          const r = W * (0.08 + ((rnd(i + 9) + t * 0.12) % 1) * 0.58);
-          const x = W * 0.5 + Math.cos(a) * r;
-          const y = H * 0.48 + Math.sin(a) * r * 0.68;
-          c.strokeStyle = 'rgba(218,255,200,' + (0.08 + 0.24 * p) + ')';
-          c.lineWidth = 1 + rnd(i + 2) * 2;
-          c.beginPath();
-          c.moveTo(x, y);
-          c.lineTo(x - Math.cos(a) * 30, y - Math.sin(a) * 30);
-          c.stroke();
-        }
-        c.restore();
-
-        // Crossfade into forest cinematography underneath in final 0.65s
-        if (t > 2.35) {
-          renderScene(0);
-          c.save();
-          c.globalAlpha = 1 - cl((t - 2.35) / 0.65);
-          c.fillStyle = g;
-          c.fillRect(0, 0, W, H);
-          c.restore();
-        }
-      }
+      // Brief intentional pure-black opening frame before Forest Fade-In
+      c.fillStyle = '#000';
+      c.fillRect(0, 0, W, H);
       return;
     }
 
-    renderScene(t - 3);
+    renderScene(t - 0.6);
   }
 
   function tick(now) {
