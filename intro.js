@@ -112,7 +112,7 @@
     if (typeof global.THREE === 'undefined') return null;
     const THREE = global.THREE;
     try {
-      const size = 512;
+      const size = 640;
       const renderer = new THREE.WebGLRenderer({
         alpha: true,
         antialias: true,
@@ -125,78 +125,125 @@
       if ('outputColorSpace' in renderer && THREE.SRGBColorSpace) {
         renderer.outputColorSpace = THREE.SRGBColorSpace;
       }
-      if ('toneMapping' in renderer && THREE.ACESFilmicToneMapping !== undefined) {
-        renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.15;
+      if ('toneMapping' in renderer && THREE.NoToneMapping !== undefined) {
+        renderer.toneMapping = THREE.NoToneMapping;
       }
 
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 40);
       camera.position.set(0, 0, 6.6);
 
-      // Project the high-resolution Earth disk from cinematic-3.jpg into a seamless equirectangular sphere map
+      // Project the exact Earth disk from cinematic-3.jpg (583, 34, 450, 450) into a sharp 1024x512 sphere texture
+      const texW = 1024;
+      const texH = 512;
       const texCanvas = document.createElement('canvas');
-      texCanvas.width = 512;
-      texCanvas.height = 256;
+      texCanvas.width = texW;
+      texCanvas.height = texH;
       const tctx = texCanvas.getContext('2d');
       if (state.tex) {
-        const eq = tctx.createImageData(512, 256);
+        const eq = tctx.createImageData(texW, texH);
         const dst = eq.data;
         const src = state.tex;
         const PI = Math.PI;
-        for (let py = 0; py < 256; py++) {
-          const lat = (0.5 - (py + 0.5) / 256) * PI;
+        for (let py = 0; py < texH; py++) {
+          const lat = (0.5 - (py + 0.5) / texH) * PI;
           const v = -Math.sin(lat);
           const cosLat = Math.cos(lat);
-          for (let px = 0; px < 512; px++) {
-            let lon = ((px + 0.5) / 512) * 2 * PI - PI;
-            // Fold back-hemisphere longitudes smoothly so continents wrap without hard seams
+          for (let px = 0; px < texW; px++) {
+            let lon = ((px + 0.5) / texW) * 2 * PI - PI;
+            // Seamlessly mirror longitudes across back hemisphere
             if (lon > PI / 2) lon = PI - lon;
             else if (lon < -PI / 2) lon = -PI - lon;
             const u = Math.sin(lon) * cosLat;
-            const sx = Math.max(0, Math.min(449, ((u * 0.93 + 1) * 225) | 0));
-            const sy = Math.max(0, Math.min(449, ((v * 0.93 + 1) * 225) | 0));
-            const si = (sy * 450 + sx) * 4;
-            const di = (py * 512 + px) * 4;
-            dst[di]     = src[si];
-            dst[di + 1] = src[si + 1];
-            dst[di + 2] = src[si + 2];
+            const fx = Math.max(0, Math.min(448.99, (u * 0.91 + 1) * 225));
+            const fy = Math.max(0, Math.min(448.99, (v * 0.91 + 1) * 225));
+            const x0 = fx | 0;
+            const y0 = fy | 0;
+            const tx = fx - x0;
+            const ty = fy - y0;
+            const i00 = (y0 * 450 + x0) * 4;
+            const i10 = i00 + 4;
+            const i01 = i00 + 1800;
+            const i11 = i01 + 4;
+            const di = (py * texW + px) * 4;
+            for (let ch = 0; ch < 3; ch++) {
+              const a = src[i00 + ch] * (1 - tx) + src[i10 + ch] * tx;
+              const b = src[i01 + ch] * (1 - tx) + src[i11 + ch] * tx;
+              dst[di + ch] = (a * (1 - ty) + b * ty) | 0;
+            }
             dst[di + 3] = 255;
           }
         }
         tctx.putImageData(eq, 0, 0);
       } else {
-        const oceanGrad = tctx.createLinearGradient(0, 0, 0, 256);
+        const oceanGrad = tctx.createLinearGradient(0, 0, 0, texH);
         oceanGrad.addColorStop(0, '#0a5148');
         oceanGrad.addColorStop(0.5, '#073c3b');
         oceanGrad.addColorStop(1, '#031d2c');
         tctx.fillStyle = oceanGrad;
-        tctx.fillRect(0, 0, 512, 256);
+        tctx.fillRect(0, 0, texW, texH);
       }
 
       const earthTexture = new THREE.CanvasTexture(texCanvas);
       if (THREE.SRGBColorSpace) earthTexture.colorSpace = THREE.SRGBColorSpace;
       earthTexture.wrapS = THREE.RepeatWrapping;
+      earthTexture.minFilter = THREE.LinearFilter;
+      earthTexture.magFilter = THREE.LinearFilter;
 
       const earthGroup = new THREE.Group();
       scene.add(earthGroup);
 
-      const globeGeo = new THREE.SphereGeometry(1.68, 64, 64);
-      const globeMat = new THREE.MeshStandardMaterial({
-        map: earthTexture,
-        roughness: 0.58,
-        metalness: 0.08
+      // Custom globe shader: preserves exact deep sapphire ocean + emerald continents + crisp cyan-white atmospheric rim
+      const globeGeo = new THREE.SphereGeometry(1.68, 96, 96);
+      const globeMat = new THREE.ShaderMaterial({
+        uniforms: {
+          uMap: { value: earthTexture },
+          uLightDir: { value: new THREE.Vector3(-0.42, 0.48, 0.77).normalize() }
+        },
+        vertexShader: [
+          'varying vec2 vUv;',
+          'varying vec3 vNormalView;',
+          'varying vec3 vViewDir;',
+          'void main() {',
+          '  vUv = uv;',
+          '  vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);',
+          '  vNormalView = normalize(normalMatrix * normal);',
+          '  vViewDir = normalize(-mvPosition.xyz);',
+          '  gl_Position = projectionMatrix * mvPosition;',
+          '}'
+        ].join('\n'),
+        fragmentShader: [
+          'uniform sampler2D uMap;',
+          'uniform vec3 uLightDir;',
+          'varying vec2 vUv;',
+          'varying vec3 vNormalView;',
+          'varying vec3 vViewDir;',
+          'void main() {',
+          '  vec3 N = normalize(vNormalView);',
+          '  vec3 V = normalize(vViewDir);',
+          '  vec3 texCol = texture2D(uMap, vUv).rgb;',
+          '  float diff = clamp(0.76 + 0.34 * dot(N, uLightDir), 0.56, 1.10);',
+          '  float ndotv = clamp(dot(N, V), 0.0, 1.0);',
+          '  float innerRim = pow(1.0 - ndotv, 2.8);',
+          '  float crispEdge = pow(1.0 - ndotv, 5.5);',
+          '  vec3 col = texCol * diff;',
+          '  col += vec3(0.24, 0.94, 0.86) * innerRim * 0.72;',
+          '  col += vec3(0.78, 1.00, 0.95) * crispEdge * 0.92;',
+          '  gl_FragColor = vec4(col, 1.0);',
+          '}'
+        ].join('\n')
       });
       const globeMesh = new THREE.Mesh(globeGeo, globeMat);
       earthGroup.add(globeMesh);
 
-      const atmoGeo = new THREE.SphereGeometry(1.82, 64, 64);
+      // Soft outer corona that fades smoothly to 0 alpha at the outer silhouette edge (zero hard ring border)
+      const atmoGeo = new THREE.SphereGeometry(1.90, 96, 96);
       const atmoMat = new THREE.ShaderMaterial({
         transparent: true,
         depthWrite: false,
         side: THREE.BackSide,
         blending: THREE.AdditiveBlending,
-        uniforms: { glowColor: { value: new THREE.Color('#49f39a') } },
+        uniforms: { glowColor: { value: new THREE.Color('#3cf2a6') } },
         vertexShader: [
           'varying vec3 vNormal;',
           'varying vec3 vView;',
@@ -212,38 +259,20 @@
           'varying vec3 vNormal;',
           'varying vec3 vView;',
           'void main() {',
-          '  float fresnel = pow(1.0 - max(dot(normalize(vNormal), normalize(vView)), 0.0), 2.1);',
-          '  gl_FragColor = vec4(glowColor, fresnel * 0.82);',
+          '  float rim = clamp(dot(-normalize(vNormal), normalize(vView)), 0.0, 1.0);',
+          '  float aura = pow(rim, 3.2) * 0.65;',
+          '  gl_FragColor = vec4(glowColor, aura);',
           '}'
         ].join('\n')
       });
       const atmoMesh = new THREE.Mesh(atmoGeo, atmoMat);
       earthGroup.add(atmoMesh);
 
-      // Subtle atmospheric rim highlight shell instead of stark wireframe grid
-      const cloudGeo = new THREE.SphereGeometry(1.70, 48, 36);
-      const cloudMat = new THREE.MeshBasicMaterial({
-        color: '#b8ffda',
-        transparent: true,
-        opacity: 0.06,
-        blending: THREE.AdditiveBlending
-      });
-      const cloudMesh = new THREE.Mesh(cloudGeo, cloudMat);
-      earthGroup.add(cloudMesh);
-
-      scene.add(new THREE.AmbientLight('#a6d8bb', 1.25));
-      const keyLight = new THREE.DirectionalLight('#dcffe9', 2.8);
-      keyLight.position.set(-3.2, 3.8, 5.2);
-      scene.add(keyLight);
-      const greenRim = new THREE.PointLight('#31ed83', 14, 14);
-      greenRim.position.set(3.0, -1.6, -2.4);
-      scene.add(greenRim);
-
       return {
         renderFrame(t) {
-          globeMesh.rotation.y = t * 0.35;
-          cloudMesh.rotation.y = -t * 0.14;
-          const pulse = 1 + Math.sin(t * 1.45) * 0.015;
+          // Center u=0.5 (front Americas disk) at camera +Z upon Earth rise (sceneT = 6), then rotate smoothly
+          globeMesh.rotation.y = -Math.PI * 0.5 + Math.max(0, t - 6) * 0.06;
+          const pulse = 1 + Math.sin(t * 1.45) * 0.01;
           atmoMesh.scale.setScalar(pulse);
           renderer.render(scene, camera);
           return renderer.domElement;
@@ -254,8 +283,6 @@
             globeMat.dispose();
             atmoGeo.dispose();
             atmoMat.dispose();
-            cloudGeo.dispose();
-            cloudMat.dispose();
             earthTexture.dispose();
             renderer.dispose();
             if (typeof renderer.forceContextLoss === 'function') {
