@@ -1860,11 +1860,14 @@ html.gm-skip-intro .gm-startup-splash{
 }
 .gm-exit-veil{
   position:absolute;
-  inset:0;
+  inset:-6%;
   z-index:8;
   pointer-events:none;
   opacity:0;
-  background:radial-gradient(circle at 50% 46%, rgba(110,231,183,0.72) 0%, rgba(34,229,104,0.34) 36%, rgba(3,18,9,0.92) 82%);
+  transform:scale(0.96);
+  background:
+    repeating-conic-gradient(from 0deg at 50% 44%, rgba(88,244,59,0.22) 0deg 3deg, transparent 3deg 15deg),
+    radial-gradient(circle at 50% 44%, rgba(167,243,208,0.82) 0%, rgba(34,229,104,0.42) 34%, rgba(3,18,9,0.94) 80%);
   backdrop-filter:blur(0px);
 }
 .gm-corner-foliage{
@@ -11539,6 +11542,14 @@ function initGreenMind3DScene(){
   const atmosMesh = new THREE.Mesh(new THREE.SphereGeometry(1.12, 36, 28), atmosMat);
   earthGroup.add(atmosMesh);
 
+  // Stage 3 Initial Glowing Green Orbital Ring around Earth
+  const earthRingMesh = new THREE.Mesh(
+    new THREE.TorusGeometry(1.24, 0.018, 10, 84),
+    new THREE.MeshBasicMaterial({ color: 0x58f43b, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending })
+  );
+  earthRingMesh.rotation.set(1.22, -0.18, 0.25);
+  earthGroup.add(earthRingMesh);
+
   // 4) SCULPTED 3D GREENMIND 'G' LOGO + VEINED LEAVES + ORBITAL PLASMA RINGS (STEP 4: 9–12s)
   const logoGroup = new THREE.Group();
   logoGroup.position.set(0, 1.56, 0.04);
@@ -11799,22 +11810,23 @@ function runCinematicStartupAndOpenApp(onReadyCallback){
     tl.to(scene3d.waterUniforms.uCoreGlow, { value: 0.78, duration: 2.0, ease: 'power2.out' }, 6.2);
   }
 
-  // STEP 4 (9–12s): Sculpted 3D GreenMind G Logo Forms Around Earth + Orbital Energy Rings
+  // STEP 4 (9–11.45s): Sculpted 3D GreenMind G Logo Forms Around Earth + Orbital Energy Rings, followed by a 0.65s pause
   if(scene3d){
     tl.call(() => { scene3d.gEmblemGroup.visible = true; }, null, 9.0);
-    tl.fromTo(scene3d.gEmblemGroup.rotation, { y: -0.95 }, { y: 0, duration: 1.95, ease: 'power3.out' }, 9.0);
-    tl.to(scene3d.gEmblemGroup.scale, { x: 1, y: 1, z: 1, duration: 1.9, ease: 'back.out(1.25)' }, 9.0);
-    tl.call(() => { scene3d.orbitsGroup.visible = true; }, null, 10.25);
-    tl.to(scene3d.orbitsGroup.scale, { x: 1, y: 1, z: 1, duration: 1.55, ease: 'power3.out' }, 10.25);
-    tl.to(scene3d.coreLight, { intensity: 2.85, duration: 1.6, ease: 'power2.out' }, 9.8);
-    tl.to(scene3d.waterUniforms.uCoreGlow, { value: 0.98, duration: 1.6, ease: 'power2.out' }, 10.0);
+    tl.fromTo(scene3d.gEmblemGroup.rotation, { y: -0.95 }, { y: 0, duration: 1.75, ease: 'power3.out' }, 9.0);
+    tl.to(scene3d.gEmblemGroup.scale, { x: 1, y: 1, z: 1, duration: 1.75, ease: 'back.out(1.25)' }, 9.0);
+    tl.call(() => { scene3d.orbitsGroup.visible = true; }, null, 10.1);
+    tl.to(scene3d.orbitsGroup.scale, { x: 1, y: 1, z: 1, duration: 1.35, ease: 'power3.out' }, 10.1);
+    tl.to(scene3d.coreLight, { intensity: 2.85, duration: 1.4, ease: 'power2.out' }, 9.8);
+    tl.to(scene3d.waterUniforms.uCoreGlow, { value: 0.98, duration: 1.4, ease: 'power2.out' }, 10.0);
   }
 
-  // STEP 5 (12–16s): STRICT SEQUENCE — Four Holographic Panels Appear ONE BY ONE AFTER Step 4 Completes
-  tl.to('#gmCardRecycle', { opacity: 1, x: 0, scale: 1, duration: 0.72, ease: 'power3.out' }, 12.0);
-  tl.to('#gmCardBottle',  { opacity: 1, x: 0, scale: 1, duration: 0.72, ease: 'power3.out' }, 13.0);
-  tl.to('#gmCardChart',   { opacity: 1, x: 0, scale: 1, duration: 0.72, ease: 'power3.out' }, 14.0);
-  tl.to('#gmCardTree',    { opacity: 1, x: 0, scale: 1, duration: 0.72, ease: 'power3.out' }, 15.0);
+  // CRITICAL SEQUENCE RULE: Short visual pause (11.45s -> 12.10s) after Earth & G logo complete before any panel appears
+  // STEP 5 (12.10–16s): Four Holographic Panels Appear ONE BY ONE
+  tl.to('#gmCardRecycle', { opacity: 1, x: 0, scale: 1, duration: 0.72, ease: 'power3.out' }, 12.10);
+  tl.to('#gmCardBottle',  { opacity: 1, x: 0, scale: 1, duration: 0.72, ease: 'power3.out' }, 13.05);
+  tl.to('#gmCardChart',   { opacity: 1, x: 0, scale: 1, duration: 0.72, ease: 'power3.out' }, 14.00);
+  tl.to('#gmCardTree',    { opacity: 1, x: 0, scale: 1, duration: 0.72, ease: 'power3.out' }, 14.95);
 
   // STEP 6 (16–18s): GreenMind Brand & Tagline Reveal
   tl.fromTo('#gmBrandTitle', { opacity: 0, y: 18, scale: 0.93 }, { opacity: 1, y: 0, scale: 1, duration: 0.85, ease: 'power3.out' }, 16.0);
@@ -11826,15 +11838,15 @@ function runCinematicStartupAndOpenApp(onReadyCallback){
     tl.to(fillEl, { width: '92%', duration: 3.4, ease: 'power1.inOut' }, 18.2);
   }
 
-  // STEP 8 & 9 (22–24s): Smooth Zoom / Emerald Glow Transition -> Main Website (24s+)
+  // STEP 8 & 9 (22–24s): Smooth Camera Zoom + Motion Blur + Emerald Light Streaks -> Main Website (24s+)
   tl.call(() => {
     Promise.resolve(initPromise).then(() => {
       if(fillEl) gsap.to(fillEl, { width: '100%', duration: 0.35 });
       const exitTl = gsap.timeline();
       if(scene3d){
-        exitTl.to(scene3d.camera.position, { z: isPortrait ? 9.5 : 6.9, y: 1.45, duration: 1.85, ease: 'power2.in' }, 0);
+        exitTl.to(scene3d.camera.position, { z: isPortrait ? 8.8 : 6.4, y: 1.52, duration: 1.85, ease: 'power2.in' }, 0);
       }
-      exitTl.to('#gmExitVeil', { opacity: 1, duration: 1.35, ease: 'power2.inOut' }, 0.15);
+      exitTl.to('#gmExitVeil', { opacity: 1, scale: 1.12, backdropFilter: 'blur(9px)', duration: 1.4, ease: 'power2.inOut' }, 0.12);
       exitTl.call(() => {
         const cb = _activeIntroCallback;
         _activeIntroCallback = null;
