@@ -199,6 +199,14 @@ def init_db():
             ):
                 if col_name not in existing_cols:
                     conn.execute(f"ALTER TABLE scans ADD COLUMN {col_name} {col_def}")
+            existing_user_cols = {row[1] for row in conn.execute("PRAGMA table_info(users)").fetchall()}
+            for col_name, col_def in (
+                ("location", "TEXT"),
+                ("bio", "TEXT"),
+                ("preferences_json", "TEXT"),
+            ):
+                if col_name not in existing_user_cols:
+                    conn.execute(f"ALTER TABLE users ADD COLUMN {col_name} {col_def}")
             conn.commit()
         finally:
             conn.close()
@@ -992,7 +1000,7 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
             try:
                 row = conn.execute(
                     """
-                    SELECT s.user_key, s.expires_at, u.name, u.email, u.provider, u.picture
+                    SELECT s.user_key, s.expires_at, u.name, u.email, u.provider, u.picture, u.location, u.bio, u.preferences_json
                     FROM sessions s
                     JOIN users u ON u.user_key = s.user_key
                     WHERE s.token = ?
@@ -1034,6 +1042,8 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
 
         if path == "/api/health":
             return self.handle_health()
+        if path == "/api/auth/profile":
+            return self.handle_get_profile()
         if path == "/api/scans":
             return self.handle_get_scans(parsed.query)
         if path.startswith("/api/scans/"):
@@ -1071,6 +1081,8 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
             return self.handle_auth_google()
         if path == "/api/auth/logout":
             return self.handle_auth_logout()
+        if path == "/api/auth/profile":
+            return self.handle_post_profile()
         if path == "/api/scans":
             return self.handle_post_scan()
         if path == "/api/scans/reclassify":
@@ -1206,7 +1218,20 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
                     return self.send_json(401, {"status": "error", "message": "Invalid User ID or password."})
                 conn.execute("UPDATE users SET last_login = ? WHERE user_key = ?", (now_iso, user_key))
                 conn.commit()
-                user_obj = {"id": row["user_key"], "name": row["name"], "email": row["email"], "provider": row["provider"]}
+                prefs = {}
+                try:
+                    prefs = json.loads(row["preferences_json"]) if row["preferences_json"] else {}
+                except Exception:
+                    prefs = {}
+                user_obj = {
+                    "id": row["user_key"],
+                    "name": row["name"],
+                    "email": row["email"],
+                    "provider": row["provider"],
+                    "location": row["location"] or "",
+                    "bio": row["bio"] or "",
+                    "preferences": prefs,
+                }
             finally:
                 conn.close()
 
@@ -1242,8 +1267,16 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
                         (name, picture, now_iso, email),
                     )
                 conn.commit()
+                row_u = conn.execute("SELECT location, bio, preferences_json FROM users WHERE user_key = ?", (email,)).fetchone()
             finally:
                 conn.close()
+
+        prefs = {}
+        if row_u and row_u["preferences_json"]:
+            try:
+                prefs = json.loads(row_u["preferences_json"]) or {}
+            except Exception:
+                prefs = {}
 
         token, expires_at = self.create_session(email)
         self.send_json(
@@ -1252,7 +1285,92 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
                 "status": "ok",
                 "token": token,
                 "expires_at": int(expires_at * 1000),
-                "user": {"id": email, "name": name, "email": email, "picture": picture, "provider": "google"},
+                "user": {
+                    "id": email,
+                    "name": name,
+                    "email": email,
+                    "picture": picture,
+                    "provider": "google",
+                    "location": (row_u["location"] or "") if row_u else "",
+                    "bio": (row_u["bio"] or "") if row_u else "",
+                    "preferences": prefs,
+                },
+            },
+        )
+
+    def handle_get_profile(self):
+        user = self.get_authenticated_user()
+        if not user:
+            return self.send_json(401, {"status": "error", "message": "Authentication required."})
+        prefs = {}
+        if user.get("preferences_json"):
+            try:
+                prefs = json.loads(user["preferences_json"]) or {}
+            except Exception:
+                prefs = {}
+        self.send_json(
+            200,
+            {
+                "status": "ok",
+                "user": {
+                    "id": user["user_key"],
+                    "name": user["name"],
+                    "email": user["email"],
+                    "provider": user["provider"],
+                    "picture": user.get("picture") or "",
+                    "location": user.get("location") or "",
+                    "bio": user.get("bio") or "",
+                    "preferences": prefs,
+                },
+            },
+        )
+
+    def handle_post_profile(self):
+        user = self.get_authenticated_user()
+        if not user:
+            return self.send_json(401, {"status": "error", "message": "Authentication required."})
+        req = self.read_json_body()
+        if req is None:
+            return
+        new_name = str(req.get("name") if req.get("name") is not None else user["name"]).strip()[:80]
+        if not new_name:
+            return self.send_json(400, {"status": "error", "message": "Display name cannot be empty."})
+        new_loc = str(req.get("location") if req.get("location") is not None else (user.get("location") or "")).strip()[:120]
+        new_bio = str(req.get("bio") if req.get("bio") is not None else (user.get("bio") or "")).strip()[:300]
+        prefs_in = req.get("preferences")
+        existing_prefs = {}
+        if user.get("preferences_json"):
+            try:
+                existing_prefs = json.loads(user["preferences_json"]) or {}
+            except Exception:
+                existing_prefs = {}
+        if isinstance(prefs_in, dict):
+            existing_prefs.update({k: prefs_in[k] for k in ("autoScan", "highAccuracy", "darkMode", "ecoNotifications", "language") if k in prefs_in})
+        prefs_str = json.dumps(existing_prefs)
+        with db_lock:
+            conn = get_db_conn()
+            try:
+                conn.execute(
+                    "UPDATE users SET name = ?, location = ?, bio = ?, preferences_json = ? WHERE user_key = ?",
+                    (new_name, new_loc, new_bio, prefs_str, user["user_key"]),
+                )
+                conn.commit()
+            finally:
+                conn.close()
+        self.send_json(
+            200,
+            {
+                "status": "ok",
+                "user": {
+                    "id": user["user_key"],
+                    "name": new_name,
+                    "email": user["email"],
+                    "provider": user["provider"],
+                    "picture": user.get("picture") or "",
+                    "location": new_loc,
+                    "bio": new_bio,
+                    "preferences": existing_prefs,
+                },
             },
         )
 

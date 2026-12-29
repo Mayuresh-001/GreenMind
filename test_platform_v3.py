@@ -85,6 +85,22 @@ def run_tests():
     check("Login with valid password", st_good_pw == 200 and bool(d_login.get("token")), f"status={st_good_pw}")
     tok_a = d_login.get("token")
 
+    # Profile GET & POST persistence check
+    st_prof_unauth, _ = req_json("GET", "/api/auth/profile")
+    check("Reject unauthenticated /api/auth/profile", st_prof_unauth == 401, f"status={st_prof_unauth}")
+    st_prof_upd, d_prof_upd = req_json("POST", "/api/auth/profile", {
+        "name": "Tester Alpha",
+        "location": "Nashik, India",
+        "bio": "Think Green. Live Clean.",
+        "preferences": {"darkMode": True, "highAccuracy": True, "autoScan": False, "ecoNotifications": True}
+    }, token=tok_a)
+    u_upd = d_prof_upd.get("user") or {}
+    check(
+        "POST /api/auth/profile updates profile & preferences",
+        st_prof_upd == 200 and u_upd.get("name") == "Tester Alpha" and u_upd.get("location") == "Nashik, India" and (u_upd.get("preferences") or {}).get("highAccuracy") is True,
+        f"name={u_upd.get('name')}, loc={u_upd.get('location')}"
+    )
+
     st_reg_b, d_reg_b = req_json("POST", "/api/auth/register", {"user_id": uid_b, "name": "Tester B", "password": "secret456"})
     tok_b = d_reg_b.get("token")
     check("Register user B", st_reg_b == 201 and bool(tok_b), f"status={st_reg_b}")

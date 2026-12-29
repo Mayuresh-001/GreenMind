@@ -2919,6 +2919,1113 @@ html.gm-skip-intro .gm-startup-splash{
 .google-modal-footer a:hover{
   text-decoration:underline;
 }
+
+/* =========================================================
+   GREENMIND v4.0 ECO-TECH DARK EMERALD GLASSMORPHISM SYSTEM
+   Cohesive theme matching Eco-Tech reference specifications
+========================================================= */
+:root {
+  --cream:       #040c07;
+  --paper:       rgba(8, 28, 15, 0.85);
+  --surface:     rgba(9, 31, 17, 0.78);
+  --ink:         #eef9f1;
+  --ink-mid:     #cbe5d4;
+  --ink-soft:    #8fb39c;
+  --bio:         #22e568;
+  --bio-light:   rgba(34, 229, 104, 0.14);
+  --bio-glow:    rgba(34, 229, 104, 0.34);
+  --bio-mid:     #6ee755;
+  --non:         #ef5350;
+  --non-light:   rgba(239, 83, 80, 0.15);
+  --non-glow:    rgba(239, 83, 80, 0.32);
+  --non-mid:     #f87171;
+  --accent:      #2dd4bf;
+  --border:      rgba(34, 229, 104, 0.22);
+  --shadow:      rgba(0, 0, 0, 0.45);
+
+  --gm-glass:         rgba(7, 25, 13, 0.76);
+  --gm-glass-card:    linear-gradient(155deg, rgba(11, 38, 21, 0.82), rgba(5, 18, 10, 0.88));
+  --gm-glass-hover:   rgba(16, 52, 29, 0.88);
+  --gm-border-neon:   rgba(42, 235, 118, 0.42);
+  --gm-neon:          #26e86c;
+  --gm-lime:          #84f54c;
+  --gm-cyan:          #2dd4bf;
+  --gm-sidebar-w:     246px;
+}
+
+body[data-theme="light"] {
+  --cream:       #eff5f0;
+  --paper:       rgba(255, 255, 255, 0.94);
+  --surface:     rgba(255, 255, 255, 0.92);
+  --ink:         #112417;
+  --ink-mid:     #2d4a36;
+  --ink-soft:    #587763;
+  --bio:         #168a3e;
+  --bio-light:   rgba(22, 138, 62, 0.12);
+  --bio-glow:    rgba(22, 138, 62, 0.24);
+  --bio-mid:     #22c55e;
+  --non:         #c0392b;
+  --non-light:   rgba(192, 57, 43, 0.11);
+  --non-glow:    rgba(192, 57, 43, 0.22);
+  --border:      rgba(22, 138, 62, 0.22);
+  --shadow:      rgba(12, 34, 18, 0.1);
+  --gm-glass:         rgba(255, 255, 255, 0.84);
+  --gm-glass-card:    linear-gradient(155deg, rgba(255, 255, 255, 0.94), rgba(240, 249, 243, 0.92));
+  --gm-glass-hover:   rgba(232, 246, 237, 0.98);
+  --gm-border-neon:   rgba(22, 138, 62, 0.4);
+  --gm-neon:          #16a34a;
+  --gm-lime:          #15803d;
+}
+
+body {
+  background: #040d07;
+  color: var(--ink);
+  font-family: var(--font-body);
+}
+body[data-theme="light"] {
+  background: #edf4ef;
+}
+body::before {
+  background:
+    radial-gradient(ellipse 80% 60% at 18% 8%, rgba(34, 229, 104, 0.11) 0%, transparent 58%),
+    radial-gradient(ellipse 65% 55% at 88% 85%, rgba(45, 212, 191, 0.08) 0%, transparent 60%),
+    linear-gradient(180deg, rgba(4, 12, 7, 0.86) 0%, rgba(3, 9, 5, 0.95) 100%),
+    url('assets/ui/eco_forest_mist.jpg') center/cover no-repeat fixed;
+  opacity: 1;
+}
+body[data-theme="light"]::before {
+  background:
+    radial-gradient(ellipse 75% 55% at 15% 10%, rgba(22, 163, 74, 0.10) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 88% 90%, rgba(16, 185, 129, 0.08) 0%, transparent 60%),
+    linear-gradient(180deg, rgba(240, 247, 242, 0.96), rgba(232, 243, 236, 0.98));
+}
+
+/* Override global app wrapper into full-screen eco-tech dashboard shell */
+.app {
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  min-height: 100vh;
+}
+.gm-app-shell {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+  position: relative;
+  z-index: 1;
+}
+
+/* LEFT SIDEBAR */
+.gm-sidebar {
+  width: var(--gm-sidebar-w);
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.15rem .9rem 1rem;
+  background: linear-gradient(180deg, rgba(5, 19, 10, 0.94) 0%, rgba(4, 14, 8, 0.97) 100%);
+  border-right: 1px solid var(--border);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 6px 0 30px rgba(0, 0, 0, 0.45);
+  z-index: 40;
+  overflow-y: auto;
+  transition: transform .28s var(--ease);
+}
+body[data-theme="light"] .gm-sidebar {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(238, 248, 241, 0.96) 100%);
+  box-shadow: 4px 0 24px rgba(14, 42, 22, 0.08);
+}
+
+.gm-sb-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: .35rem .5rem 1.05rem;
+  border-bottom: 1px solid rgba(34, 229, 104, 0.14);
+  margin-bottom: 1rem;
+}
+.gm-sb-logo-wrap {
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 35% 30%, rgba(34, 229, 104, 0.25), rgba(7, 29, 15, 0.9));
+  border: 1px solid var(--gm-border-neon);
+  box-shadow: 0 0 22px rgba(34, 229, 104, 0.28);
+  margin-bottom: .55rem;
+}
+.gm-sb-title {
+  font-family: var(--font-head);
+  font-size: 1.32rem;
+  font-weight: 800;
+  letter-spacing: -.03em;
+  color: var(--ink);
+  line-height: 1.1;
+}
+.gm-sb-title span { color: var(--gm-neon); }
+.gm-sb-tag {
+  font-size: .7rem;
+  color: var(--ink-soft);
+  margin-top: .2rem;
+  letter-spacing: .02em;
+}
+
+.gm-nav {
+  display: flex;
+  flex-direction: column;
+  gap: .36rem;
+}
+.gm-nav-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .68rem .9rem;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: var(--font-body);
+  font-size: .88rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  transition: all .2s var(--ease);
+}
+.gm-nav-item:hover {
+  color: var(--ink);
+  background: rgba(34, 229, 104, 0.09);
+  border-color: rgba(34, 229, 104, 0.2);
+}
+.gm-nav-item.active {
+  color: #ffffff;
+  background: linear-gradient(90deg, rgba(24, 178, 82, 0.88) 0%, rgba(16, 126, 58, 0.45) 100%);
+  border-color: rgba(74, 250, 140, 0.65);
+  box-shadow: 0 0 20px rgba(34, 229, 104, 0.28), inset 0 1px 0 rgba(255,255,255,0.2);
+}
+body[data-theme="light"] .gm-nav-item.active {
+  color: #ffffff;
+  background: linear-gradient(90deg, #16a34a 0%, #22c55e 100%);
+}
+.gm-nav-ico {
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.gm-sb-bottom {
+  margin-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: .85rem;
+}
+.gm-sb-earth-card {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(34, 229, 104, 0.22);
+  background: linear-gradient(180deg, rgba(9, 34, 18, 0.72), rgba(4, 15, 8, 0.92));
+  padding: .75rem .7rem;
+  text-align: center;
+}
+body[data-theme="light"] .gm-sb-earth-card {
+  background: linear-gradient(180deg, rgba(220, 244, 229, 0.75), rgba(240, 250, 244, 0.95));
+}
+.gm-sb-earth-img {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin: 0 auto .45rem;
+  display: block;
+  border: 1.5px solid rgba(34, 229, 104, 0.48);
+  box-shadow: 0 0 22px rgba(34, 229, 104, 0.35);
+}
+.gm-sb-earth-cap {
+  font-size: .71rem;
+  line-height: 1.35;
+  color: var(--ink-mid);
+  font-weight: 600;
+}
+
+.gm-theme-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: .45rem .65rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+}
+.gm-theme-lbl {
+  font-size: .74rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+}
+
+/* Reusable Eco Toggle Switch */
+.gm-switch {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 24px;
+  flex-shrink: 0;
+}
+.gm-switch input { opacity: 0; width: 0; height: 0; }
+.gm-switch-track {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: all .22s var(--ease);
+}
+.gm-switch-track::before {
+  content: '';
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  left: 2px;
+  top: 2px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+  transition: transform .22s var(--ease);
+}
+.gm-switch input:checked + .gm-switch-track {
+  background: linear-gradient(90deg, #16a34a, #26e86c);
+  border-color: rgba(110, 255, 160, 0.7);
+  box-shadow: 0 0 14px rgba(34, 229, 104, 0.35);
+}
+.gm-switch input:checked + .gm-switch-track::before {
+  transform: translateX(20px);
+}
+
+/* MAIN WORKSPACE COLUMN + TOP NAVIGATION BAR */
+.gm-workspace {
+  flex: 1;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: .95rem clamp(.85rem, 2.2vw, 1.8rem) 2.5rem;
+}
+.gm-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .85rem;
+  margin-bottom: 1.2rem;
+  flex-wrap: wrap;
+}
+.gm-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  flex: 1;
+  min-width: 220px;
+}
+.gm-mob-menu-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--gm-glass);
+  color: var(--ink);
+  font-size: 1.15rem;
+  cursor: pointer;
+}
+.gm-global-search {
+  position: relative;
+  flex: 1;
+  max-width: 460px;
+}
+.gm-global-search input {
+  width: 100%;
+  padding: .6rem 1rem .6rem 2.35rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--gm-glass);
+  backdrop-filter: blur(12px);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: .84rem;
+  outline: none;
+  transition: all .2s;
+}
+.gm-global-search input:focus {
+  border-color: var(--gm-neon);
+  box-shadow: 0 0 0 3px rgba(34, 229, 104, 0.16);
+}
+.gm-global-search-ico {
+  position: absolute;
+  left: .9rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ink-soft);
+  pointer-events: none;
+  font-size: .88rem;
+}
+.gm-search-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  background: rgba(6, 22, 12, 0.96);
+  border: 1px solid var(--gm-border-neon);
+  border-radius: 14px;
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
+  z-index: 80;
+  max-height: 320px;
+  overflow-y: auto;
+  display: none;
+  padding: .4rem;
+}
+body[data-theme="light"] .gm-search-dropdown {
+  background: #ffffff;
+}
+.gm-search-dropdown.open { display: block; }
+.gm-search-hit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+  width: 100%;
+  padding: .52rem .72rem;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  border-radius: 9px;
+  cursor: pointer;
+  text-align: left;
+  font-size: .8rem;
+}
+.gm-search-hit:hover { background: var(--bio-light); }
+
+.gm-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  flex-wrap: wrap;
+}
+.gm-pill-status {
+  display: inline-flex;
+  align-items: center;
+  gap: .42rem;
+  padding: .38rem .78rem;
+  border-radius: 999px;
+  background: var(--gm-glass);
+  border: 1px solid var(--border);
+  font-size: .74rem;
+  font-weight: 600;
+  color: var(--ink-mid);
+}
+.gm-notif-wrap { position: relative; }
+.gm-notif-btn {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--gm-glass);
+  color: var(--ink);
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all .2s;
+}
+.gm-notif-btn:hover { border-color: var(--gm-neon); box-shadow: 0 0 12px var(--bio-glow); }
+.gm-notif-dot {
+  position: absolute;
+  top: 6px;
+  right: 7px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ef4444;
+  border: 1.5px solid #040d07;
+}
+.gm-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 260px;
+  max-width: 320px;
+  background: rgba(6, 22, 12, 0.97);
+  border: 1px solid var(--gm-border-neon);
+  border-radius: 14px;
+  padding: .65rem;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+  z-index: 90;
+  display: none;
+}
+body[data-theme="light"] .gm-dropdown-menu {
+  background: #ffffff;
+}
+.gm-dropdown-menu.open { display: block; animation: fadeUp .18s var(--ease) both; }
+
+.gm-profile-wrap { position: relative; }
+.gm-user-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .28rem .72rem .28rem .32rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--gm-glass);
+  color: var(--ink);
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: .82rem;
+  font-weight: 600;
+  transition: all .2s;
+}
+.gm-user-btn:hover { border-color: var(--gm-neon); }
+.gm-user-btn .user-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: .82rem;
+  overflow: hidden;
+  background: var(--bio-light);
+  color: var(--gm-neon);
+  border: 1.5px solid var(--gm-neon);
+}
+
+/* PAGE SECTIONS */
+.gm-page { display: none; }
+.gm-page.active { display: block; animation: fadeUp .32s var(--ease) both; }
+
+/* TRANSLUCENT GLASS CARDS & HERO BANNERS */
+.glass-card {
+  background: var(--gm-glass-card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 1.15rem 1.25rem;
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition: border-color .22s var(--ease), box-shadow .22s var(--ease), transform .22s var(--ease);
+}
+.glass-card:hover {
+  border-color: rgba(42, 235, 118, 0.38);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42), 0 0 22px rgba(34, 229, 104, 0.08);
+}
+.glass-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+  margin-bottom: .85rem;
+  flex-wrap: wrap;
+}
+.glass-card-title {
+  font-family: var(--font-head);
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+}
+.gm-link-btn {
+  background: none;
+  border: none;
+  color: var(--gm-neon);
+  font-family: var(--font-body);
+  font-size: .78rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+}
+.gm-link-btn:hover { text-decoration: underline; }
+
+.gm-hero-banner {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid var(--gm-border-neon);
+  box-shadow: 0 16px 46px rgba(0, 0, 0, 0.5), 0 0 28px rgba(34, 229, 104, 0.14);
+  padding: 1.55rem 1.7rem;
+  min-height: 210px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background-color: #06180c;
+  background-size: cover;
+  background-position: center;
+}
+.gm-hero-banner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(95deg, rgba(4, 15, 8, 0.92) 0%, rgba(5, 22, 11, 0.72) 52%, rgba(4, 15, 8, 0.32) 100%);
+  pointer-events: none;
+}
+body[data-theme="light"] .gm-hero-banner::before {
+  background: linear-gradient(95deg, rgba(8, 36, 18, 0.88) 0%, rgba(10, 44, 22, 0.68) 55%, rgba(8, 32, 16, 0.36) 100%);
+}
+.gm-hero-inner {
+  position: relative;
+  z-index: 2;
+  color: #f0fdf4;
+}
+.gm-hero-kpis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin-top: 1.15rem;
+}
+.gm-hero-kpi {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  padding: .62rem .92rem;
+  border-radius: 14px;
+  background: rgba(5, 22, 11, 0.72);
+  border: 1px solid rgba(42, 235, 118, 0.28);
+  backdrop-filter: blur(10px);
+}
+.gm-hero-kpi-ico {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(34, 229, 104, 0.16);
+  border: 1px solid rgba(34, 229, 104, 0.42);
+  color: #4ade80;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+.gm-hero-kpi-val {
+  font-family: var(--font-head);
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.1;
+}
+.gm-hero-kpi-lbl {
+  font-size: .68rem;
+  color: #a7cbb4;
+}
+
+/* GRIDS FOR DASHBOARD & PAGES */
+.glass-card,
+.gm-hero-banner,
+.gm-grid-top-dash > *,
+.gm-grid-mid-dash > *,
+.gm-grid-bot-dash > *,
+.gm-grid-scan > *,
+.gm-grid-analytics-kpis > *,
+.gm-grid-2 > *,
+.gm-grid-3 > *,
+.gm-grid-settings-top > *,
+.gm-grid-dataset > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.gm-grid-top-dash {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+  gap: 1.1rem;
+  margin-bottom: 1.1rem;
+}
+.gm-grid-mid-dash {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 1.1rem;
+  margin-bottom: 1.1rem;
+}
+.gm-grid-bot-dash {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.1rem;
+}
+.gm-grid-scan {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  gap: 1.15rem;
+  align-items: start;
+  margin-bottom: 1.15rem;
+}
+.gm-grid-analytics-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .9rem;
+  margin-bottom: 1.1rem;
+}
+.gm-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.1rem;
+  margin-bottom: 1.1rem;
+}
+.gm-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.1rem;
+  margin-bottom: 1.1rem;
+}
+.gm-grid-settings-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.gm-grid-dataset {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(260px, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+/* DASHBOARD QUICK UPLOAD BOX */
+.gm-dash-scan-row {
+  display: grid;
+  grid-template-columns: 1.55fr auto 1fr;
+  gap: .85rem;
+  align-items: center;
+  margin-top: .5rem;
+}
+.gm-dash-drop {
+  border: 1.5px dashed rgba(34, 229, 104, 0.42);
+  border-radius: 14px;
+  padding: 1.35rem 1rem;
+  text-align: center;
+  background: rgba(5, 22, 11, 0.42);
+  cursor: pointer;
+  transition: all .2s;
+}
+body[data-theme="light"] .gm-dash-drop { background: rgba(22, 163, 74, 0.05); }
+.gm-dash-drop:hover { border-color: var(--gm-neon); background: rgba(34, 229, 104, 0.11); }
+.gm-or-circle {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: .68rem;
+  font-weight: 800;
+  color: var(--ink-soft);
+  border: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.25);
+}
+
+/* RECENT ACTIVITY / LIST ROWS */
+.gm-activity-row {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .58rem .72rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(34, 229, 104, 0.12);
+  cursor: pointer;
+  transition: all .18s;
+}
+body[data-theme="light"] .gm-activity-row { background: rgba(22, 138, 62, 0.04); }
+.gm-activity-row:hover {
+  border-color: var(--gm-border-neon);
+  background: rgba(34, 229, 104, 0.09);
+  transform: translateX(2px);
+}
+.gm-act-thumb {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+  background: rgba(0, 0, 0, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.gm-pill-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  padding: .18rem .56rem;
+  border-radius: 999px;
+  font-size: .68rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.gm-pill-tag.bio { background: rgba(34, 229, 104, 0.18); color: #4ade80; border: 1px solid rgba(34, 229, 104, 0.35); }
+.gm-pill-tag.non { background: rgba(239, 83, 80, 0.2); color: #fca5a5; border: 1px solid rgba(239, 83, 80, 0.42); }
+.gm-pill-tag.mixed { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.38); }
+.gm-pill-tag.ewaste { background: rgba(168, 85, 247, 0.2); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.38); }
+.gm-pill-tag.unknown { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.35); }
+body[data-theme="light"] .gm-pill-tag.bio { color: #166534; }
+body[data-theme="light"] .gm-pill-tag.non { color: #991b1b; }
+body[data-theme="light"] .gm-pill-tag.mixed { color: #92400e; }
+body[data-theme="light"] .gm-pill-tag.ewaste { color: #6b21a8; }
+
+/* BUTTON OVERRIDES FOR ECO-TECH GLOW */
+.btn-eco-glow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  padding: .65rem 1.25rem;
+  border-radius: 12px;
+  border: 1px solid rgba(110, 255, 160, 0.55);
+  background: linear-gradient(180deg, #27dd67 0%, #16a34a 100%);
+  color: #ffffff;
+  font-family: var(--font-head);
+  font-size: .84rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 0 20px rgba(34, 229, 104, 0.35);
+  transition: all .2s var(--ease);
+}
+.btn-eco-glow:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 0 28px rgba(34, 229, 104, 0.55);
+}
+.btn-eco-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  padding: .58rem 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--gm-border-neon);
+  background: rgba(14, 48, 25, 0.58);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: .82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .2s;
+}
+body[data-theme="light"] .btn-eco-ghost { background: rgba(22, 163, 74, 0.08); }
+.btn-eco-ghost:hover:not(:disabled) {
+  background: rgba(34, 229, 104, 0.16);
+  border-color: var(--gm-neon);
+}
+
+/* Override legacy scanner elements cleanly inside glass theme */
+.drop-zone {
+  background: rgba(5, 22, 11, 0.45) !important;
+  border: 1.5px dashed var(--gm-border-neon) !important;
+  color: var(--ink) !important;
+}
+body[data-theme="light"] .drop-zone { background: rgba(255, 255, 255, 0.85) !important; }
+.drop-zone:hover, .drop-zone.dv {
+  background: rgba(34, 229, 104, 0.12) !important;
+  border-color: var(--gm-neon) !important;
+}
+.result, .research-card, .filter-toolbar, .chart-card, .akpi-card, .sql-studio-card, .insights-card {
+  background: var(--gm-glass-card) !important;
+  border-color: var(--border) !important;
+  color: var(--ink) !important;
+}
+.result-top, .stat-chip, .env-detail-item, .research-box-ext, .research-box-ai, .research-source-item {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(34, 229, 104, 0.16) !important;
+  color: var(--ink) !important;
+}
+body[data-theme="light"] .result-top,
+body[data-theme="light"] .stat-chip,
+body[data-theme="light"] .env-detail-item,
+body[data-theme="light"] .research-box-ext,
+body[data-theme="light"] .research-box-ai,
+body[data-theme="light"] .research-source-item {
+  background: rgba(22, 138, 62, 0.05) !important;
+}
+
+/* SCAN MODE PILLS IN SCAN & CLASSIFY */
+.gm-scan-mode-bar {
+  display: inline-flex;
+  gap: .35rem;
+  padding: .3rem;
+  border-radius: 12px;
+  background: rgba(4, 15, 8, 0.72);
+  border: 1px solid var(--border);
+  margin-bottom: .9rem;
+}
+body[data-theme="light"] .gm-scan-mode-bar { background: rgba(255, 255, 255, 0.85); }
+.gm-mode-pill {
+  padding: .42rem .85rem;
+  border-radius: 9px;
+  border: none;
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: var(--font-body);
+  font-size: .8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all .18s;
+}
+.gm-mode-pill.active {
+  background: linear-gradient(90deg, #16a34a, #22e568);
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(34, 229, 104, 0.3);
+}
+
+/* ECO TIPS CARDS & SUSTAINABLE CHOICES */
+.gm-pro-tips-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .75rem;
+}
+.gm-protip-tile {
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(34, 229, 104, 0.22);
+  background: rgba(5, 21, 11, 0.76);
+  display: flex;
+  flex-direction: column;
+}
+body[data-theme="light"] .gm-protip-tile { background: rgba(255, 255, 255, 0.92); }
+.gm-protip-art {
+  height: 92px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.3rem;
+  background: radial-gradient(circle at 50% 40%, rgba(34, 229, 104, 0.24), rgba(6, 24, 12, 0.95));
+  border-bottom: 1px solid rgba(34, 229, 104, 0.16);
+}
+.gm-protip-body {
+  padding: .7rem .75rem;
+}
+.gm-protip-body h4 {
+  font-family: var(--font-head);
+  font-size: .82rem;
+  font-weight: 800;
+  color: var(--ink);
+  margin-bottom: .2rem;
+}
+.gm-protip-body p {
+  font-size: .72rem;
+  color: var(--ink-soft);
+  line-height: 1.4;
+}
+
+.gm-acc-item {
+  border: 1px solid rgba(34, 229, 104, 0.18);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  margin-bottom: .5rem;
+  overflow: hidden;
+}
+.gm-acc-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: .62rem .85rem;
+  background: transparent;
+  border: none;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: .82rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+}
+.gm-acc-body {
+  display: none;
+  padding: 0 .85rem .72rem;
+  font-size: .77rem;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+.gm-acc-item.open .gm-acc-body { display: block; }
+
+/* SETTINGS DATASET TABLE & DETAIL PREVIEW */
+.gm-dataset-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .55rem;
+  align-items: center;
+  margin-bottom: .9rem;
+}
+.gm-input, .gm-select {
+  padding: .48rem .78rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(4, 15, 8, 0.72);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: .8rem;
+  outline: none;
+}
+body[data-theme="light"] .gm-input,
+body[data-theme="light"] .gm-select { background: #ffffff; }
+.gm-input:focus, .gm-select:focus { border-color: var(--gm-neon); }
+
+.gm-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 12px;
+  border: 1px solid rgba(34, 229, 104, 0.18);
+}
+.gm-dataset-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .8rem;
+}
+.gm-dataset-table th {
+  text-align: left;
+  padding: .62rem .72rem;
+  background: rgba(34, 229, 104, 0.1);
+  color: var(--gm-neon);
+  font-size: .71rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  white-space: nowrap;
+  border-bottom: 1px solid rgba(34, 229, 104, 0.22);
+}
+.gm-dataset-table td {
+  padding: .58rem .72rem;
+  border-bottom: 1px solid rgba(34, 229, 104, 0.1);
+  color: var(--ink);
+  vertical-align: middle;
+}
+.gm-dataset-table tbody tr {
+  cursor: pointer;
+  transition: background .15s;
+}
+.gm-dataset-table tbody tr:hover {
+  background: rgba(34, 229, 104, 0.08);
+}
+.gm-dataset-table tbody tr.selected {
+  background: rgba(34, 229, 104, 0.16);
+}
+.gm-tbl-thumb {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.25);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  vertical-align: middle;
+}
+.gm-page-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+  flex-wrap: wrap;
+  margin-top: .85rem;
+  font-size: .78rem;
+  color: var(--ink-soft);
+}
+.gm-page-btns {
+  display: flex;
+  gap: .3rem;
+  flex-wrap: wrap;
+}
+.gm-page-num {
+  min-width: 28px;
+  height: 28px;
+  padding: 0 .45rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ink);
+  font-size: .76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.gm-page-num.active {
+  background: var(--gm-neon);
+  color: #052e16;
+  border-color: var(--gm-neon);
+}
+
+/* Mobile Sidebar Backdrop */
+.gm-sb-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
+  z-index: 35;
+}
+.gm-sb-backdrop.open { display: block; }
+
+@media (max-width: 1320px) {
+  .gm-grid-dataset { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 1120px) {
+  .gm-grid-top-dash,
+  .gm-grid-mid-dash,
+  .gm-grid-scan,
+  .gm-grid-settings-top,
+  .gm-grid-dataset { grid-template-columns: minmax(0, 1fr); }
+  .gm-grid-bot-dash,
+  .gm-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gm-pro-tips-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .gm-sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    transform: translateX(-105%);
+  }
+  .gm-sidebar.mobile-open {
+    transform: translateX(0);
+  }
+  .gm-mob-menu-btn { display: inline-flex; }
+  .gm-grid-analytics-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .gm-workspace { padding: .75rem .7rem 2rem; overflow-x: hidden; }
+  .glass-card { padding: .95rem .88rem; }
+  .gm-dash-scan-row { grid-template-columns: minmax(0, 1fr); }
+  .gm-grid-bot-dash,
+  .gm-grid-2,
+  .gm-grid-3,
+  .gm-grid-analytics-kpis,
+  .gm-pro-tips-grid { grid-template-columns: minmax(0, 1fr); }
+  .gm-activity-row { flex-wrap: wrap; }
+  .gm-or-circle { margin: 0 auto; }
+  .gm-hero-banner { padding: 1.05rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gm-page.active, .gm-sidebar, .glass-card { animation: none !important; transition: none !important; }
+}
 </style>
 </head>
 
@@ -3429,495 +4536,977 @@ html.gm-skip-intro .gm-startup-splash{
 </div>
 
 <div class="app" id="mainApp" style="display:none">
+<div class="gm-app-shell">
+  <div class="gm-sb-backdrop" id="gmSidebarBackdrop" onclick="toggleMobileSidebar(false)"></div>
 
-<!-- ======================================================
-     HEADER
-====================================================== -->
-<header class="header">
-  <div class="header-left">
-    <div class="brand">
-      <div class="brand-icon">🌿</div>
-      <h1>GreenMind</h1>
-      <span class="portal-badge" id="portalBadge" style="display:none">Personal Portal</span>
-    </div>
-    <p class="sub" id="portalSubDesc">Smart Waste AI — Powered by TensorFlow.js</p>
-  </div>
-  <div style="display:flex;align-items:center;gap:.6rem;flex-wrap:wrap">
-    <div class="version-tag" style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:100px;padding:.2rem .55rem;font-size:.68rem;font-weight:700;letter-spacing:.02em;display:inline-flex;align-items:center;gap:.3rem" title="GreenMind v3.2.0: Gemini Multimodal Vision, Material Intelligence, SQLite &amp; External Research">
-      <span style="font-size:.7rem">⚡</span> v3.2 Gemini Multimodal AI
-    </div>
-    <div class="model-pill" id="modelPill">
-      <div class="model-dot ok" id="modelDot"></div>
-      <span id="modelTxt">System Ready</span>
-    </div>
-    <div class="user-chip" id="userChip">
-      <span class="user-avatar" id="userAvatar">👤</span>
-      <div style="display:flex;flex-direction:column;line-height:1.2">
-        <span class="user-name" id="userDisplayId">eco_analyst</span>
-        <span id="userAccountEmail" style="font-size:.65rem;color:var(--ink-soft);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
-      </div>
-      <button class="btn-logout" onclick="logoutUser()" title="Sign Out">Sign Out ➔</button>
-    </div>
-  </div>
-</header>
-
-<!-- ======================================================
-     STATS BAR
-====================================================== -->
-<div class="stats-bar">
-  <div class="stat-card">
-    <div class="stat-num" id="stTotal">0</div>
-    <div class="stat-lbl">Scans</div>
-  </div>
-  <div class="stat-card bio-stat">
-    <div class="stat-num" id="stBio">0</div>
-    <div class="stat-lbl">♻️ Bio</div>
-  </div>
-  <div class="stat-card non-stat">
-    <div class="stat-num" id="stNon">0</div>
-    <div class="stat-lbl">🗑 Non-Bio</div>
-  </div>
-</div>
-
-<!-- ======================================================
-     ENVIRONMENTAL IMPACT & CARBON TELEMETRY STRIP
-====================================================== -->
-<div class="eco-kpi-bar">
-  <div class="eco-card">
-    <div class="eco-num" id="stCo2">0.00 kg</div>
-    <div class="eco-lbl">🌍 CO₂e Avoided</div>
-  </div>
-  <div class="eco-card">
-    <div class="eco-num" id="stWeight">0.00 kg</div>
-    <div class="eco-lbl">⚖️ Landfill Diverted</div>
-  </div>
-  <div class="eco-card">
-    <div class="eco-num" id="stDecomp">0 yrs</div>
-    <div class="eco-lbl">⏳ Avg Lifespan</div>
-  </div>
-  <div class="eco-card">
-    <div class="eco-num" id="stRate">0%</div>
-    <div class="eco-lbl">📈 Diversion Rate</div>
-  </div>
-</div>
-
-<!-- ======================================================
-     TABS
-====================================================== -->
-<div class="tabs" role="tablist">
-  <button class="tab active" data-tab="live" onclick="switchTab('live')">
-    <span class="ti">📡</span><span class="tlabel">Live Scan</span>
-  </button>
-  <button class="tab" data-tab="snap" onclick="switchTab('snap')">
-    <span class="ti">📸</span><span class="tlabel">Capture</span>
-  </button>
-  <button class="tab" data-tab="up" onclick="switchTab('up')">
-    <span class="ti">📂</span><span class="tlabel">Upload</span>
-  </button>
-  <button class="tab" data-tab="analytics" onclick="switchTab('analytics')">
-    <span class="ti">📊</span><span class="tlabel">Analytics</span>
-  </button>
-</div>
-
-<!-- ======================================================
-     PANEL: LIVE SCAN
-====================================================== -->
-<div class="panel active" id="panel-live">
-
-  <div class="media-box" id="liveBox">
-    <video id="liveVid" autoplay muted playsinline></video>
-    <canvas id="liveCanvas" style="display:none"></canvas>
-    
-    <!-- Live HUD indicator badge -->
-    <div class="live-hud" id="liveHud" style="display:none">
-      <div class="live-hud-dot" id="liveHudDot"></div>
-      <span id="liveHudText">Live AI Detecting…</span>
-    </div>
-
-    <!-- scan overlay -->
-    <div class="scan-ov" id="scanOv">
-      <div class="scan-line"></div>
-      <div class="sc-tl"></div><div class="sc-tr"></div>
-      <div class="sc-bl"></div><div class="sc-br"></div>
-    </div>
-    <div class="ph" id="livePH">
-      <div class="pi">📡</div>
-      <p id="livePHTitle">Camera not active</p>
-      <small id="livePHSub">Press "Start Camera" to begin</small>
-    </div>
-  </div>
-
-  <div class="btn-row">
-    <button class="btn btn-green" id="btnLiveStart" onclick="liveStart()">▶ Start Camera</button>
-    <button class="btn btn-dark"  id="btnLiveScan"  onclick="liveScan()" disabled>🔍 Scan Waste</button>
-    <button class="btn btn-outline" id="btnLiveAuto" onclick="toggleAutoScan()" disabled title="Toggle continuous real-time AI scanning">⚡ Auto Scan: OFF</button>
-    <button class="btn btn-outline" id="btnLiveFlip" onclick="liveFlipCam()" style="display:none" title="Switch front/rear camera">🔄 Flip Cam</button>
-    <button class="btn btn-outline" id="btnLiveMirror" onclick="toggleLiveMirror()" style="display:none" title="Mirror or unmirror the feed">🪞 Mirrored</button>
-    <button class="btn btn-outline" id="btnLiveStop" onclick="liveStop()" style="display:none">⏹ Stop</button>
-  </div>
-
-  <div class="loader" id="loaderLive"><div class="spin-ring"></div><p>Analysing frame with AI…</p></div>
-  <div class="result" id="resLive"></div>
-  <div class="research-wrap" id="researchWrapLive"></div>
-</div>
-
-<!-- ======================================================
-     PANEL: CAPTURE PHOTO
-====================================================== -->
-<div class="panel" id="panel-snap">
-
-  <div class="media-box" id="snapBox">
-    <video id="snapVid" autoplay muted playsinline></video>
-    <canvas id="snapCanvas" class="snap"></canvas>
-    <div class="flash" id="flashEl"></div>
-    <!-- Quality validation alert overlay -->
-    <div class="quality-banner" id="snapQualityBanner" style="display:none">
-      <div class="qb-icon" id="snapQBIcon">⚠️</div>
-      <div class="qb-content">
-        <strong id="snapQBTitle">Image Quality Check</strong>
-        <p id="snapQBMsg">Image is blurry. Please capture again.</p>
-      </div>
-      <button class="btn-sm btn-seed" onclick="snapRetake()" style="flex-shrink:0">🔄 Retake</button>
-    </div>
-    <div class="ph" id="snapPH">
-      <div class="pi">📸</div>
-      <p>Camera not active</p>
-      <small>Press "Start Camera" to capture</small>
-    </div>
-  </div>
-  <p class="cam-guide-tip">💡 Tip: Center one waste item at a time in clear lighting for maximum accuracy.</p>
-
-  <div class="btn-row">
-    <button class="btn btn-green"   id="btnSnapStart"    onclick="snapStart()">▶ Start Camera</button>
-    <button class="btn btn-dark"    id="btnSnapCapture"  onclick="snapCapture()" disabled>📸 Capture Photo</button>
-    <button class="btn btn-outline" id="btnSnapRetake"   onclick="snapRetake()" style="display:none">🔄 Retake</button>
-    <button class="btn btn-outline" id="btnSnapDownload" onclick="downloadCapturedPhoto()" style="display:none">💾 Save Photo</button>
-    <button class="btn btn-outline" id="btnSnapFlip"     onclick="snapFlipCam()" style="display:none" title="Switch front/rear camera">🔄 Flip Cam</button>
-    <button class="btn btn-outline" id="btnSnapMirror"   onclick="toggleSnapMirror()" style="display:none" title="Mirror or unmirror the feed">🪞 Mirrored</button>
-    <button class="btn btn-outline" id="btnSnapStop"     onclick="snapStop()" style="display:none">⏹ Stop</button>
-  </div>
-
-  <div class="loader" id="loaderSnap"><div class="spin-ring"></div><p>Analysing photo…</p></div>
-  <div class="result" id="resSnap"></div>
-  <div class="research-wrap" id="researchWrapSnap"></div>
-</div>
-
-<!-- ======================================================
-     PANEL: UPLOAD
-====================================================== -->
-<div class="panel" id="panel-up">
-
-  <div class="drop-zone" id="dropZone"
-    onclick="document.getElementById('fileIn').click()"
-    ondragover="dzOver(event)" ondragleave="dzLeave(event)" ondrop="dzDrop(event)">
-    <div class="pi">📂</div>
-    <h3>Drop an image here, or click to browse</h3>
-    <p>Supports JPG · PNG · WEBP · GIF — up to 10 MB</p>
-  </div>
-  <input type="file" id="fileIn" accept="image/*" onchange="upHandle(event)"/>
-  <img id="upPreview" alt="Preview"/>
-
-  <div class="btn-row" id="upBtns" style="display:none">
-    <button class="btn btn-green" onclick="upClassify()">🔍 Classify</button>
-    <button class="btn btn-outline" onclick="upClear()">✕ Clear</button>
-  </div>
-
-  <div class="loader" id="loaderUp"><div class="spin-ring"></div><p>Analysing image…</p></div>
-  <!-- Quality validation alert overlay for upload -->
-  <div class="quality-banner" id="upQualityBanner" style="display:none;margin-top:1rem">
-    <div class="qb-icon" id="upQBIcon">⚠️</div>
-    <div class="qb-content">
-      <strong id="upQBTitle">Image Quality Check</strong>
-      <p id="upQBMsg">Image is blurry. Please capture again.</p>
-    </div>
-  </div>
-  <div class="result" id="resUp"></div>
-  <div class="research-wrap" id="researchWrapUp"></div>
-</div>
-
-<!-- ======================================================
-     PANEL 4: ANALYTICS DASHBOARD
-====================================================== -->
-<div class="panel" id="panel-analytics">
-  <div class="analytics-head-row">
+  <!-- ======================================================
+       LEFT SIDEBAR NAVIGATION
+  ====================================================== -->
+  <aside class="gm-sidebar" id="gmSidebar" aria-label="Main Navigation">
     <div>
-      <h2 style="font-family:var(--font-head);font-size:1.15rem;font-weight:800;letter-spacing:-.02em">📊 Waste Stream Analytics &amp; Calibration</h2>
-      <p style="font-size:.78rem;color:var(--ink-soft);margin-top:.15rem">Exploratory Telemetry Dashboard &amp; Machine Learning Calibration</p>
+      <div class="gm-sb-brand">
+        <div class="gm-sb-logo-wrap" aria-hidden="true">
+          <svg width="32" height="32" viewBox="0 0 64 64" fill="none">
+            <defs>
+              <linearGradient id="gmLogoGrad" x1="10" y1="8" x2="54" y2="56" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#84f54c"/>
+                <stop offset="100%" stop-color="#16a34a"/>
+              </linearGradient>
+            </defs>
+            <path d="M48 20.5C43.5 14.5 36.2 11 28 11C15.8 11 7 20.4 7 32.5C7 44.6 15.8 54 28 54C39.2 54 48.2 46.2 49.6 35.2H31V27.6H56.5V32.5C56.5 48.6 44.4 61 28 61C11.6 61 0 48.6 0 32.5C0 16.4 11.6 4 28 4C38.4 4 47.4 8.7 53 16.4L48 20.5Z" transform="translate(4 0)" fill="url(#gmLogoGrad)"/>
+            <path d="M35 12C39 4 48 2 52 2C52 9 47 16 39 17C37 15 36 13.5 35 12Z" fill="#84f54c"/>
+          </svg>
+        </div>
+        <div class="gm-sb-title">Green<span>Mind</span></div>
+        <div class="gm-sb-tag">Think Green. Live Clean.</div>
+        <span class="portal-badge" id="portalBadge" style="display:none;margin-top:.45rem;margin-left:0">Personal Portal</span>
+      </div>
+
+      <nav class="gm-nav" role="navigation">
+        <button type="button" class="gm-nav-item active" data-page="dashboard" onclick="navigatePage('dashboard')">
+          <span class="gm-nav-ico">🏠</span><span>Dashboard</span>
+        </button>
+        <button type="button" class="gm-nav-item" data-page="scan" onclick="navigatePage('scan')">
+          <span class="gm-nav-ico">📷</span><span>Scan &amp; Classify</span>
+        </button>
+        <button type="button" class="gm-nav-item" data-page="analytics" onclick="navigatePage('analytics')">
+          <span class="gm-nav-ico">📊</span><span>Analytics</span>
+        </button>
+        <button type="button" class="gm-nav-item" data-page="ecotips" onclick="navigatePage('ecotips')">
+          <span class="gm-nav-ico">💡</span><span>Eco Tips</span>
+        </button>
+        <button type="button" class="gm-nav-item" data-page="impact" onclick="navigatePage('impact')">
+          <span class="gm-nav-ico">🌿</span><span>My Impact</span>
+        </button>
+        <button type="button" class="gm-nav-item" data-page="settings" onclick="navigatePage('settings')">
+          <span class="gm-nav-ico">⚙️</span><span>Settings</span>
+        </button>
+      </nav>
     </div>
-    <div style="display:flex;gap:.4rem">
-      <button class="btn-sm btn-seed" onclick="loadSampleTelemetry()">✨ Load Demo Data</button>
-      <button class="btn-sm btn-export" onclick="exportHistoryCSV()">📥 Export CSV</button>
+
+    <div class="gm-sb-bottom">
+      <div class="gm-sb-earth-card">
+        <img src="assets/ui/eco_globe_crop.jpg" alt="GreenMind Glowing Earth" class="gm-sb-earth-img"/>
+        <div class="gm-sb-earth-cap">Together for<br/>a Greener Tomorrow 🌱</div>
+      </div>
+
+      <div class="gm-theme-row">
+        <span class="gm-theme-lbl"><span>🌙</span><span id="sidebarThemeLabel">Dark Eco Mode</span></span>
+        <label class="gm-switch" title="Toggle Dark / Light theme">
+          <input type="checkbox" id="sidebarThemeToggle" checked onchange="setAppTheme(this.checked ? 'dark' : 'light')"/>
+          <span class="gm-switch-track"></span>
+        </label>
+      </div>
     </div>
-  </div>
+  </aside>
 
   <!-- ======================================================
-       ATTRIBUTE 4: DATA SLICING & DYNAMIC FILTERING TOOLBAR
+       MAIN WORKSPACE COLUMN + TOP NAVIGATION BAR
   ====================================================== -->
-  <div class="filter-toolbar" id="filterToolbar">
-    <div class="filter-group">
-      <label class="filter-lbl" for="filterMaterial">🏷️ Stream Slicer:</label>
-      <select id="filterMaterial" class="filter-select" onchange="applyDataFilters()">
-        <option value="all">All Material Streams</option>
-        <option value="bio_only">♻️ Biodegradable Only</option>
-        <option value="non_only">🗑 Non-Biodegradable Only</option>
-        <option value="Plastic">Synthetic Polymers (Plastic)</option>
-        <option value="Organic">Organic Food &amp; Scraps</option>
-        <option value="Metal">Metals &amp; Aluminum</option>
-        <option value="Paper">Cellulose &amp; Paper</option>
-        <option value="Glass">Silica Glass</option>
-        <option value="EWaste">⚡ Electronic E-Waste</option>
-        <option value="Hazardous">⚠️ Hazardous &amp; Chemical</option>
-      </select>
-    </div>
-
-    <div class="filter-group">
-      <label class="filter-lbl" for="filterScope">📂 Dataset Source:</label>
-      <select id="filterScope" class="filter-select" onchange="applyDataFilters()">
-        <option value="all">All Records (Real + Demo)</option>
-        <option value="real_only">📸 Live User Scans Only</option>
-        <option value="demo_only">✨ Demo Data Only</option>
-      </select>
-    </div>
-
-    <div class="filter-group">
-      <div class="filter-lbl-row">
-        <label class="filter-lbl" for="filterConfidence">🎯 Confidence Filter:</label>
-        <span class="filter-val" id="filterConfVal">&ge; 0%</span>
-      </div>
-      <input type="range" id="filterConfidence" class="filter-slider" min="0" max="95" step="5" value="0" oninput="updateConfSlider(this.value)" onchange="applyDataFilters()"/>
-    </div>
-
-    <div class="filter-group filter-status-group">
-      <div class="filter-readout" id="filterReadout">Active Filter: All Records</div>
-      <button class="btn-sm btn-filter-reset" onclick="resetDataFilters()" title="Reset all slicers and filters">✕ Reset Filters</button>
-    </div>
-  </div>
-
-  <!-- ======================================================
-       ATTRIBUTE 5: AUTOMATED PRESCRIPTIVE INSIGHTS ENGINE
-  ====================================================== -->
-  <div class="insights-card" id="executiveInsightsCard" style="display:none">
-    <div class="insights-head">
-      <div class="insights-title">
-        <span>💡 Automated Data Analyst Insights &amp; Prescriptive Takeaways</span>
-      </div>
-      <span class="insights-badge" id="insightsSliceBadge">Real-time Synthesis</span>
-    </div>
-    <div class="insights-grid" id="insightsGrid">
-      <!-- Generated dynamically by generateExecutiveInsights() -->
-    </div>
-  </div>
-
-  <!-- Analytics KPI Summary Strip (Strictly derived from filtered stored records) -->
-  <div class="analytics-kpi-strip" id="analyticsKpiStrip">
-    <div class="akpi-card">
-      <div class="akpi-val" id="akpiTotal">0</div>
-      <div class="akpi-lbl">Total Scanned</div>
-    </div>
-    <div class="akpi-card">
-      <div class="akpi-val" id="akpiRealDemo">0 / 0</div>
-      <div class="akpi-lbl">Real / Demo</div>
-    </div>
-    <div class="akpi-card">
-      <div class="akpi-val" id="akpiAvgConf">N/A</div>
-      <div class="akpi-lbl">Avg AI Conf</div>
-    </div>
-    <div class="akpi-card">
-      <div class="akpi-val" id="akpiMixed">0</div>
-      <div class="akpi-lbl">Mixed-Material</div>
-    </div>
-    <div class="akpi-card">
-      <div class="akpi-val" id="akpiMetal">0</div>
-      <div class="akpi-lbl">Metal Detections</div>
-    </div>
-  </div>
-
-  <div id="analyticsEmpty" class="analytics-empty" style="display:none">
-    <div style="font-size:2.4rem;margin-bottom:.4rem">📈</div>
-    <h4>No Telemetry Records Yet</h4>
-    <p>Perform live camera or photo scans, or click "Load Demo Data" to visualize streams and model calibration!</p>
-    <button class="btn btn-green btn-sm" onclick="loadSampleTelemetry()" style="margin-top:.8rem">✨ Populate Demo Dataset</button>
-  </div>
-
-  <div id="analyticsGrid" class="analytics-grid">
-    <!-- Chart 1: Most Frequently Detected Objects -->
-    <div class="chart-card">
-      <div class="chart-title">
-        <span>🔍 Most Frequently Detected Objects</span>
-        <span class="chart-badge">Top Items</span>
-      </div>
-      <div class="chart-box">
-        <canvas id="chartObjects"></canvas>
-      </div>
-    </div>
-
-    <!-- Chart 2: Material Stream Breakdown -->
-    <div class="chart-card">
-      <div class="chart-title">
-        <span>🧪 Material Distribution</span>
-        <span class="chart-badge">Composition %</span>
-      </div>
-      <div class="chart-box">
-        <canvas id="chartMaterial"></canvas>
-      </div>
-    </div>
-
-    <!-- Chart 3: Biodegradable vs Non-Biodegradable vs Uncertain -->
-    <div class="chart-card">
-      <div class="chart-title">
-        <span>♻️ Biodegradability Breakdown</span>
-        <span class="chart-badge">Bio vs Non-Bio</span>
-      </div>
-      <div class="chart-box">
-        <canvas id="chartDiversion"></canvas>
-      </div>
-    </div>
-
-    <!-- Chart 4: Plastic Category Distribution -->
-    <div class="chart-card">
-      <div class="chart-title">
-        <span>🧴 Plastic Resin Categories</span>
-        <span class="chart-badge">PET / HDPE / PP</span>
-      </div>
-      <div class="chart-box">
-        <canvas id="chartPlastic"></canvas>
-      </div>
-    </div>
-
-    <!-- Chart 5: Daily & Monthly Scan Trends -->
-    <div class="chart-card">
-      <div class="chart-title">
-        <span>📅 Scan Activity Trends</span>
-        <div class="trend-toggle-group">
-          <button type="button" class="trend-toggle-btn active" id="btnTrendDaily" onclick="setTrendGranularity('daily')">Daily</button>
-          <button type="button" class="trend-toggle-btn" id="btnTrendMonthly" onclick="setTrendGranularity('monthly')">Monthly</button>
+  <div class="gm-workspace">
+    <header class="gm-topbar">
+      <div class="gm-topbar-left">
+        <button type="button" class="gm-mob-menu-btn" onclick="toggleMobileSidebar(true)" aria-label="Open menu">☰</button>
+        <div class="gm-global-search">
+          <span class="gm-global-search-ico">🔍</span>
+          <input type="search" id="globalSearchInput" placeholder="Search scans, categories, eco tips, or records..." oninput="handleGlobalSearch(this.value)" onfocus="handleGlobalSearch(this.value)" autocomplete="off"/>
+          <div class="gm-search-dropdown" id="globalSearchDropdown"></div>
         </div>
       </div>
-      <div class="chart-box">
-        <canvas id="chartTrends"></canvas>
+
+      <div class="gm-topbar-right">
+        <div class="model-pill" id="modelPill" title="AI Engine &amp; Backend Status">
+          <div class="model-dot ok" id="modelDot"></div>
+          <span id="modelTxt">System Ready</span>
+        </div>
+
+        <div class="gm-notif-wrap">
+          <button type="button" class="gm-notif-btn" id="gmNotifBtn" onclick="toggleTopDropdown('notif')" title="Notifications">
+            <span>🔔</span>
+            <span class="gm-notif-dot" id="gmNotifDot"></span>
+          </button>
+          <div class="gm-dropdown-menu" id="gmNotifDropdown">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:.2rem .35rem .5rem;border-bottom:1px solid var(--border);margin-bottom:.45rem">
+              <strong style="font-size:.82rem;font-family:var(--font-head)">Notifications</strong>
+              <button type="button" class="gm-link-btn" onclick="markNotificationsRead()">Clear</button>
+            </div>
+            <div id="gmNotifList" style="display:flex;flex-direction:column;gap:.45rem;font-size:.77rem"></div>
+          </div>
+        </div>
+
+        <div class="gm-profile-wrap">
+          <button type="button" class="gm-user-btn" id="gmUserMenuBtn" onclick="toggleTopDropdown('profile')">
+            <span class="user-avatar" id="userAvatar">👤</span>
+            <span class="user-name" id="userDisplayId">eco_analyst</span>
+            <span style="font-size:.7rem;opacity:.75">▾</span>
+          </button>
+          <div class="gm-dropdown-menu" id="gmUserDropdown" style="min-width:230px">
+            <div style="padding:.4rem .45rem .6rem;border-bottom:1px solid var(--border);margin-bottom:.4rem">
+              <div style="font-weight:700;font-size:.84rem;color:var(--ink)" id="userDropdownName">Eco Analyst</div>
+              <div id="userAccountEmail" style="font-size:.72rem;color:var(--ink-soft);word-break:break-all"></div>
+              <div id="portalSubDesc" style="font-size:.66rem;color:var(--gm-neon);margin-top:.2rem"></div>
+            </div>
+            <button type="button" class="gm-search-hit" onclick="toggleTopDropdown(null); navigatePage('impact');"><span>🌿 My Impact &amp; Rank</span></button>
+            <button type="button" class="gm-search-hit" onclick="toggleTopDropdown(null); navigatePage('settings', null, 'settingsDatasetSection');"><span>🗂️ Scan Dataset History</span></button>
+            <button type="button" class="gm-search-hit" onclick="toggleTopDropdown(null); navigatePage('settings');"><span>⚙️ Profile &amp; Settings</span></button>
+            <div style="border-top:1px solid var(--border);margin:.35rem 0"></div>
+            <button type="button" class="gm-search-hit" style="color:var(--non-mid)" onclick="logoutUser()"><span>➔ Sign Out</span></button>
+          </div>
+        </div>
       </div>
-    </div>
+    </header>
 
-    <!-- Chart 6: Cumulative Carbon Avoidance Impact -->
-    <div class="chart-card">
-      <div class="chart-title">
-        <span>🌍 Cumulative Verified CO₂e Avoided</span>
-        <span class="chart-badge">Timeline (kg)</span>
+    <!-- ======================================================
+         PAGE 1: DASHBOARD
+    ====================================================== -->
+    <section class="gm-page active" id="page-dashboard" aria-label="Dashboard">
+      <div class="gm-grid-top-dash">
+        <div class="gm-hero-banner" style="background-image:url('assets/ui/eco_city_globe.jpg')">
+          <div class="gm-hero-inner">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap">
+              <div>
+                <div style="font-size:1.15rem;font-weight:700;color:#cbe5d4">Welcome back,</div>
+                <h1 style="font-family:var(--font-head);font-size:clamp(1.75rem,3.4vw,2.45rem);font-weight:800;color:#4ade80;letter-spacing:-.03em;margin:.08rem 0 .35rem" id="dashWelcomeName">Explorer! 🌿</h1>
+                <p style="font-size:.88rem;color:#d1fae5;max-width:440px">Let's make our planet greener together through verified waste intelligence.</p>
+              </div>
+              <div style="display:flex;gap:.45rem;flex-wrap:wrap">
+                <span class="gm-pill-tag bio">♻️ <span id="stBio">0</span> Bio</span>
+                <span class="gm-pill-tag non">🗑️ <span id="stNon">0</span> Non-Bio</span>
+              </div>
+            </div>
+
+            <div class="gm-hero-kpis">
+              <div class="gm-hero-kpi">
+                <div class="gm-hero-kpi-ico">🍃</div>
+                <div>
+                  <div class="gm-hero-kpi-val" id="stCo2">0.00 kg</div>
+                  <div class="gm-hero-kpi-lbl">Est. CO₂e Reduced</div>
+                </div>
+              </div>
+              <div class="gm-hero-kpi">
+                <div class="gm-hero-kpi-ico">♻️</div>
+                <div>
+                  <div class="gm-hero-kpi-val" id="stTotal">0</div>
+                  <div class="gm-hero-kpi-lbl">Items Scanned</div>
+                </div>
+              </div>
+              <div class="gm-hero-kpi" title="Illustrative equivalence: ~21 kg CO₂e/year per mature tree">
+                <div class="gm-hero-kpi-ico">🌳</div>
+                <div>
+                  <div class="gm-hero-kpi-val" id="dashTreesEq">0.00</div>
+                  <div class="gm-hero-kpi-lbl">Trees Eq. (Est.)</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card" style="display:flex;flex-direction:column;justify-content:space-between">
+          <div class="glass-card-head">
+            <div class="glass-card-title">📈 Your Progress</div>
+            <select id="dashProgressRange" class="gm-select" style="padding:.28rem .6rem;font-size:.74rem" onchange="renderDashboardWidgets()">
+              <option value="month">This Month</option>
+              <option value="3m">3 Months</option>
+              <option value="all">All Time</option>
+            </select>
+          </div>
+          <div style="position:relative;flex:1;min-height:155px">
+            <canvas id="dashProgressChart"></canvas>
+          </div>
+        </div>
       </div>
-      <div class="chart-box">
-        <canvas id="chartCarbon"></canvas>
+
+      <div class="gm-grid-mid-dash">
+        <div class="glass-card">
+          <div class="glass-card-head">
+            <div class="glass-card-title">📷 Scan an Object</div>
+            <button type="button" class="gm-link-btn" onclick="navigatePage('scan', 'up')">Full Scanner →</button>
+          </div>
+          <p style="font-size:.8rem;color:var(--ink-soft);margin-bottom:.75rem">Identify biodegradability, materials, and disposal rules with AI Vision!</p>
+          <div class="gm-dash-scan-row">
+            <div class="gm-dash-drop" onclick="navigatePage('scan', 'up'); document.getElementById('fileIn').click();" ondragover="event.preventDefault(); this.style.borderColor='var(--gm-neon)'" ondragleave="this.style.borderColor=''" ondrop="handleDashQuickDrop(event)">
+              <div style="font-size:1.75rem;margin-bottom:.25rem">📸</div>
+              <div style="font-size:.84rem;font-weight:700;color:var(--ink)">Click to upload or drag &amp; drop</div>
+              <div style="font-size:.7rem;color:var(--ink-soft);margin-top:.15rem">Supports JPG, PNG, WEBP</div>
+            </div>
+            <div class="gm-or-circle">OR</div>
+            <button type="button" class="btn-eco-glow" style="height:100%;min-height:64px" onclick="navigatePage('scan', 'live'); setTimeout(() => { if(typeof liveStart==='function') liveStart(); }, 180);">
+              <span>📷</span><span>Open Camera</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <div class="glass-card-head">
+            <div class="glass-card-title">🕒 Recent Activity</div>
+            <button type="button" class="gm-link-btn" onclick="navigatePage('settings', null, 'settingsDatasetSection')">View All →</button>
+          </div>
+          <div id="dashRecentActivityList" style="display:flex;flex-direction:column;gap:.5rem"></div>
+        </div>
       </div>
-    </div>
-  </div>
 
-  <!-- ======================================================
-       ATTRIBUTE 6: IN-BROWSER SQL QUERY STUDIO & PYTHON EDA
-  ====================================================== -->
-  <div class="sql-studio-card" id="sqlStudioCard">
-    <div class="sql-studio-head">
-      <div class="sql-studio-title">
-        <span>⚡ In-Browser SQL Analytics Studio &amp; Telemetry Sandbox</span>
+      <div class="gm-grid-bot-dash">
+        <div class="glass-card" style="display:flex;flex-direction:column;justify-content:space-between">
+          <div class="glass-card-head">
+            <div class="glass-card-title">💡 Eco Tips</div>
+            <button type="button" class="gm-link-btn" onclick="navigatePage('ecotips')">View All →</button>
+          </div>
+          <div id="dashEcoTipPreview" style="display:flex;align-items:center;gap:.85rem"></div>
+          <div style="display:flex;align-items:center;justify-content:center;gap:.45rem;margin-top:.85rem" id="dashEcoDots"></div>
+        </div>
+
+        <div class="glass-card" style="background:linear-gradient(155deg, rgba(8,36,18,0.88), rgba(4,16,9,0.92)), url('assets/ui/eco_forest_mist.jpg') center/cover no-repeat">
+          <div class="glass-card-head">
+            <div class="glass-card-title">🌍 Diversion &amp; Mass Impact</div>
+            <span style="font-size:.68rem;color:var(--gm-neon);font-weight:700" id="dashScopeNote">Actual Portal Data</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:.65rem;margin:.3rem 0 .65rem">
+            <div style="padding:.6rem;border-radius:12px;background:rgba(0,0,0,0.28);border:1px solid var(--border)">
+              <div style="font-family:var(--font-head);font-size:1.35rem;font-weight:800;color:var(--gm-neon)" id="stWeight">0.00 kg</div>
+              <div style="font-size:.68rem;color:var(--ink-soft)">⚖️ Est. Landfill Diverted</div>
+            </div>
+            <div style="padding:.6rem;border-radius:12px;background:rgba(0,0,0,0.28);border:1px solid var(--border)">
+              <div style="font-family:var(--font-head);font-size:1.35rem;font-weight:800;color:var(--ink)" id="stRate">0%</div>
+              <div style="font-size:.68rem;color:var(--ink-soft)">📈 Diversion Rate</div>
+            </div>
+          </div>
+          <div style="font-size:.73rem;color:var(--ink-soft)">Avg Material Lifespan: <strong style="color:var(--ink)" id="stDecomp">0 yrs</strong></div>
+        </div>
+
+        <div class="glass-card" style="position:relative;overflow:hidden;background:linear-gradient(125deg, rgba(6,24,13,0.92) 42%, rgba(6,24,13,0.45)), url('assets/ui/eco_globe_crop.jpg') right center/cover no-repeat">
+          <div class="glass-card-head">
+            <div class="glass-card-title">🎯 Our Mission</div>
+          </div>
+          <p style="font-size:.82rem;color:#d1fae5;line-height:1.5;max-width:250px;margin-bottom:.95rem">To build a cleaner, greener and healthier planet for future generations through accurate sorting.</p>
+          <button type="button" class="btn-eco-glow" style="padding:.48rem .95rem;font-size:.78rem" onclick="navigatePage('impact')">Be the Change →</button>
+        </div>
       </div>
-      <div style="display:flex;gap:.4rem">
-        <button class="btn-sm btn-export" onclick="exportJupyterNotebook()" title="Download ready-to-run Jupyter Notebook with Pandas/Seaborn code">📓 Export Python Notebook (.ipynb)</button>
+    </section>
+
+    <!-- ======================================================
+         PAGE 2: SCAN & CLASSIFY
+    ====================================================== -->
+    <section class="gm-page" id="page-scan" aria-label="Scan and Classify">
+      <div class="gm-hero-banner" style="min-height:112px;padding:1.05rem 1.4rem;margin-bottom:1.1rem;background-image:url('assets/ui/eco_city_globe.jpg')">
+        <div class="gm-hero-inner" style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap">
+          <div style="display:flex;align-items:center;gap:.9rem">
+            <div style="width:46px;height:46px;border-radius:14px;background:rgba(34,229,104,0.18);border:1px solid var(--gm-border-neon);display:flex;align-items:center;justify-content:center;font-size:1.5rem">📷</div>
+            <div>
+              <h2 style="font-family:var(--font-head);font-size:1.45rem;font-weight:800;color:#ffffff">Scan &amp; Classify</h2>
+              <p style="font-size:.82rem;color:#cbe5d4">Upload or capture an object to discover its material composition &amp; environmental impact!</p>
+            </div>
+          </div>
+          <div class="gm-scan-mode-bar" role="tablist" style="margin-bottom:0">
+            <button type="button" class="gm-mode-pill tab active" data-tab="up" onclick="switchTab('up')">📂 Upload Image</button>
+            <button type="button" class="gm-mode-pill tab" data-tab="live" onclick="switchTab('live')">📡 Live Scan</button>
+            <button type="button" class="gm-mode-pill tab" data-tab="snap" onclick="switchTab('snap')">📸 Capture Photo</button>
+          </div>
+        </div>
       </div>
-    </div>
-    
-    <div class="sql-presets">
-      <span style="font-size:.7rem;font-weight:700;color:var(--ink-soft);text-transform:uppercase;margin-right:.2rem">Quick Queries:</span>
-      <button class="sql-preset-btn" onclick="loadSqlPreset('stream_agg')">📊 Stream Aggregation (GROUP BY)</button>
-      <button class="sql-preset-btn" onclick="loadSqlPreset('carbon_audit')">🌍 Carbon &amp; Mass Mitigation</button>
-      <button class="sql-preset-btn" onclick="loadSqlPreset('contamination')">⚠️ Contamination Audit</button>
-      <button class="sql-preset-btn" onclick="loadSqlPreset('outliers')">🎯 Model Confidence Outliers</button>
-    </div>
 
-    <div class="sql-editor-wrap">
-      <textarea id="sqlInput" class="sql-textarea" spellcheck="false" placeholder="Write standard SQL query over 'telemetry' table...">SELECT material, COUNT(*) AS total_scans, ROUND(SUM(weight_kg), 3) AS total_kg, ROUND(SUM(co2_kg), 3) AS avoided_co2 FROM telemetry GROUP BY material ORDER BY total_scans DESC;</textarea>
-    </div>
+      <div class="gm-grid-scan">
+        <!-- LEFT: INPUT & CAMERA PANELS -->
+        <div class="glass-card">
+          <!-- PANEL: UPLOAD -->
+          <div class="panel active" id="panel-up">
+            <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileIn').click()" ondragover="dzOver(event)" ondragleave="dzLeave(event)" ondrop="dzDrop(event)">
+              <div class="pi">☁️</div>
+              <h3>Upload Image</h3>
+              <p>Drag &amp; drop or click to upload</p>
+              <p style="margin-top:.35rem;font-size:.74rem;opacity:.85">Supports: JPG · PNG · WEBP — up to 10 MB</p>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:center;gap:.75rem;margin:.75rem 0">
+              <button type="button" class="btn-eco-glow" onclick="switchTab('live'); setTimeout(() => { if(typeof liveStart==='function') liveStart(); }, 150);">📷 Open Camera</button>
+              <button type="button" class="btn-eco-ghost" onclick="document.getElementById('fileIn').click()">🖼️ Choose from Gallery</button>
+            </div>
+            <input type="file" id="fileIn" accept="image/*" onchange="upHandle(event)"/>
+            <img id="upPreview" alt="Uploaded object preview"/>
 
-    <div class="sql-actions-bar">
-      <div class="sql-run-group">
-        <button class="btn btn-green btn-sm" onclick="executeStudioSql()">▶ Run Query</button>
-        <button class="btn-sm btn-seed" onclick="loadSampleTelemetry(); executeStudioSql();">✨ Demo Data + Run</button>
+            <div class="btn-row" id="upBtns" style="display:none">
+              <button class="btn btn-green" onclick="upClassify()">🔍 Classify Object</button>
+              <button class="btn btn-outline" onclick="upClear()">✕ Clear</button>
+            </div>
+
+            <div class="quality-banner" id="upQualityBanner" style="display:none;margin-top:.75rem">
+              <div class="qb-icon" id="upQBIcon">⚠️</div>
+              <div class="qb-content">
+                <strong id="upQBTitle">Image Quality Check</strong>
+                <p id="upQBMsg">Image is blurry. Please capture again.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- PANEL: LIVE SCAN -->
+          <div class="panel" id="panel-live">
+            <div class="media-box" id="liveBox">
+              <video id="liveVid" autoplay muted playsinline></video>
+              <canvas id="liveCanvas" style="display:none"></canvas>
+              <div class="live-hud" id="liveHud" style="display:none">
+                <div class="live-hud-dot" id="liveHudDot"></div>
+                <span id="liveHudText">Live AI Detecting…</span>
+              </div>
+              <div class="scan-ov" id="scanOv">
+                <div class="scan-line"></div>
+                <div class="sc-tl"></div><div class="sc-tr"></div>
+                <div class="sc-bl"></div><div class="sc-br"></div>
+              </div>
+              <div class="ph" id="livePH">
+                <div class="pi">📡</div>
+                <p id="livePHTitle">Camera not active</p>
+                <small id="livePHSub">Press &quot;Start Camera&quot; to begin live waste analysis</small>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-green" id="btnLiveStart" onclick="liveStart()">▶ Start Camera</button>
+              <button class="btn btn-dark" id="btnLiveScan" onclick="liveScan()" disabled>🔍 Scan Waste</button>
+              <button class="btn btn-outline" id="btnLiveAuto" onclick="toggleAutoScan()" disabled>⚡ Auto Scan: OFF</button>
+              <button class="btn btn-outline" id="btnLiveFlip" onclick="liveFlipCam()" style="display:none">🔄 Flip Cam</button>
+              <button class="btn btn-outline" id="btnLiveMirror" onclick="toggleLiveMirror()" style="display:none">🪞 Mirrored</button>
+              <button class="btn btn-outline" id="btnLiveStop" onclick="liveStop()" style="display:none">⏹ Stop</button>
+            </div>
+          </div>
+
+          <!-- PANEL: CAPTURE PHOTO -->
+          <div class="panel" id="panel-snap">
+            <div class="media-box" id="snapBox">
+              <video id="snapVid" autoplay muted playsinline></video>
+              <canvas id="snapCanvas" class="snap"></canvas>
+              <div class="flash" id="flashEl"></div>
+              <div class="quality-banner" id="snapQualityBanner" style="display:none">
+                <div class="qb-icon" id="snapQBIcon">⚠️</div>
+                <div class="qb-content">
+                  <strong id="snapQBTitle">Image Quality Check</strong>
+                  <p id="snapQBMsg">Image is blurry. Please capture again.</p>
+                </div>
+                <button class="btn-sm btn-seed" onclick="snapRetake()" style="flex-shrink:0">🔄 Retake</button>
+              </div>
+              <div class="ph" id="snapPH">
+                <div class="pi">📸</div>
+                <p>Camera not active</p>
+                <small>Press &quot;Start Camera&quot; to capture a photo</small>
+              </div>
+            </div>
+            <p class="cam-guide-tip">💡 Center one waste item at a time in clear lighting for best accuracy.</p>
+            <div class="btn-row">
+              <button class="btn btn-green" id="btnSnapStart" onclick="snapStart()">▶ Start Camera</button>
+              <button class="btn btn-dark" id="btnSnapCapture" onclick="snapCapture()" disabled>📸 Capture Photo</button>
+              <button class="btn btn-outline" id="btnSnapRetake" onclick="snapRetake()" style="display:none">🔄 Retake</button>
+              <button class="btn btn-outline" id="btnSnapDownload" onclick="downloadCapturedPhoto()" style="display:none">💾 Save Photo</button>
+              <button class="btn btn-outline" id="btnSnapFlip" onclick="snapFlipCam()" style="display:none">🔄 Flip Cam</button>
+              <button class="btn btn-outline" id="btnSnapMirror" onclick="toggleSnapMirror()" style="display:none">🪞 Mirrored</button>
+              <button class="btn btn-outline" id="btnSnapStop" onclick="snapStop()" style="display:none">⏹ Stop</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: LIVE CLASSIFICATION RESULT & RESEARCH STAGE -->
+        <div class="glass-card" id="scanResultCardStage">
+          <div class="glass-card-head">
+            <div class="glass-card-title">✅ Classification Result</div>
+            <button type="button" class="btn-eco-ghost" id="btnOpenLatestReport" style="padding:.34rem .75rem;font-size:.75rem;display:none" onclick="openLatestClassifiedReport()">📋 Full Report →</button>
+          </div>
+
+          <div class="loader" id="loaderUp"><div class="spin-ring"></div><p>Analysing image with Vision AI…</p></div>
+          <div class="loader" id="loaderLive"><div class="spin-ring"></div><p>Analysing live frame…</p></div>
+          <div class="loader" id="loaderSnap"><div class="spin-ring"></div><p>Analysing captured photo…</p></div>
+
+          <div id="scanIdleHint" style="text-align:center;padding:2.6rem 1.2rem;color:var(--ink-soft)">
+            <div style="font-size:2.6rem;margin-bottom:.6rem">🌿</div>
+            <h4 style="font-family:var(--font-head);color:var(--ink);margin-bottom:.35rem">Ready for Waste Intelligence</h4>
+            <p style="font-size:.82rem;line-height:1.55">Upload an image or capture a live camera frame on the left. Real-world object identification, material breakdown, disposal advice, and external references will appear here.</p>
+          </div>
+
+          <div class="result" id="resUp"></div>
+          <div class="research-wrap" id="researchWrapUp"></div>
+
+          <div class="result" id="resLive"></div>
+          <div class="research-wrap" id="researchWrapLive"></div>
+
+          <div class="result" id="resSnap"></div>
+          <div class="research-wrap" id="researchWrapSnap"></div>
+        </div>
       </div>
-      <div class="sql-status ok" id="sqlStatus">Ready to execute SQL query</div>
-    </div>
 
-    <div class="sql-results-wrap" id="sqlResultsWrap">
-      <table class="sql-table" id="sqlTable">
-        <thead>
-          <tr id="sqlTableHead">
-            <th>material</th><th>total_scans</th><th>total_kg</th><th>avoided_co2</th>
-          </tr>
-        </thead>
-        <tbody id="sqlTableBody">
-          <tr><td colspan="4" style="text-align:center;padding:1rem;color:var(--ink-soft)">Click &quot;▶ Run Query&quot; to execute SQL against the telemetry database.</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</div>
+      <!-- SCAN & CLASSIFY BOTTOM ROW -->
+      <div class="gm-grid-3">
+        <div class="glass-card">
+          <div class="glass-card-head">
+            <div class="glass-card-title">📊 Quick Stats</div>
+            <button type="button" class="gm-link-btn" onclick="navigatePage('analytics')">View Analytics →</button>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem;text-align:center">
+            <div><div style="font-family:var(--font-head);font-weight:800;font-size:1.1rem;color:var(--gm-neon)" id="scanQuickTotal">0</div><div style="font-size:.66rem;color:var(--ink-soft)">Scans</div></div>
+            <div><div style="font-family:var(--font-head);font-weight:800;font-size:1.1rem;color:var(--ink)" id="scanQuickCo2">0 kg</div><div style="font-size:.66rem;color:var(--ink-soft)">CO₂ Reduced</div></div>
+            <div><div style="font-family:var(--font-head);font-weight:800;font-size:1.1rem;color:var(--ink)" id="scanQuickTrees">0.0</div><div style="font-size:.66rem;color:var(--ink-soft)">Trees Eq.</div></div>
+            <div><div style="font-family:var(--font-head);font-weight:800;font-size:1.1rem;color:var(--gm-lime)" id="scanQuickRate">0%</div><div style="font-size:.66rem;color:var(--ink-soft)">Diversion</div></div>
+          </div>
+        </div>
 
-<!-- ======================================================
-     SCAN HISTORY & DATASET EXPORT ENGINE
-====================================================== -->
-<div class="history-section">
-  <div class="history-head">
-    <div style="display:flex;align-items:center;gap:.6rem;flex-wrap:wrap">
-      <h2>📋 Telemetry &amp; Scan Dataset</h2>
-      <span class="dataset-badge" id="recordCountBadge">0 records</span>
-    </div>
-    <div class="history-actions">
-      <button class="btn-sm btn-seed" onclick="loadSampleTelemetry()" title="Load pre-calibrated sample telemetry dataset">✨ Load Demo Data</button>
-      <button class="btn-sm" style="background:none;border-color:var(--border)" onclick="clearDemoData()" title="Clear only demo records while preserving real user scans">🧹 Clear Demo Data</button>
-      <button class="btn-sm btn-export" onclick="exportHistoryCSV()" title="Export clean tabular dataset in CSV format">📥 Export CSV</button>
-      <button class="btn-sm" onclick="clearHistory()" title="Clear all telemetry records">Clear All</button>
-    </div>
-  </div>
+        <div class="glass-card" id="scanBottomEcoTip"></div>
 
-  <!-- Feature 1: Explicit 3-Way Source Slicing & Search Toolbar -->
-  <div class="history-filter-bar">
-    <div class="history-filter-pills" id="historyFilterPills">
-      <button class="h-filter-btn active" data-scope="all" onclick="setHistoryScope('all')">
-        <span>🌐 All Records (Real + Demo)</span>
-        <span class="h-filter-count" id="countAll">0</span>
-      </button>
-      <button class="h-filter-btn" data-scope="real_only" onclick="setHistoryScope('real_only')">
-        <span>📸 Live User Scans Only</span>
-        <span class="h-filter-count" id="countReal">0</span>
-      </button>
-      <button class="h-filter-btn" data-scope="demo_only" onclick="setHistoryScope('demo_only')">
-        <span>✨ Demo Data Only</span>
-        <span class="h-filter-count" id="countDemo">0</span>
-      </button>
-    </div>
-    <div class="history-source-legend">
-      <span class="legend-item"><span class="h-source-tag real">REAL SCAN</span> Live user capture</span>
-      <span class="legend-item"><span class="h-source-tag demo">DEMO DATA</span> Pre-calibrated sample</span>
-    </div>
-  </div>
+        <div class="glass-card" style="background:linear-gradient(115deg, rgba(6,24,13,0.92), rgba(6,24,13,0.5)), url('assets/ui/eco_forest_mist.jpg') center/cover no-repeat">
+          <div style="font-family:var(--font-head);font-size:1.1rem;font-weight:800;color:#ffffff">Small Actions…</div>
+          <div style="font-family:var(--font-head);font-size:1.1rem;font-weight:800;color:var(--gm-neon);margin-bottom:.35rem">Big Change! 🌱</div>
+          <p style="font-size:.76rem;color:#cbe5d4">Capture one object clearly at a time for reliable material identification.</p>
+        </div>
+      </div>
+    </section>
 
-  <div class="history-search-row">
-    <div class="history-search-wrap">
-      <input type="search" id="historySearchInput" class="history-search-input" placeholder="🔍 Search by Record ID (e.g. GM-1001), object name, category, material, or date (YYYY-MM-DD)…" oninput="setHistorySearch(this.value)"/>
-      <button type="button" class="history-search-clear" id="historySearchClearBtn" onclick="clearHistorySearch()" title="Clear search" style="display:none">✕</button>
-    </div>
-  </div>
+    <!-- ======================================================
+         PAGE 3: ANALYTICS
+    ====================================================== -->
+    <section class="gm-page" id="page-analytics" aria-label="Analytics Dashboard">
+      <div class="gm-hero-banner" style="min-height:110px;padding:1.05rem 1.4rem;margin-bottom:1rem;background-image:url('assets/ui/eco_city_globe.jpg')">
+        <div class="gm-hero-inner" style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap">
+          <div>
+            <h2 style="font-family:var(--font-head);font-size:1.55rem;font-weight:800;color:#ffffff">📊 Analytics</h2>
+            <p style="font-size:.82rem;color:#cbe5d4">Track your environmental impact and waste stream metrics from actual stored scans.</p>
+          </div>
+          <div style="display:flex;gap:.4rem;flex-wrap:wrap;align-items:center" id="anRangePills">
+            <button type="button" class="gm-mode-pill" data-range="1m" onclick="setAnalyticsDateRange('1m')">This Month</button>
+            <button type="button" class="gm-mode-pill" data-range="3m" onclick="setAnalyticsDateRange('3m')">3 Months</button>
+            <button type="button" class="gm-mode-pill" data-range="6m" onclick="setAnalyticsDateRange('6m')">6 Months</button>
+            <button type="button" class="gm-mode-pill" data-range="1y" onclick="setAnalyticsDateRange('1y')">1 Year</button>
+            <button type="button" class="gm-mode-pill active" data-range="all" onclick="setAnalyticsDateRange('all')">All Time</button>
+            <button type="button" class="btn-sm btn-seed" onclick="loadSampleTelemetry()">✨ Load Demo Data</button>
+            <button type="button" class="btn-sm btn-export" onclick="exportHistoryCSV()">📥 Export CSV</button>
+          </div>
+        </div>
+      </div>
 
-  <div class="history-empty" id="histEmpty">
-    <p>No scans yet — scan an item or click <strong>✨ Load Demo Data</strong> to populate sample telemetry for export!</p>
-  </div>
-  <div class="history-list" id="histList"></div>
-  <div class="history-pagination" id="historyPagination" style="display:none"></div>
-</div>
+      <div id="panel-analytics" style="display:block">
+        <div class="filter-toolbar" id="filterToolbar">
+          <div class="filter-group">
+            <label class="filter-lbl" for="filterMaterial">🏷️ Stream Slicer:</label>
+            <select id="filterMaterial" class="filter-select" onchange="applyDataFilters()">
+              <option value="all">All Material Streams</option>
+              <option value="bio_only">♻️ Biodegradable Only</option>
+              <option value="non_only">🗑 Non-Biodegradable Only</option>
+              <option value="Plastic">Synthetic Polymers (Plastic)</option>
+              <option value="Organic">Organic Food &amp; Scraps</option>
+              <option value="Metal">Metals &amp; Aluminum</option>
+              <option value="Paper">Cellulose &amp; Paper</option>
+              <option value="Glass">Silica Glass</option>
+              <option value="EWaste">⚡ Electronic E-Waste</option>
+              <option value="Hazardous">⚠️ Hazardous &amp; Chemical</option>
+            </select>
+          </div>
 
-<!-- ======================================================
-     FOOTER
-====================================================== -->
-<footer>
-  <p>Built with ❤️ &amp; <strong>Gemini Multimodal Vision + TensorFlow.js &amp; SQLite</strong> — <strong>v3.4.3</strong> (<a href="javascript:window.location.reload(true);" style="color:var(--bio);text-decoration:underline;">Refresh Build</a>)</p>
-</footer>
+          <div class="filter-group">
+            <label class="filter-lbl" for="filterScope">📂 Dataset Source:</label>
+            <select id="filterScope" class="filter-select" onchange="applyDataFilters()">
+              <option value="all">All Records (Real + Demo)</option>
+              <option value="real_only">📸 Live User Scans Only</option>
+              <option value="demo_only">✨ Demo Data Only</option>
+            </select>
+          </div>
 
+          <div class="filter-group">
+            <div class="filter-lbl-row">
+              <label class="filter-lbl" for="filterConfidence">🎯 Confidence Filter:</label>
+              <span class="filter-val" id="filterConfVal">&ge; 0%</span>
+            </div>
+            <input type="range" id="filterConfidence" class="filter-slider" min="0" max="95" step="5" value="0" oninput="updateConfSlider(this.value)" onchange="applyDataFilters()"/>
+          </div>
+
+          <div class="filter-group filter-status-group">
+            <div class="filter-readout" id="filterReadout">Active Filter: All Records</div>
+            <button class="btn-sm btn-filter-reset" onclick="resetDataFilters()" title="Reset all slicers and filters">✕ Reset Filters</button>
+          </div>
+        </div>
+
+        <div class="analytics-kpi-strip" id="analyticsKpiStrip">
+          <div class="akpi-card">
+            <div class="akpi-val" id="akpiTotal">0</div>
+            <div class="akpi-lbl">Total Scanned</div>
+          </div>
+          <div class="akpi-card">
+            <div class="akpi-val" id="akpiRealDemo">0 / 0</div>
+            <div class="akpi-lbl">Real / Demo</div>
+          </div>
+          <div class="akpi-card">
+            <div class="akpi-val" id="akpiAvgConf">N/A</div>
+            <div class="akpi-lbl">Avg AI Conf</div>
+          </div>
+          <div class="akpi-card">
+            <div class="akpi-val" id="akpiMixed">0</div>
+            <div class="akpi-lbl">Mixed-Material</div>
+          </div>
+          <div class="akpi-card">
+            <div class="akpi-val" id="akpiMetal">0</div>
+            <div class="akpi-lbl">Metal Detections</div>
+          </div>
+        </div>
+
+        <div class="insights-card" id="executiveInsightsCard" style="display:none">
+          <div class="insights-head">
+            <div class="insights-title"><span>💡 Key Insights &amp; Prescriptive Takeaways</span></div>
+            <span class="insights-badge" id="insightsSliceBadge">Real-time Synthesis</span>
+          </div>
+          <div class="insights-grid" id="insightsGrid"></div>
+        </div>
+
+        <div id="analyticsEmpty" class="analytics-empty" style="display:none">
+          <div style="font-size:2.4rem;margin-bottom:.4rem">📈</div>
+          <h4>No Telemetry Records Yet</h4>
+          <p>Perform live camera or photo scans, or click &quot;Load Demo Data&quot; to visualize streams and model calibration!</p>
+          <button class="btn btn-green btn-sm" onclick="loadSampleTelemetry()" style="margin-top:.8rem">✨ Populate Demo Dataset</button>
+        </div>
+
+        <div id="analyticsGrid" class="analytics-grid">
+          <div class="chart-card">
+            <div class="chart-title"><span>🔍 Most Frequently Detected Objects</span><span class="chart-badge">Top Items</span></div>
+            <div class="chart-box"><canvas id="chartObjects"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title"><span>🧪 Material Distribution</span><span class="chart-badge">Composition %</span></div>
+            <div class="chart-box"><canvas id="chartMaterial"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title"><span>♻️ Scan Statistics (Bio vs Non-Bio)</span><span class="chart-badge">Distribution</span></div>
+            <div class="chart-box"><canvas id="chartDiversion"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title"><span>🧴 Plastic Resin Categories</span><span class="chart-badge">PET / HDPE / PP</span></div>
+            <div class="chart-box"><canvas id="chartPlastic"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">
+              <span>📅 Activity Overview (Scan Trends)</span>
+              <div class="trend-toggle-group">
+                <button type="button" class="trend-toggle-btn active" id="btnTrendDaily" onclick="setTrendGranularity('daily')">Daily</button>
+                <button type="button" class="trend-toggle-btn" id="btnTrendMonthly" onclick="setTrendGranularity('monthly')">Monthly</button>
+              </div>
+            </div>
+            <div class="chart-box"><canvas id="chartTrends"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title"><span>🌍 Cumulative CO₂e Avoided (Est.)</span><span class="chart-badge">Timeline (kg)</span></div>
+            <div class="chart-box"><canvas id="chartCarbon"></canvas></div>
+          </div>
+        </div>
+
+        <div class="sql-studio-card" id="sqlStudioCard">
+          <div class="sql-studio-head">
+            <div class="sql-studio-title"><span>⚡ In-Browser SQL Analytics Studio &amp; Telemetry Sandbox</span></div>
+            <div style="display:flex;gap:.4rem">
+              <button class="btn-sm btn-export" onclick="exportJupyterNotebook()">📓 Export Python Notebook (.ipynb)</button>
+            </div>
+          </div>
+          <div class="sql-presets">
+            <span style="font-size:.7rem;font-weight:700;color:var(--ink-soft);text-transform:uppercase;margin-right:.2rem">Quick Queries:</span>
+            <button class="sql-preset-btn" onclick="loadSqlPreset('stream_agg')">📊 Stream Aggregation</button>
+            <button class="sql-preset-btn" onclick="loadSqlPreset('carbon_audit')">🌍 Carbon &amp; Mass</button>
+            <button class="sql-preset-btn" onclick="loadSqlPreset('contamination')">⚠️ Contamination Audit</button>
+            <button class="sql-preset-btn" onclick="loadSqlPreset('outliers')">🎯 Confidence Outliers</button>
+          </div>
+          <div class="sql-editor-wrap">
+            <textarea id="sqlInput" class="sql-textarea" spellcheck="false">SELECT material, COUNT(*) AS total_scans, ROUND(SUM(weight_kg), 3) AS total_kg, ROUND(SUM(co2_kg), 3) AS avoided_co2 FROM telemetry GROUP BY material ORDER BY total_scans DESC;</textarea>
+          </div>
+          <div class="sql-actions-bar">
+            <div class="sql-run-group">
+              <button class="btn btn-green btn-sm" onclick="executeStudioSql()">▶ Run Query</button>
+              <button class="btn-sm btn-seed" onclick="loadSampleTelemetry(); executeStudioSql();">✨ Demo Data + Run</button>
+            </div>
+            <div class="sql-status ok" id="sqlStatus">Ready to execute SQL query</div>
+          </div>
+          <div class="sql-results-wrap" id="sqlResultsWrap">
+            <table class="sql-table" id="sqlTable">
+              <thead><tr id="sqlTableHead"><th>material</th><th>total_scans</th><th>total_kg</th><th>avoided_co2</th></tr></thead>
+              <tbody id="sqlTableBody"><tr><td colspan="4" style="text-align:center;padding:1rem;color:var(--ink-soft)">Click &quot;▶ Run Query&quot; to execute SQL.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================
+         PAGE 4: ECO TIPS & CHALLENGES HUB
+    ====================================================== -->
+    <section class="gm-page" id="page-ecotips" aria-label="Eco Tips">
+      <div class="gm-hero-banner" style="min-height:130px;padding:1.2rem 1.5rem;margin-bottom:1.1rem;background-image:url('assets/ui/eco_city_globe.jpg')">
+        <div class="gm-hero-inner" style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap">
+          <div style="display:flex;align-items:center;gap:.9rem">
+            <div style="width:48px;height:48px;border-radius:14px;background:rgba(34,229,104,0.18);border:1px solid var(--gm-border-neon);display:flex;align-items:center;justify-content:center;font-size:1.55rem">💡</div>
+            <div>
+              <h2 style="font-family:var(--font-head);font-size:1.6rem;font-weight:800;color:#ffffff">Eco Tips</h2>
+              <p style="font-size:.85rem;color:#d1fae5">Small changes. Big impact. Build sustainable daily habits 🌱</p>
+            </div>
+          </div>
+          <div style="font-family:var(--font-head);font-size:.98rem;font-weight:800;color:#84f54c;text-align:right">Go Green<br/>Live Clean 🌿</div>
+        </div>
+      </div>
+
+      <div class="gm-grid-2">
+        <div class="glass-card" id="ecoChallengeCard">
+          <div class="glass-card-head">
+            <div class="glass-card-title">🏆 Daily Green Challenge</div>
+            <span class="gm-pill-tag bio" id="ecoChallengeDate">Today</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap">
+            <div style="display:flex;align-items:center;gap:.95rem;flex:1;min-width:210px">
+              <div id="ecoChallengeRing" style="width:82px;height:82px;border-radius:50%;border:5px solid var(--gm-neon);display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(34,229,104,0.1);flex-shrink:0;box-shadow:0 0 18px rgba(34,229,104,0.24)">
+                <div style="font-family:var(--font-head);font-weight:800;font-size:1.05rem;color:var(--ink)" id="ecoDailyCountTxt">0 / 1</div>
+                <div style="font-size:.66rem;color:var(--ink-soft)">Done</div>
+              </div>
+              <div>
+                <h4 style="font-family:var(--font-head);font-size:1rem;font-weight:800;color:var(--ink);margin-bottom:.25rem" id="ecoDailyTitle">Avoid Single-Use Plastic Today!</h4>
+                <p style="font-size:.78rem;color:var(--ink-soft);line-height:1.45;margin-bottom:.7rem" id="ecoDailyDesc">Choose reusable bottles, bags, and food containers whenever possible.</p>
+                <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+                  <button type="button" class="btn-eco-glow" id="btnEcoMarkDone" onclick="toggleDailyEcoChallenge()" style="padding:.48rem .95rem;font-size:.78rem">✓ Mark as Done</button>
+                  <button type="button" class="btn-eco-ghost" onclick="cycleDailyChallengePrompt()" style="padding:.48rem .8rem;font-size:.76rem">↻ Next Challenge</button>
+                </div>
+              </div>
+            </div>
+            <div style="text-align:center;padding:.75rem 1rem;border-radius:14px;background:rgba(255,255,255,0.03);border:1px solid var(--border);min-width:110px">
+              <div style="font-size:.72rem;color:var(--ink-soft);margin-bottom:.2rem">Your Streak</div>
+              <div style="font-family:var(--font-head);font-size:1.6rem;font-weight:800;color:var(--gm-lime)">🔥 <span id="ecoStreakCount">0</span></div>
+              <div style="font-size:.72rem;color:var(--ink-soft)">Days</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <div class="glass-card-head">
+            <div class="glass-card-title">🌱 Quick Eco Tips &amp; Pro Guides</div>
+          </div>
+          <div class="gm-pro-tips-grid">
+            <div class="gm-protip-tile"><div class="gm-protip-art">🛍️</div><div class="gm-protip-body"><h4>Use Reusable Bags</h4><p>Say no to single-use carry bags.</p></div></div>
+            <div class="gm-protip-tile"><div class="gm-protip-art">♻️</div><div class="gm-protip-body"><h4>Segregate Waste</h4><p>Separate organic, dry &amp; e-waste.</p></div></div>
+            <div class="gm-protip-tile"><div class="gm-protip-art">💧</div><div class="gm-protip-body"><h4>Save Water</h4><p>Turn off taps when not in use.</p></div></div>
+            <div class="gm-protip-tile"><div class="gm-protip-art">💡</div><div class="gm-protip-body"><h4>Save Energy</h4><p>Switch to LED &amp; unplug chargers.</p></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="gm-grid-3">
+        <div class="glass-card">
+          <div class="glass-card-head">
+            <div class="glass-card-title">⚖️ Sustainable Choices</div>
+            <button type="button" class="gm-link-btn" onclick="cycleSustainablePair()">Next Swap →</button>
+          </div>
+          <div id="ecoSwapBox" style="display:grid;grid-template-columns:1fr auto 1fr;gap:.55rem;align-items:center;text-align:center"></div>
+        </div>
+
+        <div class="glass-card">
+          <div class="glass-card-head">
+            <div class="glass-card-title">📖 Sustainability Guide</div>
+          </div>
+          <div id="ecoAccordionList"></div>
+        </div>
+
+        <div class="glass-card" style="display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(155deg, rgba(8,36,18,0.88), rgba(4,16,9,0.92)), url('assets/ui/eco_forest_mist.jpg') center/cover no-repeat">
+          <div class="glass-card-head">
+            <div class="glass-card-title">📊 Your Eco Progress</div>
+            <button type="button" class="gm-link-btn" onclick="navigatePage('impact')">View Details →</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:1rem">
+            <div style="width:86px;height:86px;border-radius:50%;border:6px solid var(--gm-neon);display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(34,229,104,0.12);flex-shrink:0">
+              <strong style="font-family:var(--font-head);font-size:1.15rem;color:var(--ink)" id="ecoProgressPct">0%</strong>
+              <span style="font-size:.64rem;color:var(--ink-soft)">Eco Goal</span>
+            </div>
+            <div style="font-size:.78rem;display:flex;flex-direction:column;gap:.35rem">
+              <div>🌿 <strong id="ecoProgCo2">0.00 kg</strong> CO₂ Reduced (Est.)</div>
+              <div>♻️ <strong id="ecoProgScans">0</strong> Items Classified</div>
+              <div>⭐ <strong id="ecoProgDone">0</strong> Challenges Completed</div>
+            </div>
+          </div>
+          <div style="margin-top:.85rem;padding:.55rem .75rem;border-radius:10px;background:rgba(0,0,0,0.32);border:1px solid var(--border);font-size:.76rem;color:#d1fae5">
+            &ldquo;Go <em>Green</em> today, for a better tomorrow.&rdquo;
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================
+         PAGE 5: MY IMPACT
+    ====================================================== -->
+    <section class="gm-page" id="page-impact" aria-label="My Environmental Impact">
+      <div class="gm-hero-banner" style="min-height:220px;margin-bottom:1.15rem;background-image:url('assets/ui/eco_city_globe.jpg')">
+        <div class="gm-hero-inner" style="display:grid;grid-template-columns:1.15fr 1fr;gap:1.25rem;align-items:center">
+          <div>
+            <div style="display:flex;align-items:center;gap:.65rem;margin-bottom:.65rem">
+              <span style="width:38px;height:38px;border-radius:50%;background:rgba(34,229,104,0.2);border:1px solid var(--gm-neon);display:flex;align-items:center;justify-content:center;font-size:1.1rem">✓</span>
+              <div>
+                <h2 style="font-family:var(--font-head);font-size:1.55rem;font-weight:800;color:#ffffff">Your Environmental Impact</h2>
+                <p style="font-size:.82rem;color:#cbe5d4">Calculated strictly from your actual stored scan records (EPA WARM modeled estimates labeled clearly).</p>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr auto;gap:1rem;align-items:center;background:rgba(4,16,9,0.75);border:1px solid var(--gm-border-neon);border-radius:16px;padding:1rem 1.15rem">
+              <div style="display:flex;flex-direction:column;gap:.55rem">
+                <div><div style="font-family:var(--font-head);font-size:1.35rem;font-weight:800;color:var(--gm-neon)" id="impCo2">0.00 kg</div><div style="font-size:.7rem;color:#a7cbb4">Estimated CO₂e Reduced</div></div>
+                <div><div style="font-family:var(--font-head);font-size:1.2rem;font-weight:800;color:#ffffff" id="impWeight">0.00 kg</div><div style="font-size:.7rem;color:#a7cbb4">Estimated Mass Diverted</div></div>
+                <div><div style="font-family:var(--font-head);font-size:1.2rem;font-weight:800;color:#ffffff" id="impTotal">0</div><div style="font-size:.7rem;color:#a7cbb4">Total Objects Scanned</div></div>
+              </div>
+              <div style="text-align:center">
+                <div style="width:94px;height:94px;border-radius:50%;border:6px solid var(--gm-neon);box-shadow:0 0 24px rgba(34,229,104,0.35);display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(34,229,104,0.12);margin:0 auto .35rem">
+                  <span style="font-size:1rem">🌿</span>
+                  <strong style="font-family:var(--font-head);font-size:1.15rem;color:#ffffff" id="impRankPct">0%</strong>
+                </div>
+                <div style="font-weight:800;font-size:.82rem;color:#84f54c" id="impRankTitle">Seedling</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="text-align:right;display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;height:100%">
+            <div style="font-family:var(--font-head);font-size:1.2rem;font-weight:800;color:#d1fae5">Together for<br/><span style="color:#4ade80">a Greener Tomorrow</span></div>
+            <button type="button" class="btn-eco-glow" onclick="navigatePage('scan', 'up')" style="margin-top:1.5rem">🌿 Scan More Waste →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="gm-grid-3">
+        <div class="glass-card"><div style="font-size:.74rem;color:var(--ink-soft)">♻️ Biodegradable Items</div><div style="font-family:var(--font-head);font-size:1.65rem;font-weight:800;color:var(--gm-neon);margin-top:.25rem" id="impBioCount">0</div></div>
+        <div class="glass-card"><div style="font-size:.74rem;color:var(--ink-soft)">🗑️ Non-Biodegradable Items</div><div style="font-family:var(--font-head);font-size:1.65rem;font-weight:800;color:var(--non-mid);margin-top:.25rem" id="impNonCount">0</div></div>
+        <div class="glass-card"><div style="font-size:.74rem;color:var(--ink-soft)">🔁 Recyclable / Compostable</div><div style="font-family:var(--font-head);font-size:1.65rem;font-weight:800;color:var(--gm-cyan);margin-top:.25rem" id="impRecycCount">0</div></div>
+      </div>
+
+      <div class="gm-grid-2">
+        <div class="glass-card">
+          <div class="glass-card-head">
+            <div class="glass-card-title">🏅 Achievements &amp; Milestones</div>
+            <span style="font-size:.72rem;color:var(--ink-soft)">Unlocked from real activity</span>
+          </div>
+          <div id="impBadgesGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.65rem"></div>
+        </div>
+
+        <div class="glass-card">
+          <div class="glass-card-head">
+            <div class="glass-card-title">📈 Contribution Over Time</div>
+            <span style="font-size:.72rem;color:var(--ink-soft)">Estimated CO₂e (kg)</span>
+          </div>
+          <div style="position:relative;height:210px"><canvas id="chartImpactTimeline"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================
+         PAGE 6: SETTINGS + CRITICAL SCAN DATASET HISTORY
+    ====================================================== -->
+    <section class="gm-page" id="page-settings" aria-label="Settings and Scan Dataset">
+      <div class="gm-hero-banner" style="min-height:105px;padding:1rem 1.4rem;margin-bottom:1rem;background-image:url('assets/ui/eco_city_globe.jpg')">
+        <div class="gm-hero-inner" style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap">
+          <div style="display:flex;align-items:center;gap:.85rem">
+            <div style="width:44px;height:44px;border-radius:13px;background:rgba(34,229,104,0.18);border:1px solid var(--gm-border-neon);display:flex;align-items:center;justify-content:center;font-size:1.45rem">⚙️</div>
+            <div>
+              <h2 style="font-family:var(--font-head);font-size:1.5rem;font-weight:800;color:#ffffff">Settings &amp; Control Center</h2>
+              <p style="font-size:.82rem;color:#cbe5d4">Manage profile, AI preferences, storage, and complete historical scan dataset.</p>
+            </div>
+          </div>
+          <span style="font-family:var(--font-head);font-weight:800;color:#4ade80;font-size:.95rem">GreenMind Control Hub</span>
+        </div>
+      </div>
+
+      <!-- TOP 3 CONTROL CARDS -->
+      <div class="gm-grid-settings-top">
+        <!-- 1. PROFILE INFORMATION -->
+        <div class="glass-card">
+          <div class="glass-card-head">
+            <div class="glass-card-title">👤 Profile Information</div>
+            <button type="button" class="btn-eco-ghost" style="padding:.3rem .68rem;font-size:.73rem" onclick="toggleEditProfileForm()">✏️ Edit Profile</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:.9rem">
+            <div id="setProfAvatar" style="width:68px;height:68px;border-radius:50%;border:2px solid var(--gm-neon);box-shadow:0 0 18px rgba(34,229,104,0.3);display:flex;align-items:center;justify-content:center;font-size:1.65rem;background:var(--bio-light);color:var(--gm-neon);overflow:hidden;flex-shrink:0">👤</div>
+            <div style="min-width:0">
+              <div style="font-family:var(--font-head);font-size:1.05rem;font-weight:800;color:var(--ink)" id="setProfName">Eco Analyst</div>
+              <div style="font-size:.76rem;color:var(--ink-soft);word-break:break-all" id="setProfEmail">analyst@greenmind.eco</div>
+              <div style="font-size:.74rem;color:var(--gm-neon);margin-top:.2rem" id="setProfLocation">📍 Location not set</div>
+              <div style="font-size:.72rem;color:var(--ink-mid);margin-top:.15rem;font-style:italic" id="setProfBio">Think Green. Live Clean. 🌱</div>
+            </div>
+          </div>
+
+          <div id="editProfileDrawer" style="display:none;margin-top:.85rem;padding-top:.75rem;border-top:1px solid var(--border)">
+            <div style="display:flex;flex-direction:column;gap:.5rem">
+              <input type="text" id="editProfNameIn" class="gm-input" placeholder="Full Name" maxlength="80"/>
+              <input type="text" id="editProfLocIn" class="gm-input" placeholder="City / Location (optional)" maxlength="120"/>
+              <input type="text" id="editProfBioIn" class="gm-input" placeholder="Eco motto or bio (optional)" maxlength="200"/>
+              <div style="display:flex;gap:.5rem">
+                <button type="button" class="btn-eco-glow" style="padding:.42rem .9rem;font-size:.76rem" onclick="saveProfileSettings()">Save Changes</button>
+                <button type="button" class="btn-eco-ghost" style="padding:.42rem .75rem;font-size:.76rem" onclick="toggleEditProfileForm(false)">Cancel</button>
+              </div>
+              <div id="editProfMsg" style="font-size:.74rem;color:var(--gm-neon);display:none"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. TELEMETRY WIDGET -->
+        <div class="glass-card">
+          <div class="glass-card-head">
+            <div class="glass-card-title">📊 Telemetry</div>
+            <div style="display:flex;align-items:center;gap:.45rem">
+              <select id="setTelScope" class="gm-select" style="padding:.22rem .5rem;font-size:.72rem" onchange="renderSettingsTelemetry()">
+                <option value="all">All Records</option>
+                <option value="real_only">Real Scans</option>
+                <option value="demo_only">Demo Data</option>
+              </select>
+              <span style="font-size:.72rem;color:var(--gm-neon);font-weight:700">● Live</span>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem;margin-bottom:.65rem;text-align:center">
+            <div style="padding:.45rem .3rem;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(34,229,104,0.14)">
+              <div style="font-family:var(--font-head);font-weight:800;font-size:.95rem;color:var(--gm-neon)" id="setTelCo2">0 kg</div>
+              <div style="font-size:.63rem;color:var(--ink-soft)">CO₂ Reduced</div>
+            </div>
+            <div style="padding:.45rem .3rem;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(34,229,104,0.14)">
+              <div style="font-family:var(--font-head);font-weight:800;font-size:.95rem;color:var(--ink)" id="setTelWeight">0 kg</div>
+              <div style="font-size:.63rem;color:var(--ink-soft)">Diverted</div>
+            </div>
+            <div style="padding:.45rem .3rem;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(34,229,104,0.14)">
+              <div style="font-family:var(--font-head);font-weight:800;font-size:.95rem;color:var(--ink)" id="setTelScans">0</div>
+              <div style="font-size:.63rem;color:var(--ink-soft)">Scans</div>
+            </div>
+            <div style="padding:.45rem .3rem;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(34,229,104,0.14)">
+              <div style="font-family:var(--font-head);font-weight:800;font-size:.95rem;color:var(--gm-lime)" id="setTelConf">N/A</div>
+              <div style="font-size:.63rem;color:var(--ink-soft)">Avg Conf</div>
+            </div>
+          </div>
+          <div style="position:relative;height:96px">
+            <canvas id="settingsTelemetryChart"></canvas>
+          </div>
+        </div>
+
+        <!-- 3. QUICK SETTINGS -->
+        <div class="glass-card">
+          <div class="glass-card-head">
+            <div class="glass-card-title">⚡ Quick Settings</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:.62rem;font-size:.8rem">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:.6rem">
+              <div><div style="font-weight:700">Auto-Scan Preference</div><div style="font-size:.68rem;color:var(--ink-soft)">Start live continuous scan when active</div></div>
+              <label class="gm-switch"><input type="checkbox" id="qsAutoScan" onchange="updatePreferenceSetting('autoScan', this.checked)"/><span class="gm-switch-track"></span></label>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:.6rem">
+              <div><div style="font-weight:700">High Accuracy Mode</div><div style="font-size:.68rem;color:var(--ink-soft)">Higher-resolution frame &amp; strict QA check</div></div>
+              <label class="gm-switch"><input type="checkbox" id="qsHighAccuracy" checked onchange="updatePreferenceSetting('highAccuracy', this.checked)"/><span class="gm-switch-track"></span></label>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:.6rem">
+              <div><div style="font-weight:700">Dark Mode</div><div style="font-size:.68rem;color:var(--ink-soft)">Dark forest emerald glass theme</div></div>
+              <label class="gm-switch"><input type="checkbox" id="qsDarkMode" checked onchange="setAppTheme(this.checked ? 'dark' : 'light')"/><span class="gm-switch-track"></span></label>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:.6rem">
+              <div><div style="font-weight:700">Eco Notifications</div><div style="font-size:.68rem;color:var(--ink-soft)">Daily eco challenge &amp; scan alerts</div></div>
+              <label class="gm-switch"><input type="checkbox" id="qsEcoNotifications" checked onchange="updatePreferenceSetting('ecoNotifications', this.checked)"/><span class="gm-switch-track"></span></label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DATA & STORAGE + ABOUT GREENMIND -->
+      <div class="gm-grid-2">
+        <div class="glass-card">
+          <div class="glass-card-head">
+            <div class="glass-card-title">💾 Data &amp; Storage</div>
+            <span style="font-size:.72rem;color:var(--ink-soft)" id="setStorageBytes">Calculating…</span>
+          </div>
+          <p style="font-size:.77rem;color:var(--ink-soft);margin-bottom:.75rem">Stored Records: <strong style="color:var(--ink)" id="setStoredCount">0</strong> · Clear temporary AI cache without deleting your saved scan history.</p>
+          <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+            <button type="button" class="btn-eco-ghost" style="padding:.44rem .82rem;font-size:.76rem" onclick="clearClientCache()">🧹 Clear AI Cache</button>
+            <button type="button" class="btn-sm btn-seed" onclick="loadSampleTelemetry()">✨ Load Demo Data</button>
+            <button type="button" class="btn-sm" onclick="clearDemoData()">🧹 Clear Demo Data</button>
+            <button type="button" class="btn-sm" style="color:var(--non-mid);border-color:rgba(239,83,80,.35)" onclick="clearHistory()">🗑️ Clear All Scans</button>
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <div class="glass-card-head">
+            <div class="glass-card-title">ℹ️ About GreenMind</div>
+            <span class="gm-pill-tag bio">v4.0.0 Eco-Tech</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;font-size:.76rem">
+            <div><span style="color:var(--ink-soft)">Vision Engine:</span><br/><strong id="setEngineStatus">Gemini Multimodal + TF.js</strong></div>
+            <div><span style="color:var(--ink-soft)">Storage Layer:</span><br/><strong id="setDbStatus">SQLite + Local Portal Sync</strong></div>
+          </div>
+          <p style="font-size:.72rem;color:var(--ink-soft);margin-top:.55rem">Built for transparent environmental sorting — real scans and demo records stay strictly separated.</p>
+        </div>
+      </div>
+
+      <!-- CRITICAL: SCAN DATASET — ALL RECORDS HISTORY -->
+      <div class="glass-card" id="settingsDatasetSection">
+        <div class="glass-card-head">
+          <div style="display:flex;align-items:center;gap:.65rem;flex-wrap:wrap">
+            <h2 style="font-family:var(--font-head);font-size:1.12rem;font-weight:800;color:var(--ink)">🗄️ Scan Dataset — All Records History</h2>
+            <span class="dataset-badge" id="recordCountBadge">0 records</span>
+          </div>
+          <div style="display:flex;gap:.45rem;flex-wrap:wrap">
+            <button class="btn-sm btn-export" onclick="exportHistoryCSV()">📥 Export CSV</button>
+          </div>
+        </div>
+
+        <div class="history-filter-bar" style="margin-bottom:.75rem">
+          <div class="history-filter-pills" id="historyFilterPills">
+            <button class="h-filter-btn active" data-scope="all" onclick="setHistoryScope('all')">
+              <span>🌐 All Records (Real + Demo)</span>
+              <span class="h-filter-count" id="countAll">0</span>
+            </button>
+            <button class="h-filter-btn" data-scope="real_only" onclick="setHistoryScope('real_only')">
+              <span>📸 Live User Scans Only</span>
+              <span class="h-filter-count" id="countReal">0</span>
+            </button>
+            <button class="h-filter-btn" data-scope="demo_only" onclick="setHistoryScope('demo_only')">
+              <span>✨ Demo Data Only</span>
+              <span class="h-filter-count" id="countDemo">0</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="gm-dataset-toolbar">
+          <div class="history-search-wrap" style="flex:1.4;min-width:210px">
+            <input type="search" id="historySearchInput" class="history-search-input gm-input" style="width:100%" placeholder="🔍 Search Record ID (e.g. GM-1001), object, category, material..." oninput="setHistorySearch(this.value)"/>
+            <button type="button" class="history-search-clear" id="historySearchClearBtn" onclick="clearHistorySearch()" title="Clear search" style="display:none">✕</button>
+          </div>
+          <select id="datasetDateFilter" class="gm-select" onchange="setDatasetExtraFilters()">
+            <option value="all">📅 All Time</option>
+            <option value="7d">Last 7 Days</option>
+            <option value="30d">Last 30 Days</option>
+            <option value="90d">Last 90 Days</option>
+          </select>
+          <select id="datasetClassFilter" class="gm-select" onchange="setDatasetExtraFilters()">
+            <option value="all">All Results</option>
+            <option value="bio">Biodegradable</option>
+            <option value="non">Non-Biodegradable</option>
+            <option value="mixed">Mixed / Hazardous</option>
+            <option value="uncertain">Uncertain</option>
+          </select>
+          <select id="datasetCatFilter" class="gm-select" onchange="setDatasetExtraFilters()">
+            <option value="all">All Categories</option>
+            <option value="plastic">Plastic</option>
+            <option value="bio">Organic</option>
+            <option value="metal">Metal</option>
+            <option value="paper">Paper / Cardboard</option>
+            <option value="glass">Glass</option>
+            <option value="ewaste">E-Waste</option>
+            <option value="hazardous">Hazardous</option>
+          </select>
+          <select id="datasetSortSelect" class="gm-select" onchange="setDatasetExtraFilters()">
+            <option value="newest">Sort: Newest First</option>
+            <option value="oldest">Sort: Oldest First</option>
+            <option value="conf_desc">Sort: Confidence High → Low</option>
+            <option value="name_asc">Sort: Object A → Z</option>
+          </select>
+        </div>
+
+        <div class="gm-grid-dataset">
+          <div>
+            <div class="history-empty" id="histEmpty">
+              <p>No scan records match the current filters — scan an item or click <strong>✨ Load Demo Data</strong>!</p>
+            </div>
+            <div id="histList"></div>
+            <div class="history-pagination gm-page-bar" id="historyPagination" style="display:none"></div>
+          </div>
+
+          <aside class="glass-card" id="datasetPreviewPanel" style="padding:1rem">
+            <div style="font-family:var(--font-head);font-size:.94rem;font-weight:800;color:var(--ink);margin-bottom:.65rem">📄 Record Details</div>
+            <div id="datasetPreviewBody" style="font-size:.8rem;color:var(--ink-soft)">Select any record row from the table to inspect its saved preview, or click View Full Report.</div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <footer style="margin-top:1.75rem;text-align:center;font-size:.75rem;color:var(--ink-soft)">
+      <p>GreenMind Smart Waste AI — <strong>Think Green. Live Clean.</strong> · Built with Gemini Multimodal Vision, TensorFlow.js &amp; SQLite — <strong>v4.0.1</strong> (<a href="javascript:window.location.reload(true);" style="color:var(--gm-neon);text-decoration:underline;">Refresh Build</a>)</p>
+    </footer>
+  </div><!-- /gm-workspace -->
+</div><!-- /gm-app-shell -->
 </div><!-- /app -->
 
 <!-- ======================================================
@@ -3957,7 +5546,7 @@ html.gm-skip-intro .gm-startup-splash{
 /* ============================================================
    CACHE-BUSTING BUILD ENFORCER & VERSION CHECK
 ============================================================ */
-const GREENMIND_APP_BUILD = '3.4.3';
+const GREENMIND_APP_BUILD = '4.0.1';
 (function enforceBuildVersion(){
   try {
     const params = new URLSearchParams(window.location.search);
@@ -5458,19 +7047,37 @@ function animateBar(card){
 /* ============================================================
    SHOW RESULT
 ============================================================ */
+let _latestClassifiedScanId = null;
 function showResult(id, r){
+  ['resUp','resLive','resSnap'].forEach(rid => {
+    const el = document.getElementById(rid);
+    if(el && rid !== id){ el.className = 'result'; el.innerHTML = ''; }
+  });
+  ['researchWrapUp','researchWrapLive','researchWrapSnap'].forEach(wid => {
+    const wel = document.getElementById(wid);
+    if(wel && !wid.endsWith(id.replace('res',''))){ wel.innerHTML = ''; }
+  });
+  const idleHint = document.getElementById('scanIdleHint');
+  if(idleHint) idleHint.style.display = 'none';
+
   const card = document.getElementById(id);
   card.className = `result on ${r.type}`;
   card.innerHTML = buildResult(r, id);
   animateBar(card);
   playChime(r.type);
 
-  // Never log Vision API unavailability banners into user telemetry
+  const btnRep = document.getElementById('btnOpenLatestReport');
   if(r.isVisionError){
+    _latestClassifiedScanId = null;
+    if(btnRep) btnRep.style.display = 'none';
     return;
   }
 
   const savedRecord = addHistory(r, r.quality && r.quality.pass ? 'Verified' : 'Quality Notice');
+  if(savedRecord && savedRecord.scanId){
+    _latestClassifiedScanId = savedRecord.scanId;
+    if(btnRep) btnRep.style.display = 'inline-flex';
+  }
 
   let wrapId = null;
   if(id === 'resSnap') wrapId = 'researchWrapSnap';
@@ -5480,6 +7087,9 @@ function showResult(id, r){
   if(wrapId){
     triggerExternalResearch(wrapId, r, savedRecord ? savedRecord.scanId : null);
   }
+}
+function openLatestClassifiedReport(){
+  if(_latestClassifiedScanId) openScanReport(_latestClassifiedScanId);
 }
 
 /* ============================================================
@@ -5799,10 +7409,14 @@ async function predict(src){
    TAB SWITCHING — SEAMLESS CAMERA HANDOFF
 ============================================================ */
 async function switchTab(name){
+  if(name === 'analytics'){
+    navigatePage('analytics');
+    return;
+  }
   document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
-  document.getElementById(`panel-${name}`).classList.add('active');
-  document.querySelector(`[data-tab="${name}"]`).classList.add('active');
+  document.getElementById(`panel-${name}`)?.classList.add('active');
+  document.querySelector(`[data-tab="${name}"]`)?.classList.add('active');
 
   // Pause live scanning loop if moving away from live panel
   if(name !== 'live'){
@@ -6645,8 +8259,13 @@ let activeFilterMaterial = 'all';
 let activeFilterConfidence = 0; // Default 0% so uncertain/low-conf scans are never hidden silently
 let activeFilterScope = 'all';  // 'all', 'real_only', 'demo_only'
 let activeHistorySearch = '';
+let activeFilterDateRange = 'all';
+let activeDatasetClass = 'all';
+let activeDatasetCat = 'all';
+let activeDatasetSort = 'newest';
+let selectedDatasetRowId = null;
 let currentHistoryPage = 1;
-const HISTORY_PAGE_SIZE = 20;
+const HISTORY_PAGE_SIZE = 10;
 let activeTrendGranularity = 'daily';
 let activeReportRecord = null;
 let _lastDashboardScrollY = 0;
@@ -6801,10 +8420,13 @@ function resetPortalToStartingState(){
   const upBtns = document.getElementById('upBtns');
   if(upBtns) upBtns.style.display = 'none';
 
+  _latestClassifiedScanId = null;
+  const idleH = document.getElementById('scanIdleHint'); if(idleH) idleH.style.display = 'block';
+  const btnRep = document.getElementById('btnOpenLatestReport'); if(btnRep) btnRep.style.display = 'none';
   document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
-  document.getElementById('panel-live')?.classList.add('active');
-  document.querySelector('[data-tab="live"]')?.classList.add('active');
+  document.getElementById('panel-up')?.classList.add('active');
+  document.querySelector('[data-tab="up"]')?.classList.add('active');
 
   const sqlBody = document.getElementById('sqlTableBody');
   if(sqlBody){
@@ -6894,9 +8516,19 @@ function addHistory(r, qualityStatus = 'Verified'){
 function refreshAllDatasetViews(){
   const filtered = getFilteredHistory();
   updateHistoryFilterCounts();
+  const readout = document.getElementById('filterReadout');
+  if(readout){
+    const scopeLabel = activeFilterScope === 'real_only' ? 'Live Scans Only' : (activeFilterScope === 'demo_only' ? 'Demo Data Only' : 'All Records');
+    readout.innerHTML = `Showing <strong>${filtered.length}</strong> of <strong>${history.length}</strong> (${scopeLabel})`;
+  }
   renderHistory(filtered);
   updateStats(filtered);
   renderAnalyticsCharts(filtered);
+  if(typeof renderDashboardWidgets === 'function') renderDashboardWidgets();
+  if(typeof renderEcoTipsPage === 'function') renderEcoTipsPage();
+  if(typeof renderMyImpactPage === 'function') renderMyImpactPage();
+  if(typeof renderSettingsPage === 'function') renderSettingsPage();
+  if(typeof renderTopNotifications === 'function') renderTopNotifications();
 }
 
 function setHistorySearch(val){
@@ -6911,6 +8543,39 @@ function clearHistorySearch(){
   const inp = document.getElementById('historySearchInput');
   if(inp) inp.value = '';
   setHistorySearch('');
+}
+
+function setDatasetExtraFilters(){
+  activeFilterDateRange = document.getElementById('datasetDateFilter')?.value || 'all';
+  activeDatasetClass = document.getElementById('datasetClassFilter')?.value || 'all';
+  activeDatasetCat = document.getElementById('datasetCatFilter')?.value || 'all';
+  activeDatasetSort = document.getElementById('datasetSortSelect')?.value || 'newest';
+  currentHistoryPage = 1;
+  syncAnalyticsRangeButtons();
+  refreshAllDatasetViews();
+}
+
+function syncAnalyticsRangeButtons(){
+  const pills = document.querySelectorAll('#anRangePills .gm-mode-pill');
+  pills.forEach(p => {
+    const r = p.dataset.range;
+    const matched = (r === activeFilterDateRange) || (r === '1m' && activeFilterDateRange === '30d') || (r === '3m' && activeFilterDateRange === '90d');
+    p.classList.toggle('active', Boolean(matched));
+  });
+}
+
+function setAnalyticsDateRange(range){
+  activeFilterDateRange = range || 'all';
+  const df = document.getElementById('datasetDateFilter');
+  if(df){
+    if(range === '1m') df.value = '30d';
+    else if(range === '3m') df.value = '90d';
+    else if(['all','7d','30d','90d'].includes(range)) df.value = range;
+    else df.value = 'all';
+  }
+  syncAnalyticsRangeButtons();
+  currentHistoryPage = 1;
+  refreshAllDatasetViews();
 }
 
 function goToHistoryPage(pageNum){
@@ -6940,6 +8605,53 @@ function getRecordDisplayImageUrl(rec){
   return '';
 }
 
+function previewDatasetRecord(scanId){
+  selectedDatasetRowId = scanId;
+  const rec = history.find(h => h.scanId === scanId);
+  const body = document.getElementById('datasetPreviewBody');
+  document.querySelectorAll('#histList tbody tr[data-scan-id]').forEach(tr => {
+    tr.classList.toggle('selected', tr.dataset.scanId === scanId);
+  });
+  if(!body) return;
+  if(!rec){
+    body.innerHTML = `<p style="color:var(--ink-soft)">Select any record row from the table to inspect its saved preview without re-running AI.</p>`;
+    return;
+  }
+  const imgSrc = getRecordDisplayImageUrl(rec);
+  const isReal = (rec.record_type === 'REAL' || !rec.isDemo);
+  const objName = rec.object_name || rec.label || 'Unknown Object';
+  const confText = (typeof rec.conf === 'number' || (typeof rec.conf === 'string' && !isNaN(Number(rec.conf))))
+    ? `${rec.conf}%`
+    : 'Qualitative / Uncertain';
+  const bioStatus = rec.biodegradability === 'biodegradable' ? 'Biodegradable' : (rec.biodegradability === 'non_biodegradable' ? 'Non-Biodegradable' : 'Uncertain');
+  const bioClass = rec.biodegradability === 'biodegradable' ? 'bio' : (rec.biodegradability === 'non_biodegradable' ? 'non' : 'unknown');
+  const dtStr = rec.timestamp ? new Date(rec.timestamp).toLocaleString() : 'Not Available';
+  const dispText = rec.recommended_disposal || rec.environmental_analysis?.recommended_disposal || 'Verify municipal sorting rules.';
+  const safeId = escapeHtml(rec.scanId);
+
+  body.innerHTML = `
+    <div style="margin-bottom:.75rem;border-radius:12px;overflow:hidden;border:1px solid var(--border);background:rgba(0,0,0,0.3);height:165px;display:flex;align-items:center;justify-content:center">
+      ${imgSrc ? `<img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(objName)}" style="width:100%;height:100%;object-fit:cover"/>` : `<span style="font-size:2.4rem">${escapeHtml(rec.emoji || '📦')}</span>`}
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:.4rem;flex-wrap:wrap;margin-bottom:.35rem">
+      <strong style="font-family:var(--font-head);font-size:1rem;color:var(--ink)">${escapeHtml(objName)}</strong>
+      <span class="gm-pill-tag ${bioClass}">${escapeHtml(bioStatus)}</span>
+    </div>
+    <div style="font-size:.73rem;color:var(--ink-soft);margin-bottom:.65rem">
+      <code>${safeId}</code> · ${isReal ? '📸 Real Scan' : '✨ Demo Data'} · ${escapeHtml(dtStr)}
+    </div>
+    <div style="display:grid;gap:.4rem;font-size:.77rem;margin-bottom:.75rem">
+      <div><span style="color:var(--ink-soft)">Category:</span> <strong>${escapeHtml(getCategoryDisplayName(rec.category || rec.type))}</strong></div>
+      <div><span style="color:var(--ink-soft)">Material:</span> <strong>${escapeHtml(rec.primary_material || rec.material || 'N/A')}</strong></div>
+      <div><span style="color:var(--ink-soft)">Confidence:</span> <strong>${escapeHtml(confText)}</strong></div>
+      <div style="padding:.5rem .65rem;border-radius:9px;background:rgba(34,229,104,0.08);border:1px solid rgba(34,229,104,0.2)">
+        <span style="color:var(--gm-neon);font-weight:700">💡 Disposal Tip:</span> ${escapeHtml(dispText)}
+      </div>
+    </div>
+    <button type="button" class="btn-eco-glow" style="width:100%;padding:.52rem .9rem;font-size:.8rem" onclick="openScanReport('${safeId}')">View Full Report →</button>
+  `;
+}
+
 function renderHistory(recordsToRender = null){
   const records = recordsToRender || getFilteredHistory();
   const list  = document.getElementById('histList');
@@ -6964,73 +8676,100 @@ function renderHistory(recordsToRender = null){
 
   updateHistoryFilterCounts();
 
+  if(!list) return;
+
   if(records.length === 0){
-    empty.style.display = '';
+    if(empty) empty.style.display = '';
     list.innerHTML = '';
     if(pagEl) pagEl.style.display = 'none';
+    previewDatasetRecord(null);
     return;
   }
-  empty.style.display = 'none';
+  if(empty) empty.style.display = 'none';
 
   const totalPages = Math.max(1, Math.ceil(records.length / HISTORY_PAGE_SIZE));
   if(currentHistoryPage > totalPages) currentHistoryPage = totalPages;
   const startIdx = (currentHistoryPage - 1) * HISTORY_PAGE_SIZE;
   const pageRecords = records.slice(startIdx, startIdx + HISTORY_PAGE_SIZE);
 
-  list.innerHTML = pageRecords.map(h => {
+  if(!selectedDatasetRowId || !records.some(r => r.scanId === selectedDatasetRowId)){
+    selectedDatasetRowId = pageRecords[0]?.scanId || null;
+  }
+
+  const rowsHtml = pageRecords.map(h => {
     const hThumb = getRecordDisplayImageUrl(h);
     const thumbHtml = hThumb
-      ? `<img src="${escapeHtml(hThumb)}" alt="${escapeHtml(h.object_name || 'Scan')}" loading="lazy" onerror="this.parentElement.innerHTML='${escapeHtml(h.emoji || '📦')}'" style="width:100%;height:100%;object-fit:cover;border-radius:var(--r-sm);"/>`
+      ? `<img src="${escapeHtml(hThumb)}" alt="${escapeHtml(h.object_name || 'Scan')}" loading="lazy" onerror="this.parentElement.innerHTML='${escapeHtml(h.emoji || '📦')}'" style="width:100%;height:100%;object-fit:cover"/>`
       : escapeHtml(h.emoji || '📦');
-    const weightDisplay = (typeof h.weightKg === 'number' && !isNaN(h.weightKg))
-      ? (h.weightKg * 1000).toFixed(0) + 'g'
-      : 'Weight unknown';
     const isReal = (h.record_type === 'REAL' || !h.isDemo);
-    const sourceTag = isReal
-      ? `<span class="h-source-tag real">📸 REAL SCAN</span>`
-      : `<span class="h-source-tag demo">✨ DEMO DATA</span>`;
-    const qualityTag = (h.qualityStatus && h.qualityStatus !== 'Verified')
-      ? `<span class="h-quality-tag">${escapeHtml(h.qualityStatus)}</span>`
-      : '';
-    const reclassTag = h.user_reclassification
-      ? `<span class="h-quality-tag" style="background:#dbeafe;color:#1d4ed8">✏️ Reclassified</span>`
-      : '';
-    const tierVal = (h.tier || h.confidence_tier || '').toLowerCase();
-    const hasNumericConf = (typeof h.conf === 'number' && !isNaN(h.conf)) || (typeof h.conf === 'string' && h.conf.trim() !== '' && !isNaN(Number(h.conf)));
-    const confDetail = hasNumericConf
-      ? `${escapeHtml(h.conf)}% conf`
-      : (tierVal === 'high' ? 'Qualitative certainty' : (tierVal === 'medium' ? 'Verify markings' : 'Uncertain conf'));
-    const confBadge = hasNumericConf
-      ? `${escapeHtml(h.conf)}%`
-      : (tierVal === 'high' ? 'Qualitative' : (tierVal === 'medium' ? 'Verify' : 'Uncertain'));
-    const displayTime = h.time || (h.timestamp ? new Date(h.timestamp).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) : '');
     const safeId = escapeHtml(h.scanId);
+    const objLabel = h.object_name || h.label || 'Unknown';
+    const bioRes = h.biodegradability === 'biodegradable' ? 'Biodegradable' : (h.biodegradability === 'non_biodegradable' ? 'Non-Degradable' : 'Uncertain');
+    const bioCls = h.biodegradability === 'biodegradable' ? 'bio' : (h.biodegradability === 'non_biodegradable' ? 'non' : (h.type === 'mixed' ? 'mixed' : 'unknown'));
+    const hasNumericConf = (typeof h.conf === 'number' && !isNaN(h.conf)) || (typeof h.conf === 'string' && h.conf.trim() !== '' && !isNaN(Number(h.conf)));
+    const confStr = hasNumericConf ? `${escapeHtml(h.conf)}%` : 'Qualitative';
+    const dtStr = h.timestamp ? new Date(h.timestamp).toLocaleString([], { month:'short', day:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' }) : 'N/A';
+    const selectedCls = selectedDatasetRowId === h.scanId ? 'selected' : '';
 
     return `
-      <div class="h-item clickable ${escapeHtml(h.type || 'unknown')}" role="button" tabindex="0" data-scan-id="${safeId}" onclick="openScanReport('${safeId}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openScanReport('${safeId}');}" title="Open complete historical scan report for ${safeId}">
-        <div class="h-thumb">${thumbHtml}</div>
-        <div class="h-info">
-          <div class="h-label">
-            <span style="font-family:monospace;font-size:.78rem;opacity:.75">${safeId}</span> · ${escapeHtml(h.object_name || h.label)}
-            ${sourceTag}${qualityTag}${reclassTag}
-          </div>
-          <div class="h-detail">${escapeHtml(h.primary_material || h.material)} · ${escapeHtml(weightDisplay)} · ${confDetail} · ${escapeHtml(displayTime)}</div>
-        </div>
-        <span class="h-badge">${confBadge}</span>
-        <span class="h-open-pill">Report →</span>
-        <button type="button" class="h-delete-btn" onclick="event.stopPropagation(); deleteScanRecord('${safeId}')" title="Delete scan &amp; stored image">🗑️</button>
-      </div>`;
+      <tr class="${selectedCls}" data-scan-id="${safeId}" onclick="previewDatasetRecord('${safeId}')">
+        <td><code style="font-weight:700;color:var(--gm-neon)">${safeId}</code></td>
+        <td style="white-space:nowrap;font-size:.75rem;color:var(--ink-soft)">${escapeHtml(dtStr)}</td>
+        <td><span class="gm-tbl-thumb">${thumbHtml}</span></td>
+        <td>
+          <div style="font-weight:700;color:var(--ink)">${escapeHtml(objLabel)}</div>
+          <div style="font-size:.69rem;color:var(--ink-soft)">${escapeHtml(h.primary_material || h.material || 'N/A')}</div>
+        </td>
+        <td><span class="gm-pill-tag ${bioCls}">${escapeHtml(bioRes)}</span></td>
+        <td style="font-size:.76rem">${escapeHtml(h.category || h.type || 'unknown')}</td>
+        <td style="font-weight:700">${confStr}</td>
+        <td><span class="h-source-tag ${isReal ? 'real' : 'demo'}">${isReal ? 'REAL' : 'DEMO'}</span></td>
+        <td style="white-space:nowrap">
+          <button type="button" class="btn-eco-ghost" style="padding:.28rem .55rem;font-size:.74rem" onclick="event.stopPropagation(); openScanReport('${safeId}')" title="Open full-screen report">👁️ View</button>
+          <button type="button" class="h-delete-btn" onclick="event.stopPropagation(); deleteScanRecord('${safeId}')" title="Delete scan">🗑️</button>
+        </td>
+      </tr>`;
   }).join('');
+
+  list.innerHTML = `
+    <div class="gm-table-scroll">
+      <table class="gm-dataset-table">
+        <thead>
+          <tr>
+            <th># ID</th>
+            <th>Date &amp; Time</th>
+            <th>Image</th>
+            <th>Object</th>
+            <th>Result</th>
+            <th>Category</th>
+            <th>Confidence</th>
+            <th>Source</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    </div>`;
+
+  previewDatasetRecord(selectedDatasetRowId);
 
   if(pagEl){
     if(totalPages > 1){
       pagEl.style.display = 'flex';
+      let pageBtns = '';
+      for(let p = 1; p <= totalPages; p++){
+        if(p === 1 || p === totalPages || Math.abs(p - currentHistoryPage) <= 1){
+          pageBtns += `<button type="button" class="gm-page-num ${p === currentHistoryPage ? 'active' : ''}" onclick="goToHistoryPage(${p})">${p}</button>`;
+        } else if(Math.abs(p - currentHistoryPage) === 2){
+          pageBtns += `<span style="padding:0 .2rem">…</span>`;
+        }
+      }
       pagEl.innerHTML = `
         <span>Showing <strong>${startIdx + 1}–${Math.min(startIdx + HISTORY_PAGE_SIZE, records.length)}</strong> of <strong>${records.length}</strong> records</span>
-        <div style="display:flex;gap:.35rem;align-items:center">
-          <button type="button" class="btn-sm" onclick="goToHistoryPage(${currentHistoryPage - 1})" ${currentHistoryPage <= 1 ? 'disabled style="opacity:.45;cursor:not-allowed"' : ''}>← Prev</button>
-          <span style="font-weight:700">Page ${currentHistoryPage} / ${totalPages}</span>
-          <button type="button" class="btn-sm" onclick="goToHistoryPage(${currentHistoryPage + 1})" ${currentHistoryPage >= totalPages ? 'disabled style="opacity:.45;cursor:not-allowed"' : ''}>Next →</button>
+        <div class="gm-page-btns">
+          <button type="button" class="gm-page-num" onclick="goToHistoryPage(${currentHistoryPage - 1})" ${currentHistoryPage <= 1 ? 'disabled style="opacity:.4"' : ''}>←</button>
+          ${pageBtns}
+          <button type="button" class="gm-page-num" onclick="goToHistoryPage(${currentHistoryPage + 1})" ${currentHistoryPage >= totalPages ? 'disabled style="opacity:.4"' : ''}>→</button>
         </div>`;
     } else {
       pagEl.style.display = 'none';
@@ -7054,16 +8793,13 @@ function deleteScanRecord(scanId){
 
 function setHistoryScope(scope){
   activeFilterScope = scope;
-
   const pills = document.querySelectorAll('#historyFilterPills .h-filter-btn');
   pills.forEach(btn => {
-    if(btn.dataset.scope === scope) btn.classList.add('active');
-    else btn.classList.remove('active');
+    btn.classList.toggle('active', btn.dataset.scope === scope);
   });
-
   const scopeSel = document.getElementById('filterScope');
   if(scopeSel) scopeSel.value = scope;
-
+  currentHistoryPage = 1;
   applyDataFilters();
 }
 
@@ -7098,9 +8834,6 @@ function clearHistory(){
   refreshAllDatasetViews();
 }
 
-/* ============================================================
-   ATTRIBUTE 4: DATA SLICING & FILTERING ENGINE
-============================================================ */
 function updateConfSlider(val){
   activeFilterConfidence = parseInt(val, 10) || 0;
   const el = document.getElementById('filterConfVal');
@@ -7119,12 +8852,10 @@ function applyDataFilters(){
 
   const pills = document.querySelectorAll('#historyFilterPills .h-filter-btn');
   pills.forEach(btn => {
-    if(btn.dataset.scope === activeFilterScope) btn.classList.add('active');
-    else btn.classList.remove('active');
+    btn.classList.toggle('active', btn.dataset.scope === activeFilterScope);
   });
 
   const filtered = getFilteredHistory();
-
   const readout = document.getElementById('filterReadout');
   if(readout){
     const scopeLabel = activeFilterScope === 'real_only' ? 'Live Scans Only' : (activeFilterScope === 'demo_only' ? 'Demo Data Only' : 'All Records');
@@ -7138,40 +8869,53 @@ function applyDataFilters(){
 
 function getFilteredHistory(){
   const searchQ = (activeHistorySearch || '').toLowerCase();
-  return history.filter(h => {
-    // 0. Search filter (Record ID, object name, category, material, date)
+  const nowMs = Date.now();
+  const rangeDays = { '7d': 7, '1m': 30, '30d': 30, '3m': 90, '90d': 90, '6m': 180, '1y': 365 }[activeFilterDateRange] || 0;
+
+  const filtered = history.filter(h => {
     if(searchQ){
       const tsStr = String(h.timestamp || '');
       const localDate = h.timestamp ? new Date(h.timestamp).toLocaleDateString() : '';
       const haystack = [
-        h.scanId,
-        h.object_name,
-        h.common_name,
-        h.technical_name,
-        h.label,
-        h.type,
-        h.category,
-        h.primary_material,
-        h.secondary_material,
-        h.material,
-        tsStr,
-        localDate
+        h.scanId, h.object_name, h.common_name, h.technical_name, h.label,
+        h.type, h.category, h.primary_material, h.secondary_material, h.material,
+        tsStr, localDate
       ].filter(Boolean).join(' ').toLowerCase();
       if(!haystack.includes(searchQ)) return false;
     }
 
-    // 1. Confidence filter (when activeFilterConfidence === 0, include 'Uncertain' / null confidence records too!)
+    if(rangeDays > 0 && h.timestamp){
+      const t = new Date(h.timestamp).getTime();
+      if(!isNaN(t) && (nowMs - t) > (rangeDays * 86400000)) return false;
+    }
+
     if(activeFilterConfidence > 0){
       const confNum = parseFloat(h.conf);
       if(isNaN(confNum) || confNum < activeFilterConfidence) return false;
     }
 
-    // 2. Demo vs Real scope filter
     const isReal = (h.record_type === 'REAL' || !h.isDemo);
     if(activeFilterScope === 'real_only' && !isReal) return false;
     if(activeFilterScope === 'demo_only' && isReal) return false;
 
-    // 3. Material Stream filter
+    if(activeDatasetClass !== 'all'){
+      if(activeDatasetClass === 'bio' && h.biodegradability !== 'biodegradable' && h.type !== 'bio') return false;
+      if(activeDatasetClass === 'non' && h.biodegradability !== 'non_biodegradable') return false;
+      if(activeDatasetClass === 'mixed' && h.type !== 'mixed' && h.type !== 'hazardous') return false;
+      if(activeDatasetClass === 'uncertain' && h.biodegradability !== 'uncertain' && h.type !== 'unknown') return false;
+    }
+
+    if(activeDatasetCat !== 'all'){
+      const catStr = ((h.category || h.type || '') + ' ' + (h.primary_material || h.material || '')).toLowerCase();
+      if(activeDatasetCat === 'plastic' && !(catStr.includes('plastic') || catStr.includes('pet') || catStr.includes('poly'))) return false;
+      if(activeDatasetCat === 'bio' && !(h.type === 'bio' || catStr.includes('organic') || catStr.includes('plant'))) return false;
+      if(activeDatasetCat === 'metal' && !(catStr.includes('metal') || catStr.includes('aluminum') || catStr.includes('steel'))) return false;
+      if(activeDatasetCat === 'paper' && !(catStr.includes('paper') || catStr.includes('cardboard') || catStr.includes('cellulose'))) return false;
+      if(activeDatasetCat === 'glass' && !catStr.includes('glass')) return false;
+      if(activeDatasetCat === 'ewaste' && !(h.type === 'ewaste' || catStr.includes('electronic') || catStr.includes('pcb'))) return false;
+      if(activeDatasetCat === 'hazardous' && !(h.type === 'hazardous' || catStr.includes('hazardous') || catStr.includes('battery'))) return false;
+    }
+
     if(activeFilterMaterial === 'all') return true;
     if(activeFilterMaterial === 'bio_only') return h.biodegradability === 'biodegradable' || h.type === 'bio';
     if(activeFilterMaterial === 'non_only') return h.biodegradability !== 'biodegradable' && h.type !== 'bio';
@@ -7187,6 +8931,17 @@ function getFilteredHistory(){
 
     return true;
   });
+
+  if(activeDatasetSort === 'oldest'){
+    filtered.sort((a, b) => new Date(a.timestamp || 0) - new Date(b.timestamp || 0));
+  } else if(activeDatasetSort === 'conf_desc'){
+    filtered.sort((a, b) => (parseFloat(b.conf) || -1) - (parseFloat(a.conf) || -1));
+  } else if(activeDatasetSort === 'name_asc'){
+    filtered.sort((a, b) => String(a.object_name || '').localeCompare(String(b.object_name || '')));
+  } else {
+    filtered.sort((a, b) => new Date(b.timestamp || 0) - new Date(a.timestamp || 0));
+  }
+  return filtered;
 }
 
 function resetDataFilters(triggerRefresh = true){
@@ -7194,32 +8949,32 @@ function resetDataFilters(triggerRefresh = true){
   activeFilterConfidence = 0;
   activeFilterScope = 'all';
   activeHistorySearch = '';
+  activeFilterDateRange = 'all';
+  activeDatasetClass = 'all';
+  activeDatasetCat = 'all';
+  activeDatasetSort = 'newest';
   currentHistoryPage = 1;
 
-  const searchIn = document.getElementById('historySearchInput');
-  if(searchIn) searchIn.value = '';
+  const setVal = (id, v) => { const el = document.getElementById(id); if(el) el.value = v; };
+  setVal('historySearchInput', '');
+  setVal('filterMaterial', 'all');
+  setVal('filterScope', 'all');
+  setVal('filterConfidence', 0);
+  setVal('datasetDateFilter', 'all');
+  setVal('datasetClassFilter', 'all');
+  setVal('datasetCatFilter', 'all');
+  setVal('datasetSortSelect', 'newest');
+  syncAnalyticsRangeButtons();
+
   const searchClr = document.getElementById('historySearchClearBtn');
   if(searchClr) searchClr.style.display = 'none';
-
-  const sel = document.getElementById('filterMaterial');
-  if(sel) sel.value = 'all';
-
-  const scopeSel = document.getElementById('filterScope');
-  if(scopeSel) scopeSel.value = 'all';
-
-  const slider = document.getElementById('filterConfidence');
-  if(slider) slider.value = 0;
-
   const confVal = document.getElementById('filterConfVal');
   if(confVal) confVal.textContent = '≥ 0%';
-
   const readout = document.getElementById('filterReadout');
   if(readout) readout.textContent = `Active Filter: All Records (${history.length})`;
 
-  const pills = document.querySelectorAll('#historyFilterPills .h-filter-btn');
-  pills.forEach(btn => {
-    if(btn.dataset.scope === 'all') btn.classList.add('active');
-    else btn.classList.remove('active');
+  document.querySelectorAll('#historyFilterPills .h-filter-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.scope === 'all');
   });
 
   if(triggerRefresh){
@@ -7227,9 +8982,6 @@ function resetDataFilters(triggerRefresh = true){
   }
 }
 
-/* ============================================================
-   DATASET EXPORT ENGINE (CSV & JSON) — PHASE 7 COMPLIANT
-============================================================ */
 function exportHistoryCSV(){
   const records = getFilteredHistory();
   if(records.length === 0){
@@ -7238,29 +8990,14 @@ function exportHistoryCSV(){
   }
 
   const headers = [
-    'scan_id',
-    'object_name',
-    'object_category',
-    'primary_material',
-    'secondary_material',
-    'plastic_identification_code',
-    'weight',
-    'confidence_score',
-    'biodegradability',
-    'recyclability',
-    'compostability',
-    'reusability',
-    'disposal_recommendation',
-    'scan_type',
-    'timestamp'
+    'scan_id','object_name','object_category','primary_material','secondary_material',
+    'plastic_identification_code','weight','confidence_score','biodegradability',
+    'recyclability','compostability','reusability','disposal_recommendation','scan_type','timestamp'
   ];
 
   const rows = records.map(h => {
-    const weightStr = (typeof h.weightKg === 'number' && !isNaN(h.weightKg))
-      ? `${(h.weightKg * 1000).toFixed(0)} g`
-      : 'Unknown';
+    const weightStr = (typeof h.weightKg === 'number' && !isNaN(h.weightKg)) ? `${(h.weightKg * 1000).toFixed(0)} g` : 'Unknown';
     const recType = h.record_type || (h.isDemo ? 'DEMO' : 'REAL');
-
     return [
       escapeCSV(h.scanId),
       escapeCSV(h.object_name || h.item || h.label),
@@ -7360,7 +9097,7 @@ async function openScanReport(scanId){
     container.innerHTML = `
       <div class="report-topbar">
         <div class="report-title-block">
-          <button type="button" class="report-back-btn" onclick="closeScanReport()">← Back to Records</button>
+          <button type="button" class="report-back-btn" onclick="closeScanReport()">← Back to Scan History</button>
           <h2 class="report-heading">Record Unavailable</h2>
         </div>
       </div>
@@ -8190,6 +9927,11 @@ function setTrendGranularity(mode){
 }
 
 function renderAnalyticsCharts(subset = null){
+  if(typeof Chart !== 'undefined'){
+    const isLight = document.body.getAttribute('data-theme') === 'light';
+    Chart.defaults.color = isLight ? '#2d4a36' : '#cbe5d4';
+    Chart.defaults.borderColor = isLight ? 'rgba(22,138,62,0.16)' : 'rgba(34,229,104,0.14)';
+  }
   const emptyEl = document.getElementById('analyticsEmpty');
   const gridEl = document.getElementById('analyticsGrid');
   const kpiEl = document.getElementById('analyticsKpiStrip');
@@ -9154,8 +10896,15 @@ function showMainApp(user){
     }
   }
 
-  // Load THIS account's separate portal dataset & starting state!
+  const firstName = displayName.split(' ')[0] || displayName;
+  const dw = document.getElementById('dashWelcomeName');
+  if(dw) dw.textContent = `${firstName}! 🌿`;
+  const udn = document.getElementById('userDropdownName');
+  if(udn) udn.textContent = displayName;
+
+  loadUserPreferences(user);
   loadUserPortalData(user);
+  navigatePage('dashboard');
 }
 
 function switchAuthMode(mode){
@@ -9862,6 +11611,715 @@ window.__startDeferredModels = function(){
   }
 };
 initAuthSession();
+
+
+/* ============================================================
+   GREENMIND v4.0 NAVIGATION, ECO TIPS, IMPACT & SETTINGS ENGINE
+============================================================ */
+let activeAppPage = 'dashboard';
+let dashProgressChartInst = null;
+let impactTimelineChartInst = null;
+let settingsTelemetryChartInst = null;
+let gmUserPrefs = { autoScan: false, highAccuracy: true, darkMode: true, ecoNotifications: true };
+let _dashEcoTipIdx = 0;
+let _ecoSwapIdx = 0;
+let _ecoChallengeIdx = 0;
+
+const GM_ECO_TIPS_DATA = [
+  { icon: '♻️', title: 'Reduce, Reuse, Recycle', text: 'Separate dry recyclables from wet kitchen scraps to maximize compost and recovery rates.' },
+  { icon: '🛍️', title: 'Carry Reusable Bags', text: 'Replacing single-use carry bags cuts persistent LDPE film pollution in waterways.' },
+  { icon: '🔋', title: 'Safely Drop Off E-Waste', text: 'Take batteries, cables, and electronics to certified e-waste kiosks — never curbside trash.' },
+  { icon: '🫙', title: 'Rinse Before Recycling', text: 'Quickly emptying and rinsing bottles keeps paper & cardboard bales dry and uncontaminated.' }
+];
+
+const GM_DAILY_CHALLENGES = [
+  { id: 'no_plastic', title: 'Avoid Single-Use Plastic Today!', desc: 'Use a reusable water bottle, cloth tote, and stainless lunch container throughout your day.' },
+  { id: 'compost_scraps', title: 'Divert All Organic Food Scraps', desc: 'Place banana peels, coffee grounds, and veggie trimmings in compost instead of mixed trash.' },
+  { id: 'audit_ewaste', title: 'Inspect & Sort One Old Gadget or Battery', desc: 'Identify e-waste plastics and metals safely for dedicated electronic recycling drop-off.' }
+];
+
+const GM_SUSTAINABLE_SWAPS = [
+  { goodEmoji: '👜', goodTitle: 'Cloth Bag', goodDesc: 'Reusable & Eco-friendly', badEmoji: '🛍️', badTitle: 'Plastic Bag', badDesc: 'Harmful single-use film' },
+  { goodEmoji: '🫙', goodTitle: 'Steel / Glass Flask', goodDesc: 'Infinitely reusable hydration', badEmoji: '🧴', badTitle: 'Disposable PET', badDesc: 'Single-use packaging waste' },
+  { goodEmoji: '🌱', goodTitle: 'Home Compost Bin', goodDesc: 'Turns scraps into rich soil', badEmoji: '🗑️', badTitle: 'Mixed Landfill Bag', badDesc: 'Produces methane gas' }
+];
+
+const GM_ACCORDION_GUIDES = [
+  { icon: '🥤', title: 'Reduce Plastic Pollution', body: 'Check embossed resin triangles (#1–#7). Keep rigid #1/#2 bottles empty & capped, and drop soft film plastics at dedicated retail collection bins.' },
+  { icon: '🏡', title: 'Go Green at Home', body: 'Set up separate labeled bins for dry recyclables, wet organics, and hazardous/battery items before waste reaches the curb.' },
+  { icon: '🌱', title: 'Eco-Friendly Lifestyle', body: 'Prioritize repair, electronics refurbishment, glass refill containers, and low-energy LED lighting to lower lifecycle waste.' },
+  { icon: '🦋', title: 'Protect Wildlife', body: 'Cutting six-pack rings, rinsing sharp cans, and sealing hazardous chemical containers prevents microplastic ingestion and soil contamination.' }
+];
+
+function getTodayDateKey(){
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function getUserPrefStorageKey(){
+  const id = currentPortalUser?.email || currentPortalUser?.id || 'guest';
+  return 'gm_prefs_' + id.toLowerCase().replace(/[^a-z0-9_@.-]/g, '_');
+}
+
+function getEcoStateStorageKey(){
+  const id = currentPortalUser?.email || currentPortalUser?.id || 'guest';
+  return 'gm_ecotips_' + id.toLowerCase().replace(/[^a-z0-9_@.-]/g, '_');
+}
+
+function loadEcoState(){
+  try {
+    const raw = localStorage.getItem(getEcoStateStorageKey());
+    if(raw) return JSON.parse(raw);
+  } catch(e){}
+  return { streak: 0, lastDoneDate: '', totalDone: 0, challengeIdx: 0 };
+}
+
+function saveEcoState(st){
+  try { localStorage.setItem(getEcoStateStorageKey(), JSON.stringify(st)); } catch(e){}
+}
+
+function setAppTheme(theme){
+  const isDark = theme !== 'light';
+  gmUserPrefs.darkMode = isDark;
+  if(isDark) document.body.removeAttribute('data-theme');
+  else document.body.setAttribute('data-theme', 'light');
+
+  const sbTog = document.getElementById('sidebarThemeToggle');
+  if(sbTog) sbTog.checked = isDark;
+  const qsTog = document.getElementById('qsDarkMode');
+  if(qsTog) qsTog.checked = isDark;
+  const sbLbl = document.getElementById('sidebarThemeLabel');
+  if(sbLbl) sbLbl.textContent = isDark ? 'Dark Eco Mode' : 'Light Eco Mode';
+
+  try { localStorage.setItem('gm_theme_pref', isDark ? 'dark' : 'light'); } catch(e){}
+  persistPreferences({ darkMode: isDark });
+
+  // Refresh active charts with matching axis contrast
+  renderAnalyticsCharts();
+  renderDashboardWidgets();
+  renderMyImpactPage();
+  renderSettingsTelemetry();
+}
+
+function loadUserPreferences(user){
+  let saved = {};
+  try {
+    saved = JSON.parse(localStorage.getItem(getUserPrefStorageKey()) || '{}') || {};
+  } catch(e){}
+  const serverPrefs = (user && user.preferences) || {};
+  const globalTheme = localStorage.getItem('gm_theme_pref');
+  gmUserPrefs = {
+    autoScan: Boolean(serverPrefs.autoScan ?? saved.autoScan ?? false),
+    highAccuracy: Boolean(serverPrefs.highAccuracy ?? saved.highAccuracy ?? true),
+    darkMode: globalTheme ? (globalTheme !== 'light') : Boolean(serverPrefs.darkMode ?? saved.darkMode ?? true),
+    ecoNotifications: Boolean(serverPrefs.ecoNotifications ?? saved.ecoNotifications ?? true)
+  };
+  const setChk = (id, v) => { const el = document.getElementById(id); if(el) el.checked = Boolean(v); };
+  setChk('qsAutoScan', gmUserPrefs.autoScan);
+  setChk('qsHighAccuracy', gmUserPrefs.highAccuracy);
+  setChk('qsDarkMode', gmUserPrefs.darkMode);
+  setChk('qsEcoNotifications', gmUserPrefs.ecoNotifications);
+  setChk('sidebarThemeToggle', gmUserPrefs.darkMode);
+  if(gmUserPrefs.darkMode) document.body.removeAttribute('data-theme');
+  else document.body.setAttribute('data-theme', 'light');
+  const sbLbl = document.getElementById('sidebarThemeLabel');
+  if(sbLbl) sbLbl.textContent = gmUserPrefs.darkMode ? 'Dark Eco Mode' : 'Light Eco Mode';
+}
+
+function persistPreferences(partial){
+  Object.assign(gmUserPrefs, partial);
+  try { localStorage.setItem(getUserPrefStorageKey(), JSON.stringify(gmUserPrefs)); } catch(e){}
+  if(currentPortalUser){
+    currentPortalUser.preferences = { ...(currentPortalUser.preferences || {}), ...gmUserPrefs };
+    try { localStorage.setItem('greenmind_current_user', JSON.stringify(currentPortalUser)); } catch(e){}
+  }
+  const token = getServerSessionToken();
+  if(token){
+    fetch('/api/auth/profile', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Session-Token': token },
+      body: JSON.stringify({ preferences: gmUserPrefs })
+    }).catch(() => {});
+  }
+}
+
+function updatePreferenceSetting(key, val){
+  persistPreferences({ [key]: Boolean(val) });
+  if(key === 'autoScan' && typeof autoScanActive !== 'undefined'){
+    if(Boolean(val) && activeCameraStream && activeCameraStream.active && !autoScanActive){
+      toggleAutoScan();
+    } else if(!Boolean(val) && autoScanActive){
+      stopAutoScanLoop();
+    }
+  }
+  renderTopNotifications();
+}
+
+function toggleMobileSidebar(force = null){
+  const sb = document.getElementById('gmSidebar');
+  const bd = document.getElementById('gmSidebarBackdrop');
+  if(!sb) return;
+  const open = force !== null ? force : !sb.classList.contains('mobile-open');
+  sb.classList.toggle('mobile-open', open);
+  if(bd) bd.classList.toggle('open', open);
+}
+
+function navigatePage(pageName, optionalScanTab = null, scrollTargetId = null){
+  const pages = ['dashboard','scan','analytics','ecotips','impact','settings'];
+  if(!pages.includes(pageName)) pageName = 'dashboard';
+  activeAppPage = pageName;
+
+  closeScanReport(false);
+  toggleMobileSidebar(false);
+
+  document.querySelectorAll('.gm-page').forEach(p => p.classList.remove('active'));
+  document.getElementById(`page-${pageName}`)?.classList.add('active');
+
+  document.querySelectorAll('.gm-nav-item').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.page === pageName);
+  });
+
+  if(pageName !== 'scan' && typeof stopAutoScanLoop === 'function'){
+    stopAutoScanLoop();
+  }
+
+  if(pageName === 'scan' && optionalScanTab && typeof switchTab === 'function'){
+    switchTab(optionalScanTab);
+  }
+  if(pageName === 'dashboard') renderDashboardWidgets();
+  if(pageName === 'analytics') renderAnalyticsCharts();
+  if(pageName === 'ecotips') renderEcoTipsPage();
+  if(pageName === 'impact') renderMyImpactPage();
+  if(pageName === 'settings') renderSettingsPage();
+
+  if(scrollTargetId){
+    setTimeout(() => {
+      document.getElementById(scrollTargetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 80);
+  } else {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+function toggleTopDropdown(which){
+  const nEl = document.getElementById('gmNotifDropdown');
+  const pEl = document.getElementById('gmUserDropdown');
+  if(which === 'notif'){
+    pEl?.classList.remove('open');
+    nEl?.classList.toggle('open');
+  } else if(which === 'profile'){
+    nEl?.classList.remove('open');
+    pEl?.classList.toggle('open');
+  } else {
+    nEl?.classList.remove('open');
+    pEl?.classList.remove('open');
+  }
+}
+
+document.addEventListener('click', (e) => {
+  if(!e.target.closest('.gm-notif-wrap') && !e.target.closest('.gm-profile-wrap')){
+    toggleTopDropdown(null);
+  }
+  if(!e.target.closest('.gm-global-search')){
+    document.getElementById('globalSearchDropdown')?.classList.remove('open');
+  }
+});
+
+function handleGlobalSearch(rawQuery){
+  const dd = document.getElementById('globalSearchDropdown');
+  if(!dd) return;
+  const q = String(rawQuery || '').trim().toLowerCase();
+  if(!q){
+    dd.classList.remove('open');
+    dd.innerHTML = '';
+    return;
+  }
+
+  const hits = [];
+  const navTargets = [
+    { label: '🏠 Dashboard Overview', page: 'dashboard' },
+    { label: '📷 Scan & Classify Camera / Upload', page: 'scan' },
+    { label: '📊 Environmental Analytics', page: 'analytics' },
+    { label: '💡 Eco Tips & Daily Challenge', page: 'ecotips' },
+    { label: '🌿 My Environmental Impact', page: 'impact' },
+    { label: '🗄️ Scan Dataset — All Records History', page: 'settings', scroll: 'settingsDatasetSection' }
+  ];
+  navTargets.forEach(t => {
+    if(t.label.toLowerCase().includes(q)){
+      hits.push(`<button type="button" class="gm-search-hit" onclick="document.getElementById('globalSearchDropdown').classList.remove('open'); navigatePage('${t.page}', null, ${t.scroll ? `'${t.scroll}'` : 'null'})"><span>${t.label}</span><span style="font-size:.68rem;color:var(--gm-neon)">Page</span></button>`);
+    }
+  });
+
+  const recMatches = history.filter(h =>
+    [h.scanId, h.object_name, h.primary_material, h.category, h.type].filter(Boolean).join(' ').toLowerCase().includes(q)
+  ).slice(0, 6);
+
+  recMatches.forEach(h => {
+    const safeId = escapeHtml(h.scanId);
+    hits.push(`<button type="button" class="gm-search-hit" onclick="document.getElementById('globalSearchDropdown').classList.remove('open'); openScanReport('${safeId}')"><span>🔍 <strong>${safeId}</strong> · ${escapeHtml(h.object_name || h.label)}</span><span style="font-size:.68rem;color:var(--ink-soft)">${escapeHtml(h.category || h.type)}</span></button>`);
+  });
+
+  if(hits.length === 0){
+    hits.push(`<div style="padding:.6rem .75rem;font-size:.78rem;color:var(--ink-soft)">No scans or pages match "${escapeHtml(q)}".</div>`);
+  }
+  dd.innerHTML = hits.join('');
+  dd.classList.add('open');
+}
+
+function renderTopNotifications(){
+  const listEl = document.getElementById('gmNotifList');
+  const dotEl = document.getElementById('gmNotifDot');
+  if(!listEl) return;
+
+  const eco = loadEcoState();
+  const doneToday = eco.lastDoneDate === getTodayDateKey();
+  const realCnt = history.filter(h => h.record_type === 'REAL' || !h.isDemo).length;
+  const items = [];
+  if(gmUserPrefs.ecoNotifications && !doneToday){
+    items.push({ text: '🌱 Daily Green Challenge pending today! Keep your eco streak alive.', page: 'ecotips' });
+  }
+  items.push({ text: `🗄️ ${realCnt} real scan${realCnt === 1 ? '' : 's'} & ${history.length} total records stored.`, page: 'settings', scroll: 'settingsDatasetSection' });
+  const modTxt = document.getElementById('modelTxt')?.textContent || 'System Ready';
+  items.push({ text: `⚡ Vision Engine status: ${modTxt}`, page: 'scan' });
+
+  listEl.innerHTML = items.map(it =>
+    `<button type="button" class="gm-search-hit" onclick="toggleTopDropdown(null); navigatePage('${it.page}', null, ${it.scroll ? `'${it.scroll}'` : 'null'})"><span>${escapeHtml(it.text)}</span></button>`
+  ).join('');
+  if(dotEl) dotEl.style.display = (gmUserPrefs.ecoNotifications && !doneToday) ? 'block' : 'none';
+}
+
+function markNotificationsRead(){
+  const dotEl = document.getElementById('gmNotifDot');
+  if(dotEl) dotEl.style.display = 'none';
+  toggleTopDropdown(null);
+}
+
+function handleDashQuickDrop(e){
+  e.preventDefault();
+  const f = e.dataTransfer?.files?.[0];
+  if(f){
+    navigatePage('scan', 'up');
+    renderUpload(f);
+  }
+}
+
+function renderDashboardWidgets(){
+  const filtered = getFilteredHistory();
+  const totalCo2 = stats.co2 || 0;
+  const treesEq = totalCo2 > 0 ? (totalCo2 / 21).toFixed(2) : '0.00';
+
+  const setTxt = (id, v) => { const el = document.getElementById(id); if(el) el.textContent = v; };
+  setTxt('dashTreesEq', treesEq);
+  setTxt('scanQuickTotal', stats.total);
+  setTxt('scanQuickCo2', totalCo2 > 0 ? totalCo2.toFixed(2) + ' kg' : '0.00 kg');
+  setTxt('scanQuickTrees', totalCo2 > 0 ? (totalCo2 / 21).toFixed(1) : '0.0');
+  setTxt('scanQuickRate', stats.rate.toFixed(0) + '%');
+
+  const realCnt = history.filter(h => h.record_type === 'REAL' || !h.isDemo).length;
+  const demoCnt = history.length - realCnt;
+  setTxt('dashScopeNote', `${realCnt} Real · ${demoCnt} Demo`);
+
+  // Recent Activity (top 4)
+  const actEl = document.getElementById('dashRecentActivityList');
+  if(actEl){
+    const recents = filtered.slice(0, 4);
+    if(recents.length === 0){
+      actEl.innerHTML = `<div style="padding:1rem;text-align:center;font-size:.8rem;color:var(--ink-soft)">No scans yet. Upload an item or start the camera to record your first scan!</div>`;
+    } else {
+      actEl.innerHTML = recents.map(h => {
+        const imgSrc = getRecordDisplayImageUrl(h);
+        const safeId = escapeHtml(h.scanId);
+        const isBio = h.biodegradability === 'biodegradable' || h.type === 'bio';
+        const pillCls = isBio ? 'bio' : (h.type === 'mixed' ? 'mixed' : (h.biodegradability === 'non_biodegradable' ? 'non' : 'unknown'));
+        const pillLbl = isBio ? 'Biodegradable' : (h.biodegradability === 'non_biodegradable' ? 'Non-Degradable' : 'Needs Review');
+        const dtStr = h.timestamp ? new Date(h.timestamp).toLocaleDateString([], { month:'short', day:'numeric' }) : '';
+        return `
+          <div class="gm-activity-row" onclick="openScanReport('${safeId}')">
+            <div class="gm-act-thumb">${imgSrc ? `<img src="${escapeHtml(imgSrc)}" alt="" style="width:100%;height:100%;object-fit:cover"/>` : `<span>${escapeHtml(h.emoji || '📦')}</span>`}</div>
+            <div style="flex:1;min-width:0">
+              <div style="font-weight:700;font-size:.83rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(h.object_name || h.label)}</div>
+              <div style="font-size:.69rem;color:var(--ink-soft)"><code>${safeId}</code> · ${escapeHtml(h.primary_material || 'Material N/A')}</div>
+            </div>
+            <span class="gm-pill-tag ${pillCls}">${pillLbl}</span>
+            <span style="font-size:.7rem;color:var(--ink-soft);white-space:nowrap">${escapeHtml(dtStr)}</span>
+          </div>`;
+      }).join('');
+    }
+  }
+
+  // Eco Tip carousel preview
+  const tipEl = document.getElementById('dashEcoTipPreview');
+  const dotsEl = document.getElementById('dashEcoDots');
+  if(tipEl){
+    const t = GM_ECO_TIPS_DATA[_dashEcoTipIdx % GM_ECO_TIPS_DATA.length];
+    tipEl.innerHTML = `
+      <div style="width:52px;height:52px;border-radius:14px;background:rgba(34,229,104,0.14);border:1px solid var(--gm-border-neon);display:flex;align-items:center;justify-content:center;font-size:1.75rem;flex-shrink:0">${t.icon}</div>
+      <div>
+        <div style="font-family:var(--font-head);font-size:.9rem;font-weight:800;color:var(--ink);margin-bottom:.2rem">${escapeHtml(t.title)}</div>
+        <div style="font-size:.76rem;color:var(--ink-soft);line-height:1.45">${escapeHtml(t.text)}</div>
+      </div>`;
+  }
+  const scanTipEl = document.getElementById('scanBottomEcoTip');
+  if(scanTipEl){
+    const t2 = GM_ECO_TIPS_DATA[(_dashEcoTipIdx + 1) % GM_ECO_TIPS_DATA.length];
+    scanTipEl.innerHTML = `
+      <div class="glass-card-head">
+        <div class="glass-card-title">💡 Eco Tips</div>
+        <button type="button" class="gm-link-btn" onclick="navigatePage('ecotips')">View All →</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:.8rem">
+        <div style="width:46px;height:46px;border-radius:12px;background:rgba(34,229,104,0.14);border:1px solid var(--gm-border-neon);display:flex;align-items:center;justify-content:center;font-size:1.45rem;flex-shrink:0">${t2.icon}</div>
+        <div>
+          <div style="font-family:var(--font-head);font-size:.86rem;font-weight:800;color:var(--ink);margin-bottom:.15rem">${escapeHtml(t2.title)}</div>
+          <div style="font-size:.74rem;color:var(--ink-soft);line-height:1.4">${escapeHtml(t2.text)}</div>
+        </div>
+      </div>`;
+  }
+  if(dotsEl){
+    dotsEl.innerHTML = GM_ECO_TIPS_DATA.map((_, i) =>
+      `<button type="button" aria-label="Tip ${i+1}" onclick="_dashEcoTipIdx=${i}; renderDashboardWidgets();" style="width:${i===_dashEcoTipIdx?'18px':'7px'};height:7px;border-radius:999px;border:none;cursor:pointer;background:${i===_dashEcoTipIdx?'var(--gm-neon)':'rgba(150,180,160,0.35)'};transition:all .2s"></button>`
+    ).join('');
+  }
+
+  // Dashboard Progress Chart
+  if(typeof Chart !== 'undefined'){
+    const ctx = document.getElementById('dashProgressChart');
+    if(ctx){
+      const range = document.getElementById('dashProgressRange')?.value || 'month';
+      const nowMs = Date.now();
+      const maxDays = range === 'month' ? 30 : (range === '3m' ? 90 : 0);
+      const pts = [...filtered].reverse().filter(h => {
+        if(!maxDays || !h.timestamp) return true;
+        return (nowMs - new Date(h.timestamp).getTime()) <= (maxDays * 86400000);
+      });
+      let acc = 0;
+      const labels = pts.length ? pts.map((h, i) => h.scanId || `#${i+1}`) : ['No Scans'];
+      const vals = pts.length ? pts.map(h => { acc += (typeof h.co2AvoidedKg === 'number' ? h.co2AvoidedKg : 0); return parseFloat(acc.toFixed(3)); }) : [0];
+      if(dashProgressChartInst) dashProgressChartInst.destroy();
+      const isLight = document.body.getAttribute('data-theme') === 'light';
+      dashProgressChartInst = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Cumulative CO₂e (kg)',
+            data: vals,
+            borderColor: '#26e86c',
+            backgroundColor: 'rgba(38,232,108,0.16)',
+            fill: true,
+            tension: 0.35,
+            pointRadius: pts.length > 15 ? 1.5 : 3.5,
+            pointBackgroundColor: '#84f54c'
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, ticks: { color: isLight ? '#2d4a36' : '#cbe5d4', font: { size: 10 } }, grid: { color: isLight ? 'rgba(22,138,62,0.12)' : 'rgba(34,229,104,0.12)' } },
+            x: { ticks: { color: isLight ? '#2d4a36' : '#96b8a2', font: { size: 9 }, maxTicksLimit: 6 }, grid: { display: false } }
+          }
+        }
+      });
+    }
+  }
+}
+
+function renderEcoTipsPage(){
+  const eco = loadEcoState();
+  const today = getTodayDateKey();
+  const doneToday = eco.lastDoneDate === today;
+  const ch = GM_DAILY_CHALLENGES[(_ecoChallengeIdx || eco.challengeIdx || 0) % GM_DAILY_CHALLENGES.length];
+
+  const setTxt = (id, v) => { const el = document.getElementById(id); if(el) el.textContent = v; };
+  setTxt('ecoChallengeDate', today);
+  setTxt('ecoDailyCountTxt', doneToday ? '1 / 1' : '0 / 1');
+  setTxt('ecoDailyTitle', ch.title);
+  setTxt('ecoDailyDesc', ch.desc);
+  setTxt('ecoStreakCount', eco.streak || 0);
+
+  const btnDone = document.getElementById('btnEcoMarkDone');
+  if(btnDone){
+    btnDone.textContent = doneToday ? '✓ Completed Today!' : '✓ Mark as Done';
+    btnDone.style.opacity = doneToday ? '0.85' : '1';
+  }
+
+  const swapEl = document.getElementById('ecoSwapBox');
+  if(swapEl){
+    const s = GM_SUSTAINABLE_SWAPS[_ecoSwapIdx % GM_SUSTAINABLE_SWAPS.length];
+    swapEl.innerHTML = `
+      <div style="padding:.7rem;border-radius:12px;background:rgba(34,229,104,0.1);border:1px solid rgba(34,229,104,0.35)">
+        <div style="font-size:.66rem;font-weight:800;color:var(--gm-neon);margin-bottom:.35rem">CHOOSE THIS ✓</div>
+        <div style="font-size:2rem;margin-bottom:.25rem">${s.goodEmoji}</div>
+        <div style="font-weight:700;font-size:.82rem">${escapeHtml(s.goodTitle)}</div>
+        <div style="font-size:.68rem;color:var(--ink-soft)">${escapeHtml(s.goodDesc)}</div>
+      </div>
+      <div style="font-family:var(--font-head);font-weight:800;color:var(--gm-lime);font-size:.95rem">VS</div>
+      <div style="padding:.7rem;border-radius:12px;background:rgba(239,83,80,0.08);border:1px solid rgba(239,83,80,0.3)">
+        <div style="font-size:.66rem;font-weight:800;color:var(--non-mid);margin-bottom:.35rem">AVOID THIS ✕</div>
+        <div style="font-size:2rem;margin-bottom:.25rem">${s.badEmoji}</div>
+        <div style="font-weight:700;font-size:.82rem">${escapeHtml(s.badTitle)}</div>
+        <div style="font-size:.68rem;color:var(--ink-soft)">${escapeHtml(s.badDesc)}</div>
+      </div>`;
+  }
+
+  const accEl = document.getElementById('ecoAccordionList');
+  if(accEl && !accEl.dataset.rendered){
+    accEl.dataset.rendered = '1';
+    accEl.innerHTML = GM_ACCORDION_GUIDES.map((g, idx) => `
+      <div class="gm-acc-item ${idx === 0 ? 'open' : ''}" id="ecoAcc_${idx}">
+        <button type="button" class="gm-acc-btn" onclick="toggleEcoAccordion(${idx})">
+          <span>${g.icon} ${escapeHtml(g.title)}</span><span>▾</span>
+        </button>
+        <div class="gm-acc-body">${escapeHtml(g.body)}</div>
+      </div>`).join('');
+  }
+
+  const pct = Math.min(100, Math.round((stats.total * 4) + ((eco.totalDone || 0) * 15)));
+  setTxt('ecoProgressPct', `${pct}%`);
+  setTxt('ecoProgCo2', `${(stats.co2 || 0).toFixed(2)} kg`);
+  setTxt('ecoProgScans', stats.total);
+  setTxt('ecoProgDone', eco.totalDone || 0);
+}
+
+function toggleDailyEcoChallenge(){
+  const eco = loadEcoState();
+  const today = getTodayDateKey();
+  if(eco.lastDoneDate === today){
+    eco.lastDoneDate = '';
+    eco.streak = Math.max(0, (eco.streak || 1) - 1);
+    eco.totalDone = Math.max(0, (eco.totalDone || 1) - 1);
+  } else {
+    eco.lastDoneDate = today;
+    eco.streak = (eco.streak || 0) + 1;
+    eco.totalDone = (eco.totalDone || 0) + 1;
+  }
+  saveEcoState(eco);
+  renderEcoTipsPage();
+  renderMyImpactPage();
+  renderTopNotifications();
+}
+
+function cycleDailyChallengePrompt(){
+  _ecoChallengeIdx = (_ecoChallengeIdx + 1) % GM_DAILY_CHALLENGES.length;
+  const eco = loadEcoState();
+  eco.challengeIdx = _ecoChallengeIdx;
+  saveEcoState(eco);
+  renderEcoTipsPage();
+}
+
+function cycleSustainablePair(){
+  _ecoSwapIdx = (_ecoSwapIdx + 1) % GM_SUSTAINABLE_SWAPS.length;
+  renderEcoTipsPage();
+}
+
+function toggleEcoAccordion(idx){
+  document.getElementById(`ecoAcc_${idx}`)?.classList.toggle('open');
+}
+
+function renderMyImpactPage(){
+  const records = getFilteredHistory();
+  const bioCnt = records.filter(h => h.biodegradability === 'biodegradable' || h.type === 'bio').length;
+  const nonCnt = records.filter(h => h.biodegradability !== 'biodegradable' && h.type !== 'bio').length;
+  const recycCnt = records.filter(h => h.recyclable === 'yes' || h.biodegradability === 'biodegradable').length;
+  const eco = loadEcoState();
+
+  const setTxt = (id, v) => { const el = document.getElementById(id); if(el) el.textContent = v; };
+  setTxt('impCo2', (stats.co2 || 0).toFixed(3) + ' kg');
+  setTxt('impWeight', (stats.weight || 0).toFixed(2) + ' kg');
+  setTxt('impTotal', records.length);
+  setTxt('impBioCount', bioCnt);
+  setTxt('impNonCount', nonCnt);
+  setTxt('impRecycCount', recycCnt);
+
+  const score = Math.min(100, (records.length * 5) + ((eco.totalDone || 0) * 15));
+  const rank = score >= 80 ? 'Eco Warrior' : (score >= 45 ? 'Green Guardian' : (score >= 15 ? 'Eco Starter' : 'Seedling'));
+  setTxt('impRankPct', `${score}%`);
+  setTxt('impRankTitle', rank);
+
+  const badgesEl = document.getElementById('impBadgesGrid');
+  if(badgesEl){
+    const milestones = [
+      { icon: '🌱', title: 'First Scan', unlocked: records.length >= 1, req: 'Scan at least 1 object' },
+      { icon: '♻️', title: 'Sorting Champion', unlocked: recycCnt >= 5, req: 'Classify 5+ recyclable/bio items' },
+      { icon: '🔥', title: 'Habit Streak', unlocked: (eco.streak || 0) >= 1, req: 'Complete 1 Daily Eco Challenge' },
+      { icon: '🌍', title: 'Carbon Guardian', unlocked: (stats.co2 || 0) >= 0.5, req: 'Avoid 0.5+ kg CO₂e (Est.)' }
+    ];
+    badgesEl.innerHTML = milestones.map(m => `
+      <div style="padding:.72rem;border-radius:12px;border:1px solid ${m.unlocked ? 'var(--gm-border-neon)' : 'var(--border)'};background:${m.unlocked ? 'rgba(34,229,104,0.12)' : 'rgba(255,255,255,0.02)'};opacity:${m.unlocked ? '1' : '0.62'}">
+        <div style="font-size:1.45rem;margin-bottom:.25rem">${m.icon}</div>
+        <div style="font-family:var(--font-head);font-weight:800;font-size:.82rem;color:${m.unlocked ? 'var(--gm-neon)' : 'var(--ink)'}">${escapeHtml(m.title)} ${m.unlocked ? '✓' : '🔒'}</div>
+        <div style="font-size:.69rem;color:var(--ink-soft);margin-top:.15rem">${escapeHtml(m.req)}</div>
+      </div>`).join('');
+  }
+
+  if(typeof Chart !== 'undefined'){
+    const ctx = document.getElementById('chartImpactTimeline');
+    if(ctx){
+      const chrono = [...records].reverse();
+      let acc = 0;
+      const labels = chrono.length ? chrono.map((h, i) => h.scanId || `#${i+1}`) : ['None'];
+      const vals = chrono.length ? chrono.map(h => { acc += (typeof h.co2AvoidedKg === 'number' ? h.co2AvoidedKg : 0); return parseFloat(acc.toFixed(3)); }) : [0];
+      if(impactTimelineChartInst) impactTimelineChartInst.destroy();
+      const isLight = document.body.getAttribute('data-theme') === 'light';
+      impactTimelineChartInst = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{ label: 'Est. CO₂e Avoided (kg)', data: vals, backgroundColor: 'rgba(34,229,104,0.68)', borderRadius: 6 }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, ticks: { color: isLight ? '#2d4a36' : '#cbe5d4', font: { size: 10 } } },
+            x: { ticks: { color: isLight ? '#2d4a36' : '#96b8a2', font: { size: 9 } } }
+          }
+        }
+      });
+    }
+  }
+}
+
+function toggleEditProfileForm(force = null){
+  const dr = document.getElementById('editProfileDrawer');
+  if(!dr) return;
+  const open = force !== null ? force : dr.style.display === 'none';
+  dr.style.display = open ? 'block' : 'none';
+  if(open && currentPortalUser){
+    document.getElementById('editProfNameIn').value = currentPortalUser.name || '';
+    document.getElementById('editProfLocIn').value = currentPortalUser.location || '';
+    document.getElementById('editProfBioIn').value = currentPortalUser.bio || 'Think Green. Live Clean. 🌱';
+  }
+}
+
+async function saveProfileSettings(){
+  if(!currentPortalUser) return;
+  const newName = (document.getElementById('editProfNameIn')?.value || '').trim();
+  const newLoc = (document.getElementById('editProfLocIn')?.value || '').trim();
+  const newBio = (document.getElementById('editProfBioIn')?.value || '').trim();
+  const msgEl = document.getElementById('editProfMsg');
+  if(!newName){ alert('Name cannot be empty.'); return; }
+
+  const token = getServerSessionToken();
+  if(token){
+    try {
+      const resp = await fetch('/api/auth/profile', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Session-Token': token },
+        body: JSON.stringify({ name: newName, location: newLoc, bio: newBio })
+      });
+      if(resp.ok){
+        const d = await resp.json();
+        if(d.user) Object.assign(currentPortalUser, d.user);
+      }
+    } catch(e){}
+  }
+
+  currentPortalUser.name = newName;
+  currentPortalUser.location = newLoc;
+  currentPortalUser.bio = newBio;
+  try { localStorage.setItem('greenmind_current_user', JSON.stringify(currentPortalUser)); } catch(e){}
+
+  const setTxt = (id, v) => { const el = document.getElementById(id); if(el) el.textContent = v; };
+  setTxt('userDisplayId', newName);
+  setTxt('userDropdownName', newName);
+  setTxt('dashWelcomeName', `${newName.split(' ')[0]}! 🌿`);
+  renderSettingsPage();
+  if(msgEl){ msgEl.textContent = '✓ Profile saved!'; msgEl.style.display = 'block'; setTimeout(() => { msgEl.style.display = 'none'; toggleEditProfileForm(false); }, 1100); }
+}
+
+function renderSettingsTelemetry(){
+  const scope = document.getElementById('setTelScope')?.value || 'all';
+  const subset = history.filter(h => {
+    const isReal = (h.record_type === 'REAL' || !h.isDemo);
+    if(scope === 'real_only') return isReal;
+    if(scope === 'demo_only') return !isReal;
+    return true;
+  });
+  const co2 = subset.reduce((s, h) => s + (typeof h.co2AvoidedKg === 'number' ? h.co2AvoidedKg : 0), 0);
+  const wt = subset.reduce((s, h) => s + (typeof h.weightKg === 'number' ? h.weightKg : 0), 0);
+  const scored = subset.map(h => parseFloat(h.conf)).filter(n => !isNaN(n));
+  const avgC = scored.length ? (scored.reduce((a, b) => a + b, 0) / scored.length).toFixed(1) + '%' : 'N/A';
+
+  const setTxt = (id, v) => { const el = document.getElementById(id); if(el) el.textContent = v; };
+  setTxt('setTelCo2', co2 > 0 ? co2.toFixed(2) + ' kg' : '0.00 kg');
+  setTxt('setTelWeight', wt > 0 ? wt.toFixed(2) + ' kg' : '0.00 kg');
+  setTxt('setTelScans', subset.length);
+  setTxt('setTelConf', avgC);
+
+  if(typeof Chart !== 'undefined'){
+    const ctx = document.getElementById('settingsTelemetryChart');
+    if(ctx){
+      const chrono = [...subset].reverse();
+      let acc = 0;
+      const labels = chrono.length ? chrono.map((h, i) => h.scanId || `#${i+1}`) : ['Empty'];
+      const vals = chrono.length ? chrono.map(h => { acc += (typeof h.co2AvoidedKg === 'number' ? h.co2AvoidedKg : 0); return parseFloat(acc.toFixed(3)); }) : [0];
+      if(settingsTelemetryChartInst) settingsTelemetryChartInst.destroy();
+      const isLight = document.body.getAttribute('data-theme') === 'light';
+      settingsTelemetryChartInst = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [{ data: vals, borderColor: '#26e86c', backgroundColor: 'rgba(38,232,108,0.16)', fill: true, tension: 0.35, pointRadius: 2 }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, ticks: { color: isLight ? '#2d4a36' : '#96b8a2', font: { size: 9 } } },
+            x: { display: false }
+          }
+        }
+      });
+    }
+  }
+}
+
+function clearClientCache(){
+  let cleared = 0;
+  for(const k of Object.keys(localStorage)){
+    if(k.startsWith('gm_research_cache_') || k.startsWith('gm_vision_cache_')){
+      localStorage.removeItem(k);
+      cleared++;
+    }
+  }
+  renderSettingsPage();
+  alert(`✓ Cleared ${cleared} cached lookup entr${cleared === 1 ? 'y' : 'ies'}. Saved scan records were kept intact.`);
+}
+
+function renderSettingsPage(){
+  const u = currentPortalUser;
+  const setTxt = (id, v) => { const el = document.getElementById(id); if(el) el.textContent = v; };
+  if(u){
+    setTxt('setProfName', u.name || u.id || 'Eco Analyst');
+    setTxt('setProfEmail', u.email || (u.id + '@greenmind.eco'));
+    setTxt('setProfLocation', u.location ? `📍 ${u.location}` : '📍 Location not set');
+    setTxt('setProfBio', u.bio || 'Think Green. Live Clean. 🌱');
+    const av = document.getElementById('setProfAvatar');
+    if(av){
+      if(u.picture){
+        av.innerHTML = `<img src="${escapeHtml(u.picture)}" alt="" style="width:100%;height:100%;object-fit:cover"/>`;
+      } else if(u.initial){
+        av.textContent = u.initial;
+      } else {
+        av.textContent = '👤';
+      }
+    }
+  }
+
+  let totalBytes = 0;
+  try {
+    for(const k of Object.keys(localStorage)) totalBytes += (localStorage.getItem(k) || '').length * 2;
+  } catch(e){}
+  setTxt('setStorageBytes', `~${(totalBytes / 1024).toFixed(1)} KB Local Storage`);
+  setTxt('setStoredCount', `${history.length} total (${history.filter(h=>h.record_type==='REAL'||!h.isDemo).length} Real / ${history.filter(h=>h.record_type==='DEMO'||h.isDemo).length} Demo)`);
+  setTxt('setEngineStatus', getVisionApiEndpoint() ? 'Gemini Multimodal + TF.js' : 'TensorFlow.js Local');
+  setTxt('setDbStatus', getServerSessionToken() ? 'SQLite Server Synced' : 'Browser Portal Storage');
+
+  renderSettingsTelemetry();
+}
+
 </script>
 </body>
 </html>
