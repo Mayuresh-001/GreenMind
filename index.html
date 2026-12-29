@@ -3871,7 +3871,6 @@ html.gm-skip-intro .gm-startup-splash{
       <button class="btn-sm btn-seed" onclick="loadSampleTelemetry()" title="Load pre-calibrated sample telemetry dataset">✨ Load Demo Data</button>
       <button class="btn-sm" style="background:none;border-color:var(--border)" onclick="clearDemoData()" title="Clear only demo records while preserving real user scans">🧹 Clear Demo Data</button>
       <button class="btn-sm btn-export" onclick="exportHistoryCSV()" title="Export clean tabular dataset in CSV format">📥 Export CSV</button>
-      <button class="btn-sm btn-export" onclick="exportHistoryJSON()" title="Export telemetry in JSON format">📥 JSON</button>
       <button class="btn-sm" onclick="clearHistory()" title="Clear all telemetry records">Clear All</button>
     </div>
   </div>
@@ -3916,7 +3915,7 @@ html.gm-skip-intro .gm-startup-splash{
      FOOTER
 ====================================================== -->
 <footer>
-  <p>Built with ❤️ &amp; <strong>Gemini Multimodal Vision + TensorFlow.js &amp; SQLite</strong> — <strong>v3.4.2</strong> (<a href="javascript:window.location.reload(true);" style="color:var(--bio);text-decoration:underline;">Refresh Build</a>)</p>
+  <p>Built with ❤️ &amp; <strong>Gemini Multimodal Vision + TensorFlow.js &amp; SQLite</strong> — <strong>v3.4.3</strong> (<a href="javascript:window.location.reload(true);" style="color:var(--bio);text-decoration:underline;">Refresh Build</a>)</p>
 </footer>
 
 </div><!-- /app -->
@@ -3958,7 +3957,7 @@ html.gm-skip-intro .gm-startup-splash{
 /* ============================================================
    CACHE-BUSTING BUILD ENFORCER & VERSION CHECK
 ============================================================ */
-const GREENMIND_APP_BUILD = '3.4.2';
+const GREENMIND_APP_BUILD = '3.4.3';
 (function enforceBuildVersion(){
   try {
     const params = new URLSearchParams(window.location.search);
@@ -7284,69 +7283,6 @@ function exportHistoryCSV(){
   const filterSuffix = (activeFilterMaterial !== 'all' || activeFilterConfidence > 0 || activeFilterScope !== 'all') ? `_${activeFilterScope}_filtered` : '';
   const csvContent = [headers.join(','), ...rows].join('\r\n');
   downloadBlob(csvContent, `greenmind_waste_telemetry${filterSuffix}_${formatDateFile(new Date())}.csv`, 'text/csv;charset=utf-8;');
-}
-
-function exportHistoryJSON(){
-  const records = getFilteredHistory();
-  if(records.length === 0){
-    alert('No scan telemetry matches the active filters. Adjust your filters or scan an item first!');
-    return;
-  }
-
-  const exportPayload = {
-    dataset_name: "GreenMind AI Waste Intelligence & Material Research Logs",
-    version: "3.0.0",
-    schema: "material-intelligence-v3",
-    exported_at: new Date().toISOString(),
-    total_records: records.length,
-    active_filters: {
-      data_scope: activeFilterScope,
-      material_stream: activeFilterMaterial,
-      min_confidence_pct: activeFilterConfidence
-    },
-    aggregate_summary: {
-      total_scans: stats.total,
-      real_scans: records.filter(r => r.record_type === 'REAL' || !r.isDemo).length,
-      demo_scans: records.filter(r => r.record_type === 'DEMO' || r.isDemo).length,
-      biodegradable_count: stats.bio,
-      non_biodegradable_count: stats.non,
-      diversion_rate_pct: parseFloat(stats.rate.toFixed(1)),
-      total_weight_diverted_kg: parseFloat(stats.weight.toFixed(3)),
-      total_co2e_avoided_kg: parseFloat(stats.co2.toFixed(3))
-    },
-    records: records.map(h => ({
-      scan_id: h.scanId,
-      scan_type: h.record_type || (h.isDemo ? 'DEMO' : 'REAL'),
-      timestamp: h.timestamp,
-      object_name: h.object_name || h.item || h.label,
-      objects_detected: h.objects_detected || [],
-      object_category: h.label || h.type,
-      primary_material: h.primary_material || h.material,
-      secondary_material: h.secondary_material || 'None identified',
-      plastic_identification_code: h.plastic_code || 'N/A',
-      components: h.components || [],
-      confidence_score: (typeof h.confidence === 'number') ? h.confidence : (isNaN(parseFloat(h.conf)) ? null : parseFloat(h.conf)),
-      confidence_tier: h.tier || 'uncertain',
-      quality_status: h.qualityStatus || 'Verified',
-      biodegradability: h.biodegradability || 'uncertain',
-      recyclability: h.recyclable || 'unknown',
-      compostability: h.compostable || 'unknown',
-      reusability: h.reusability || 'Unknown',
-      disposal_recommendation: h.recommended_disposal || null,
-      environmental_analysis: h.environmental_analysis || {},
-      visual_evidence: h.visual_evidence || null,
-      uncertainty_note: h.uncertainty_note || null,
-      research_summary: h.research ? h.research.external_facts_summary : null,
-      research_sources: h.research && Array.isArray(h.research.sources) ? h.research.sources : [],
-      weight_kg: (typeof h.weightKg === 'number' && !isNaN(h.weightKg)) ? h.weightKg : null,
-      decomposition_lifespan: h.decompLabel || 'Unknown',
-      co2e_avoided_kg: (typeof h.co2AvoidedKg === 'number' && !isNaN(h.co2AvoidedKg)) ? h.co2AvoidedKg : null
-    }))
-  };
-
-  const filterSuffix = (activeFilterMaterial !== 'all' || activeFilterConfidence > 0 || activeFilterScope !== 'all') ? `_${activeFilterScope}_filtered` : '';
-  const jsonContent = JSON.stringify(exportPayload, null, 2);
-  downloadBlob(jsonContent, `greenmind_waste_telemetry${filterSuffix}_${formatDateFile(new Date())}.json`, 'application/json');
 }
 
 /* ============================================================
