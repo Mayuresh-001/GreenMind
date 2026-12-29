@@ -20,6 +20,13 @@
 <!-- Chart.js for Interactive Telemetry & Stream Analytics -->
 <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
+<!-- GreenMind Cinematic Vector Favicon -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%2303150a'/%3E%3Cpath d='M48 22C43 15 36 12 28 12C17 12 10 21 10 32C10 43 18 52 29 52C39 52 47 45 48 35H32V28H54V32C54 47 43 58 29 58C14 58 4 47 4 32C4 17 14 6 28 6C38 6 46 10 51 17L48 22Z' fill='%234ade80'/%3E%3Cpath d='M33 14C37 6 46 4 50 4C50 11 45 18 37 19Z' fill='%23bef264'/%3E%3C/svg%3E"/>
+
+<!-- Three.js WebGL & GSAP Timeline Engine (Local Vendor) -->
+<script src="assets/vendor/three.min.js"></script>
+<script src="assets/vendor/gsap.min.js"></script>
+
 <!-- Google Identity Services (GIS) Official OAuth 2.0 SDK -->
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 
@@ -1828,48 +1835,261 @@ html.gm-skip-intro .gm-startup-splash{
   align-items:center;
   justify-content:center;
   background:#010703;
+  color:#ffffff;
   user-select:none;
   pointer-events:auto;
   overflow:hidden;
-  opacity:1;
-  transition:opacity .85s cubic-bezier(0.4, 0, 0.2, 1), transform .95s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.gm-startup-splash.is-exiting{
-  opacity:0;
-  transform:scale(1.03);
-  pointer-events:none;
-}
-.gm-intro-exact-img{
+.gm-webgl-canvas{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
   display:block;
-  width:100vw;
-  height:100svh;
-  max-width:100%;
-  max-height:100%;
-  object-fit:contain;
-  object-position:center;
-  background:#010703;
-  border:none;
-  filter:none;
+  z-index:1;
   opacity:0;
-  transform:scale(1.025);
-  transition:opacity .95s cubic-bezier(0.22, 1, 0.36, 1), transform 4.2s cubic-bezier(0.16, 1, 0.3, 1);
+  background:#010703;
   pointer-events:none;
-  user-select:none;
 }
-.gm-startup-splash.is-visible .gm-intro-exact-img{
-  opacity:1;
-  transform:scale(1);
+.gm-vignette-layer{
+  position:absolute;
+  inset:0;
+  z-index:2;
+  pointer-events:none;
+  background:radial-gradient(ellipse 84% 76% at 50% 48%, rgba(2,14,7,0) 36%, rgba(1,8,4,0.58) 82%, rgba(0,4,2,0.88) 100%);
 }
+.gm-exit-veil{
+  position:absolute;
+  inset:0;
+  z-index:8;
+  pointer-events:none;
+  opacity:0;
+  background:radial-gradient(circle at 50% 46%, rgba(110,231,183,0.72) 0%, rgba(34,229,104,0.34) 36%, rgba(3,18,9,0.92) 82%);
+  backdrop-filter:blur(0px);
+}
+.gm-corner-foliage{
+  position:absolute;
+  z-index:3;
+  pointer-events:none;
+  opacity:0;
+  filter:drop-shadow(0 10px 24px rgba(0,0,0,0.75));
+}
+.gm-corner-foliage.left{bottom:-14px;left:-16px;width:clamp(140px, 21vw, 290px);}
+.gm-corner-foliage.right{bottom:-14px;right:-16px;width:clamp(140px, 21vw, 290px);}
+.gm-corner-foliage.top-right{top:-12px;right:-12px;width:clamp(105px, 16vw, 210px);}
+
+/* Coordinated Responsive 3D Overlay HUD (Panels, Title, Loader) */
+.gm-intro-hud{
+  position:relative;
+  z-index:5;
+  width:100%;
+  height:100%;
+  max-width:1280px;
+  padding:clamp(.8rem, 2.2vw, 1.8rem);
+  display:grid;
+  grid-template-rows:1fr auto auto;
+  pointer-events:none;
+}
+.gm-hud-wings{
+  display:grid;
+  grid-template-columns:minmax(195px, 255px) 1fr minmax(195px, 255px);
+  align-items:center;
+  gap:clamp(.6rem, 2vw, 1.6rem);
+  width:100%;
+  margin:auto 0;
+}
+.gm-hud-stack{
+  display:flex;
+  flex-direction:column;
+  gap:clamp(.9rem, 2.4vh, 1.55rem);
+}
+.gm-holo-panel{
+  position:relative;
+  background:linear-gradient(148deg, rgba(4,28,15,0.76), rgba(2,14,7,0.82));
+  border:1px solid rgba(110,231,183,0.48);
+  border-radius:14px;
+  padding:.82rem .96rem;
+  display:flex;
+  align-items:center;
+  gap:.82rem;
+  min-height:92px;
+  backdrop-filter:blur(14px);
+  box-shadow:0 16px 38px rgba(0,0,0,0.58), 0 0 24px rgba(52,211,153,0.18), inset 0 1px 0 rgba(209,250,229,0.28);
+  opacity:0;
+  overflow:hidden;
+}
+.gm-holo-panel::before{
+  content:'';
+  position:absolute;
+  top:0;left:12%;right:12%;
+  height:1px;
+  background:linear-gradient(90deg, transparent, rgba(167,243,208,0.85), transparent);
+}
+.gm-holo-panel::after{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:repeating-linear-gradient(0deg, rgba(110,231,183,0.03) 0px, rgba(110,231,183,0.03) 1px, transparent 1px, transparent 4px);
+  pointer-events:none;
+}
+.gm-holo-copy{
+  display:flex;
+  flex-direction:column;
+  line-height:1.22;
+  text-align:left;
+}
+.gm-holo-copy span{
+  font-family:var(--font-head);
+  font-size:.82rem;
+  font-weight:600;
+  color:#e2f5e6;
+}
+.gm-holo-copy strong{
+  font-family:var(--font-head);
+  font-size:.92rem;
+  font-weight:800;
+  color:#58f43b;
+  text-shadow:0 0 12px rgba(88,244,59,0.42);
+}
+.gm-holo-tree-wrap{
+  justify-content:center;
+  flex-direction:column;
+  gap:.22rem;
+  padding:.6rem .75rem;
+  min-height:112px;
+}
+.gm-bottle-laser{
+  transform-origin:center;
+  animation:gmScanBeam 2.1s ease-in-out infinite alternate;
+}
+@keyframes gmScanBeam{
+  0%{transform:translateY(-11px);opacity:0.45;}
+  100%{transform:translateY(11px);opacity:0.95;}
+}
+
+.gm-brand-reveal{
+  text-align:center;
+  margin-bottom:clamp(.35rem, 1vh, .75rem);
+}
+.gm-brand-title{
+  font-family:var(--font-head);
+  font-size:clamp(2.15rem, 4.9vw, 3.65rem);
+  font-weight:800;
+  letter-spacing:-0.035em;
+  line-height:1;
+  color:#ffffff;
+  text-shadow:0 6px 26px rgba(0,0,0,0.92), 0 0 28px rgba(74,222,128,0.28);
+  opacity:0;
+  display:inline-flex;
+  align-items:baseline;
+  justify-content:center;
+}
+.gm-brand-title .mind{
+  color:#4ade80;
+  background:linear-gradient(180deg, #a3f754 0%, #4ade80 55%, #16a34a 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  position:relative;
+  display:inline-block;
+  filter:drop-shadow(0 0 16px rgba(88,244,59,0.48)) drop-shadow(0 4px 14px rgba(0,0,0,0.85));
+}
+.gm-brand-leaf{
+  position:absolute;
+  top:-0.14em;
+  left:0.9em;
+  width:0.32em;
+  height:0.32em;
+  pointer-events:none;
+}
+.gm-brand-sub{
+  font-family:var(--font-body);
+  font-size:clamp(.8rem, 1.8vw, 1.08rem);
+  font-weight:600;
+  letter-spacing:.07em;
+  color:#f1f5f9;
+  margin-top:.34rem;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:.65rem;
+  opacity:0;
+  text-shadow:0 2px 12px rgba(0,0,0,0.95);
+}
+.gm-brand-sub::before,.gm-brand-sub::after{
+  content:'';
+  width:clamp(22px, 4vw, 44px);
+  height:1px;
+  background:linear-gradient(90deg, transparent, rgba(167,243,208,0.75), transparent);
+}
+.gm-brand-sub .hl{color:#58f43b;font-weight:700;}
+
+.gm-loader-stage{
+  width:min(470px, 88vw);
+  margin:0 auto clamp(.4rem, 1.4vh, 1rem);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:.45rem;
+  opacity:0;
+}
+.gm-progress-row{
+  width:100%;
+  display:flex;
+  align-items:center;
+  gap:.48rem;
+}
+.gm-progress-track{
+  flex:1;
+  height:12px;
+  border-radius:999px;
+  background:rgba(2,14,7,0.88);
+  border:1.5px solid rgba(110,231,183,0.62);
+  box-shadow:0 0 18px rgba(74,222,128,0.24), inset 0 2px 5px rgba(0,0,0,0.85);
+  overflow:hidden;
+  padding:2px;
+}
+.gm-progress-fill{
+  width:0%;
+  height:100%;
+  border-radius:999px;
+  background:linear-gradient(90deg, #16a34a 0%, #4ade80 55%, #bef264 100%);
+  box-shadow:0 0 14px rgba(88,244,59,0.82);
+  position:relative;
+}
+.gm-progress-leaf{
+  width:26px;height:26px;
+  flex-shrink:0;
+  filter:drop-shadow(0 0 10px rgba(88,244,59,0.75));
+}
+.gm-loading-caption{
+  font-family:var(--font-body);
+  font-size:.74rem;
+  font-weight:700;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:#e2e8f0;
+  text-align:center;
+  text-shadow:0 2px 10px rgba(0,0,0,0.92);
+}
+.gm-loading-caption strong{color:#58f43b;}
+.gm-loading-sub{
+  font-size:.7rem;
+  color:#a7f3d0;
+  opacity:.92;
+}
+
 .gm-skip-intro-btn{
   position:fixed;
+  top:clamp(.75rem, 2.2vw, 1.3rem);
   right:clamp(.85rem, 2.4vw, 1.5rem);
-  bottom:clamp(.85rem, 2.4vw, 1.4rem);
-  z-index:10;
-  padding:.42rem .9rem;
+  bottom:auto;
+  z-index:12;
+  padding:.42rem .92rem;
   border-radius:999px;
-  border:1px solid rgba(110,231,183,0.45);
-  background:rgba(1,12,6,0.72);
-  backdrop-filter:blur(8px);
+  border:1px solid rgba(110,231,183,0.48);
+  background:rgba(2,16,8,0.76);
+  backdrop-filter:blur(10px);
   color:#d1fae5;
   font-family:var(--font-body);
   font-size:.74rem;
@@ -1877,7 +2097,8 @@ html.gm-skip-intro .gm-startup-splash{
   letter-spacing:.03em;
   cursor:pointer;
   transition:all .2s ease;
-  box-shadow:0 4px 16px rgba(0,0,0,0.45);
+  box-shadow:0 4px 16px rgba(0,0,0,0.48);
+  pointer-events:auto;
 }
 .gm-skip-intro-btn:hover{
   background:rgba(22,163,74,0.34);
@@ -1885,13 +2106,36 @@ html.gm-skip-intro .gm-startup-splash{
   color:#ffffff;
   transform:translateY(-1px);
 }
-@media (prefers-reduced-motion: reduce){
-  .gm-startup-splash,
-  .gm-intro-exact-img{
-    transition-duration:0.15s !important;
-    transform:none !important;
+
+@media(max-width:860px){
+  .gm-intro-hud{
+    grid-template-rows:1fr auto auto auto;
+    padding:.75rem .75rem 1.05rem;
   }
-  .auth-screen{animation:none !important;}
+  .gm-hud-wings{
+    grid-template-columns:1fr 1fr;
+    align-items:end;
+    align-self:end;
+    gap:.5rem;
+    margin:auto 0 .45rem;
+    padding-top:48vw;
+  }
+  .gm-hud-spacer{display:none;}
+  .gm-hud-stack{gap:.5rem;}
+  .gm-holo-panel{min-height:60px;padding:.45rem .56rem;gap:.45rem;border-radius:10px;}
+  .gm-holo-panel svg{width:28px !important;height:28px !important;}
+  .gm-holo-tree-wrap{min-height:60px;padding:.38rem;}
+  .gm-holo-tree-wrap svg{width:64px !important;height:42px !important;}
+  .gm-holo-copy span{font-size:.64rem;}
+  .gm-holo-copy strong{font-size:.72rem;}
+  .gm-brand-reveal{margin-bottom:.3rem;}
+  .gm-brand-title{font-size:clamp(1.75rem, 7.6vw, 2.35rem);}
+  .gm-brand-sub{font-size:.72rem;gap:.38rem;}
+  .gm-loader-stage{margin-bottom:.25rem;}
+  .gm-loading-caption{font-size:.66rem;letter-spacing:.09em;}
+}
+@media (prefers-reduced-motion: reduce){
+  .gm-bottle-laser,.auth-screen{animation:none !important;}
 }
 
 /* =========================================================
@@ -3047,15 +3291,15 @@ body[data-theme="light"] .gm-sidebar {
   margin-bottom: 1rem;
 }
 .gm-sb-logo-wrap {
-  width: 54px;
-  height: 54px;
+  width: 62px;
+  height: 56px;
   border-radius: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(circle at 35% 30%, rgba(34, 229, 104, 0.25), rgba(7, 29, 15, 0.9));
+  background: radial-gradient(circle at 50% 45%, rgba(34, 229, 104, 0.22), rgba(4, 18, 9, 0.92));
   border: 1px solid var(--gm-border-neon);
-  box-shadow: 0 0 22px rgba(34, 229, 104, 0.28);
+  box-shadow: 0 0 24px rgba(34, 229, 104, 0.28);
   margin-bottom: .55rem;
 }
 .gm-sb-title {
@@ -4035,14 +4279,212 @@ body[data-theme="light"] .gm-select { background: #ffffff; }
 </script>
 
 <!-- ======================================================
-     ANIME-CINEMATIC 12-STEP STARTUP SPLASH & WATER PHYSICS
+     UNIFIED CINEMATIC SCULPTED GREENMIND EMBLEM SYMBOL
 ====================================================== -->
+<svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <defs>
+    <linearGradient id="gmRealGMetallic" x1="40" y1="22" x2="188" y2="192" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ecfccb"/>
+      <stop offset="22%" stop-color="#86efac"/>
+      <stop offset="56%" stop-color="#22c55e"/>
+      <stop offset="86%" stop-color="#15803d"/>
+      <stop offset="100%" stop-color="#064e3b"/>
+    </linearGradient>
+    <linearGradient id="gmRealGBevel" x1="30" y1="28" x2="192" y2="184" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.88"/>
+      <stop offset="45%" stop-color="#6ee7b7" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#052e16" stop-opacity="0.8"/>
+    </linearGradient>
+    <radialGradient id="gmRealEarthSphere" cx="35%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#67e8f9"/>
+      <stop offset="30%" stop-color="#0e7490"/>
+      <stop offset="68%" stop-color="#064e3b"/>
+      <stop offset="100%" stop-color="#021f17"/>
+    </radialGradient>
+    <linearGradient id="gmRealLeafGrad" x1="58" y1="4" x2="138" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#d9f99d"/>
+      <stop offset="52%" stop-color="#4ade80"/>
+      <stop offset="100%" stop-color="#15803d"/>
+    </linearGradient>
+    <linearGradient id="gmRealOrbitGrad" x1="12" y1="115" x2="220" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#a7f3d0" stop-opacity="0.25"/>
+      <stop offset="50%" stop-color="#58f43b" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#d1fae5" stop-opacity="0.4"/>
+    </linearGradient>
+    <filter id="gmRealNeonFilter" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="3.2" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <symbol id="gmCinematicEmblem" viewBox="0 0 240 210">
+      <!-- Outer Earth Atmospheric Aura -->
+      <circle cx="115" cy="111" r="46" fill="#22e568" fill-opacity="0.16" filter="url(#gmRealNeonFilter)"/>
+      <!-- Orbital Back Arc -->
+      <path d="M22 142 C45 92, 162 62, 210 82" fill="none" stroke="#4ade80" stroke-width="2" stroke-opacity="0.38" stroke-linecap="round"/>
+      <!-- Detailed Textured Earth Sphere -->
+      <circle cx="115" cy="111" r="35.5" fill="url(#gmRealEarthSphere)" stroke="#a7f3d0" stroke-opacity="0.82" stroke-width="1.6"/>
+      <path d="M96 92 C104 86 116 89 121 97 C118 103 125 109 121 117 C114 123 108 132 99 125 C92 118 91 102 96 92 Z" fill="#4ade80" fill-opacity="0.92"/>
+      <path d="M128 86 C137 91 144 103 140 116 C134 122 128 115 127 104 C126 96 125 89 128 86 Z" fill="#86efac" fill-opacity="0.88"/>
+      <path d="M91 114 Q112 108 136 118" fill="none" stroke="#ffffff" stroke-opacity="0.28" stroke-width="2.2" stroke-linecap="round"/>
+      <ellipse cx="104" cy="94" rx="14" ry="7" transform="rotate(-24 104 94)" fill="#ffffff" fill-opacity="0.26"/>
+      <!-- Dimensional Sculpted Metallic-Emerald G -->
+      <path d="M168 78C156 54 132 42 108 44C68 47 46 78 46 112C46 148 73 176 113 176C149 176 175 151 177 116H122V95H197C199 102 199 108 199 114C199 162 162 196 113 196C62 196 26 158 26 112C26 65 62 24 111 24C144 24 171 39 185 65L168 78Z" fill="url(#gmRealGMetallic)" stroke="url(#gmRealGBevel)" stroke-width="2" filter="url(#gmRealNeonFilter)"/>
+      <!-- Sculpted Botanical Dual Leaves With Midrib Veins -->
+      <path d="M104 42C82 36 63 21 56 3C79 6 98 18 104 42Z" fill="url(#gmRealLeafGrad)" stroke="#d9f99d" stroke-opacity="0.7" stroke-width="0.9"/>
+      <path d="M62 8C77 18 91 29 102 41" stroke="#052e16" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M108 42C109 22 123 9 144 4C140 24 126 38 108 42Z" fill="#4ade80" stroke="#bbf7d0" stroke-opacity="0.65" stroke-width="0.9"/>
+      <path d="M139 8C128 19 117 30 109 41" stroke="#052e16" stroke-width="1.6" stroke-linecap="round"/>
+      <!-- Dual Dimensional Orbital Plasma Rings & Photon Nodes -->
+      <ellipse cx="116" cy="112" rx="108" ry="33" transform="rotate(-18 116 112)" stroke="url(#gmRealOrbitGrad)" stroke-width="2.8" filter="url(#gmRealNeonFilter)"/>
+      <ellipse cx="116" cy="112" rx="102" ry="28" transform="rotate(14 116 112)" stroke="#a7f3d0" stroke-width="1.3" stroke-opacity="0.62" stroke-dasharray="170 65"/>
+      <circle cx="27" cy="144" r="4.2" fill="#ecfdf5" filter="url(#gmRealNeonFilter)"/>
+      <circle cx="206" cy="79" r="3.8" fill="#58f43b" filter="url(#gmRealNeonFilter)"/>
+    </symbol>
+  </defs>
+</svg>
+
 <!-- ======================================================
-     EXACT REFERENCE ARTWORK STARTUP INTRO
+     REALISTIC 3D WEBGL + GSAP 9-STEP CINEMATIC INTRO
 ====================================================== -->
 <div class="gm-startup-splash" id="gmStartupSplash" role="status" aria-live="polite" aria-label="GreenMind loading">
-  <img src="assets/greenmind-intro.jpg" alt="GreenMind — Think Green. Live Clean." class="gm-intro-exact-img" id="gmIntroExactImg"/>
+  <canvas class="gm-webgl-canvas" id="gmWebGLCanvas" aria-hidden="true"></canvas>
+  <div class="gm-vignette-layer" aria-hidden="true"></div>
+  <div class="gm-exit-veil" id="gmExitVeil" aria-hidden="true"></div>
   <button type="button" class="gm-skip-intro-btn" id="gmSkipIntroBtn" onclick="skipCinematicIntro()" aria-label="Skip intro animation">Skip Intro →</button>
+
+  <!-- Layered foreground botanical leaf frames -->
+  <svg class="gm-corner-foliage top-right" id="gmFoliageTR" viewBox="0 0 180 130" fill="none" aria-hidden="true">
+    <path d="M185 -6C145 4 115 26 98 62C136 58 168 34 185 -6Z" fill="#4ade80" fill-opacity="0.82"/>
+    <path d="M178 -4C144 16 122 36 104 58" stroke="#bbf7d0" stroke-width="1.6" stroke-opacity="0.7"/>
+    <path d="M188 22C158 32 138 52 126 78C154 74 176 54 188 22Z" fill="#166534" fill-opacity="0.78"/>
+  </svg>
+  <svg class="gm-corner-foliage left" id="gmFoliageBL" viewBox="0 0 190 150" fill="none" aria-hidden="true">
+    <path d="M-8 154C10 108 48 76 98 70C74 106 38 140 -8 154Z" fill="#0d3b1e"/>
+    <path d="M12 154C40 102 92 84 140 94C98 128 56 146 12 154Z" fill="#22c55e" fill-opacity="0.85"/>
+    <path d="M-12 120C18 82 58 64 104 60" stroke="#86efac" stroke-width="1.5" stroke-opacity="0.55"/>
+    <ellipse cx="44" cy="136" rx="52" ry="22" fill="#031208"/>
+  </svg>
+  <svg class="gm-corner-foliage right" id="gmFoliageBR" viewBox="0 0 190 150" fill="none" aria-hidden="true">
+    <path d="M198 154C180 108 142 76 92 70C116 106 152 140 198 154Z" fill="#0d3b1e"/>
+    <path d="M178 154C150 102 98 84 50 94C92 128 134 146 178 154Z" fill="#22c55e" fill-opacity="0.85"/>
+    <ellipse cx="146" cy="136" rx="52" ry="22" fill="#031208"/>
+  </svg>
+
+  <!-- Step 5–7 HUD Overlay (Strictly Synchronized With GSAP Timeline) -->
+  <div class="gm-intro-hud">
+    <div class="gm-hud-wings">
+
+      <!-- Left Wing: 1) Recycling, 2) Plastic Identification -->
+      <div class="gm-hud-stack">
+        <div class="gm-holo-panel" id="gmCardRecycle">
+          <svg viewBox="0 0 54 54" width="44" height="44" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="gmRecRibbon" x1="8" y1="6" x2="46" y2="48" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#bef264"/><stop offset="100%" stop-color="#16a34a"/>
+              </linearGradient>
+            </defs>
+            <path d="M27 8L34 19H29.5C28 15.5 25.8 13.5 23.2 13.5L18.5 21L13 17.8L19.5 7.5C21.6 5.4 25 5.5 27 8Z" fill="url(#gmRecRibbon)"/>
+            <path d="M43 34L37.5 44H27V38.5H34L37.5 31.5L43 34Z" fill="#4ade80"/>
+            <path d="M12 37L17.8 27L22.5 30.2L17.8 38.5H24.5V44H14.5C11 44 10 40.5 12 37Z" fill="#22c55e"/>
+            <path d="M33 20.5L39.5 22.8L37 29.5L30.5 27.2L33 20.5Z" fill="#86efac"/>
+          </svg>
+          <div class="gm-holo-copy">
+            <span>Reduce</span>
+            <span>Reuse</span>
+            <strong>Recycle</strong>
+          </div>
+        </div>
+
+        <div class="gm-holo-panel" id="gmCardBottle">
+          <svg viewBox="0 0 60 60" width="48" height="48" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="gmPetBody" x1="21" y1="16" x2="38" y2="50" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#a7f3d0" stop-opacity="0.55"/>
+                <stop offset="50%" stop-color="#34d399" stop-opacity="0.22"/>
+                <stop offset="100%" stop-color="#10b981" stop-opacity="0.45"/>
+              </linearGradient>
+            </defs>
+            <path d="M7 14V7H14M46 7H53V14M7 46V53H14M46 53H53V46" stroke="#86efac" stroke-width="2" stroke-linecap="round"/>
+            <rect x="25" y="10" width="10" height="4.5" rx="1.2" fill="#4ade80"/>
+            <path d="M23 17C23 15.3 25.5 14.5 30 14.5C34.5 14.5 37 15.3 37 17V21.5L39 24.5V46C39 48.5 36.2 50 30 50C23.8 50 21 48.5 21 46V24.5L23 21.5V17Z" fill="url(#gmPetBody)" stroke="#d1fae5" stroke-width="1.3"/>
+            <path d="M22 29H38M22 34.5H38M22 40H38M25 22L25 46" stroke="#a7f3d0" stroke-width="1" stroke-opacity="0.68" stroke-linecap="round"/>
+            <line class="gm-bottle-laser" x1="11" y1="30" x2="49" y2="30" stroke="#58f43b" stroke-width="1.8" stroke-opacity="0.9"/>
+            <circle cx="46" cy="43" r="6.8" fill="#58f43b"/>
+            <path d="M43 43L45 45.2L49.2 41" stroke="#03150a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div class="gm-holo-copy">
+            <span>Object Identified</span>
+            <strong>Plastic</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center 3D WebGL Focal Zone (Unobstructed) -->
+      <div class="gm-hud-spacer" aria-hidden="true"></div>
+
+      <!-- Right Wing: 3) Greener Tomorrow Chart, 4) Illuminated Botanical Tree -->
+      <div class="gm-hud-stack">
+        <div class="gm-holo-panel" id="gmCardChart">
+          <svg viewBox="0 0 64 52" width="52" height="42" fill="none" aria-hidden="true">
+            <rect x="6" y="34" width="7" height="12" rx="1.6" fill="#16a34a"/>
+            <rect x="16" y="28" width="7" height="18" rx="1.6" fill="#22c55e"/>
+            <rect x="26" y="21" width="7" height="25" rx="1.6" fill="#4ade80"/>
+            <rect x="36" y="14" width="7" height="32" rx="1.6" fill="#bef264"/>
+            <path d="M6 28L18 22L29 16L45 7M45 7H37.5M45 7V14.5" stroke="#ecfdf5" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M58 6C51 6 47 10 47 17C54 17 58 13 58 6Z" fill="#58f43b"/>
+          </svg>
+          <div class="gm-holo-copy">
+            <span>A Greener</span>
+            <strong>Tomorrow</strong>
+          </div>
+        </div>
+
+        <div class="gm-holo-panel gm-holo-tree-wrap" id="gmCardTree">
+          <svg viewBox="0 0 156 90" width="136" height="78" fill="none" aria-hidden="true">
+            <defs>
+              <radialGradient id="gmTreeAura" cx="50%" cy="55%" r="52%">
+                <stop offset="0%" stop-color="#4ade80" stop-opacity="0.34"/><stop offset="100%" stop-color="#041b0c" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="gmCanopyLight" x1="78" y1="8" x2="78" y2="62" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#bef264"/><stop offset="48%" stop-color="#22c55e"/><stop offset="100%" stop-color="#064e3b"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="78" cy="48" rx="64" ry="34" fill="url(#gmTreeAura)"/>
+            <path d="M10 18H28M10 30H22M128 18H146M134 30H146M10 66H24M132 66H146" stroke="#6ee7b7" stroke-opacity="0.45" stroke-width="1.1"/>
+            <ellipse cx="78" cy="77" rx="52" ry="6" fill="#22c55e" fill-opacity="0.42" stroke="#86efac" stroke-opacity="0.45" stroke-width="0.8"/>
+            <path d="M73 77C74 63 73 51 67 42L60 35M83 77C82 63 83 51 89 42L96 35M76 77V44" stroke="#5c4028" stroke-width="4.2" stroke-linecap="round"/>
+            <path d="M68 77C72 72 75 68 76 62C79 68 82 72 88 77Z" fill="#462f1d"/>
+            <path d="M40 50C32 45 31 33 41 28C43 17 55 12 65 15C71 8 86 8 92 15C103 12 114 18 115 29C124 34 123 47 112 51C103 55 89 54 78 52C66 54 50 55 40 50Z" fill="#0d4423"/>
+            <path d="M45 45C38 41 38 31 46 27C49 18 59 14 67 17C73 11 85 11 90 17C99 15 108 20 109 29C116 34 114 44 106 47C96 50 85 48 78 46C69 49 54 49 45 45Z" fill="url(#gmCanopyLight)"/>
+            <path d="M56 29C53 23 60 17 67 20C72 14 84 14 88 21C95 19 101 25 97 31C92 36 82 35 77 33C70 36 60 35 56 29Z" fill="#86efac" fill-opacity="0.72"/>
+          </svg>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Step 6: Brand Reveal -->
+    <div class="gm-brand-reveal">
+      <div class="gm-brand-title" id="gmBrandTitle">
+        <span>Green</span><span class="mind">Mind<svg class="gm-brand-leaf" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 4C12 4 6 9 5 18C13 18 19 13 20 4Z" fill="#bef264"/><path d="M6 17C10 13 14 9 18 6" stroke="#03150a" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+      </div>
+      <div class="gm-brand-sub" id="gmBrandSubtitle"><span>Think <span class="hl">Green</span>. Live <span class="hl">Clean</span>.</span></div>
+    </div>
+
+    <!-- Step 7: Leaf-Tipped Progress Loader -->
+    <div class="gm-loader-stage" id="gmLoaderStage">
+      <div class="gm-progress-row">
+        <div class="gm-progress-track">
+          <div class="gm-progress-fill" id="gmProgressFill"></div>
+        </div>
+        <svg class="gm-progress-leaf" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <path d="M24 4C13 4 6 10 5 22C16 22 23 15 24 4Z" fill="#58f43b"/>
+          <path d="M6 21C11 16 16 11 22 6" stroke="#03150a" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="gm-loading-caption">LET’S BUILD A <strong>GREENER</strong> PLANET TOGETHER.</div>
+      <div class="gm-loading-sub" id="gmLoadingStatus">Preparing GreenMind 3D Forest &amp; AI Vision…</div>
+    </div>
+  </div>
 </div>
 
 <!-- ======================================================
@@ -4167,21 +4609,8 @@ body[data-theme="light"] .gm-select { background: #ffffff; }
 <section class="gm-landing" id="landingPage" style="display:none" aria-label="GreenMind Home">
   <header class="gm-land-nav">
     <a class="gm-land-brand" href="#landingHero" onclick="scrollLandingSection('landingHero'); return false;">
-      <svg width="38" height="34" viewBox="0 0 240 210" fill="none" aria-hidden="true">
-        <defs>
-          <linearGradient id="gmLandG" x1="55" y1="30" x2="178" y2="178" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#a3f754"/><stop offset="100%" stop-color="#15803d"/>
-          </linearGradient>
-          <radialGradient id="gmLandEarth" cx="38%" cy="35%" r="62%">
-            <stop offset="0%" stop-color="#6ee7b7"/><stop offset="55%" stop-color="#047857"/><stop offset="100%" stop-color="#022c22"/>
-          </radialGradient>
-        </defs>
-        <circle cx="115" cy="111" r="34" fill="url(#gmLandEarth)" stroke="#a7f3d0" stroke-width="2"/>
-        <path d="M97 95C105 90 116 92 122 99C118 106 124 111 120 118C113 123 108 130 100 124C94 118 92 104 97 95Z" fill="#4ade80"/>
-        <path d="M168 78C156 54 132 42 108 44C68 47 46 78 46 112C46 148 73 176 113 176C149 176 175 151 177 116H122V95H197C199 102 199 108 199 114C199 162 162 196 113 196C62 196 26 158 26 112C26 65 62 24 111 24C144 24 171 39 185 65L168 78Z" fill="url(#gmLandG)"/>
-        <path d="M104 42C82 36 64 22 57 4C79 7 97 19 104 42Z" fill="#bef264"/>
-        <path d="M108 42C109 23 122 10 142 5C138 24 125 38 108 42Z" fill="#4ade80"/>
-        <ellipse cx="116" cy="112" rx="106" ry="32" transform="rotate(-18 116 112)" stroke="#58f43b" stroke-width="3"/>
+      <svg width="46" height="40" viewBox="0 0 240 210" fill="none" aria-hidden="true" style="filter:drop-shadow(0 0 10px rgba(74,222,128,0.45))">
+        <use href="#gmCinematicEmblem"/>
       </svg>
       <div>
         <div class="gm-land-brand-title">Green<span>Mind</span></div>
@@ -4340,23 +4769,8 @@ body[data-theme="light"] .gm-select { background: #ffffff; }
     <!-- Left Branding Showcase -->
     <div class="auth-hero">
       <div class="auth-emblem-showcase" aria-hidden="true">
-        <svg viewBox="0 0 240 210" fill="none">
-          <defs>
-            <linearGradient id="authGGrad" x1="55" y1="30" x2="178" y2="178" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#a3f754"/><stop offset="50%" stop-color="#4ade80"/><stop offset="100%" stop-color="#15803d"/>
-            </linearGradient>
-            <radialGradient id="authEarthGrad" cx="38%" cy="35%" r="62%">
-              <stop offset="0%" stop-color="#6ee7b7"/><stop offset="48%" stop-color="#047857"/><stop offset="100%" stop-color="#022c22"/>
-            </radialGradient>
-          </defs>
-          <circle cx="115" cy="111" r="35" fill="url(#authEarthGrad)" stroke="#a7f3d0" stroke-opacity="0.8" stroke-width="1.6"/>
-          <path d="M97 95C105 90 116 92 122 99C118 106 124 111 120 118C113 123 108 130 100 124C94 118 92 104 97 95Z" fill="#4ade80" fill-opacity="0.92"/>
-          <path d="M130 88C138 92 143 102 140 114C135 120 130 114 128 105C127 98 126 91 130 88Z" fill="#86efac" fill-opacity="0.85"/>
-          <path d="M168 78C156 54 132 42 108 44C68 47 46 78 46 112C46 148 73 176 113 176C149 176 175 151 177 116H122V95H197C199 102 199 108 199 114C199 162 162 196 113 196C62 196 26 158 26 112C26 65 62 24 111 24C144 24 171 39 185 65L168 78Z" fill="url(#authGGrad)" stroke="#bbf7d0" stroke-opacity="0.48" stroke-width="1.4"/>
-          <path d="M104 42C82 36 64 22 57 4C79 7 97 19 104 42Z" fill="#bef264"/>
-          <path d="M108 42C109 23 122 10 142 5C138 24 125 38 108 42Z" fill="#4ade80"/>
-          <ellipse cx="116" cy="112" rx="108" ry="34" transform="rotate(-18 116 112)" stroke="#58f43b" stroke-width="2.4"/>
-          <circle cx="28" cy="144" r="3.6" fill="#d1fae5"/><circle cx="206" cy="79" r="3.2" fill="#58f43b"/>
+        <svg viewBox="0 0 240 210" fill="none" style="width:100%;height:auto;overflow:visible">
+          <use href="#gmCinematicEmblem"/>
         </svg>
       </div>
 
@@ -4485,15 +4899,8 @@ body[data-theme="light"] .gm-select { background: #ffffff; }
     <div>
       <div class="gm-sb-brand">
         <div class="gm-sb-logo-wrap" aria-hidden="true">
-          <svg width="32" height="32" viewBox="0 0 64 64" fill="none">
-            <defs>
-              <linearGradient id="gmLogoGrad" x1="10" y1="8" x2="54" y2="56" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#84f54c"/>
-                <stop offset="100%" stop-color="#16a34a"/>
-              </linearGradient>
-            </defs>
-            <path d="M48 20.5C43.5 14.5 36.2 11 28 11C15.8 11 7 20.4 7 32.5C7 44.6 15.8 54 28 54C39.2 54 48.2 46.2 49.6 35.2H31V27.6H56.5V32.5C56.5 48.6 44.4 61 28 61C11.6 61 0 48.6 0 32.5C0 16.4 11.6 4 28 4C38.4 4 47.4 8.7 53 16.4L48 20.5Z" transform="translate(4 0)" fill="url(#gmLogoGrad)"/>
-            <path d="M35 12C39 4 48 2 52 2C52 9 47 16 39 17C37 15 36 13.5 35 12Z" fill="#84f54c"/>
+          <svg width="52" height="46" viewBox="0 0 240 210" fill="none" style="filter:drop-shadow(0 0 8px rgba(74,222,128,0.5))">
+            <use href="#gmCinematicEmblem"/>
           </svg>
         </div>
         <div class="gm-sb-title">Green<span>Mind</span></div>
@@ -10393,215 +10800,45 @@ function clearAuthInputs(){
 
 let _startupTimers = [];
 let _introCompletedThisDocument = false;
-let _envCanvasRaf = null;
-let _envSplashTriggers = { droplets: [], ripples: [], floatingLeaves: [] };
+let _introTimeline = null;
+let _gm3dState = null;
 
-function stopAnimeEnvCanvas(){
-  if(_envCanvasRaf){
-    cancelAnimationFrame(_envCanvasRaf);
-    _envCanvasRaf = null;
-  }
-}
-
-function triggerIslandEmergenceSplash(){
-  const cv = document.getElementById('gmAnimeEnvCanvas');
-  const w = cv ? cv.clientWidth || window.innerWidth : window.innerWidth;
-  const h = cv ? cv.clientHeight || window.innerHeight : window.innerHeight;
-  const cx = w * 0.5;
-  const waterY = h * 0.655;
-  const baseRadius = Math.min(220, w * 0.34);
-
-  // Expanding concentric circular ripples
-  for(let i = 0; i < 5; i++){
-    _envSplashTriggers.ripples.push({
-      x: cx,
-      y: waterY + (i * 2),
-      rx: baseRadius * (0.45 + i * 0.14),
-      ry: 7 + i * 2,
-      alpha: 0.78 - i * 0.12,
-      speed: 1.55 + i * 0.25,
-      delay: i * 160,
-      born: performance.now()
-    });
-  }
-
-  // Ballistic water splashes + cascading stone droplets
-  for(let i = 0; i < 42; i++){
-    const side = (Math.random() - 0.5) * 2; // -1..1 across island base
-    const angle = -Math.PI / 2 + side * 0.95;
-    const speed = 2.4 + Math.random() * 4.2;
-    _envSplashTriggers.droplets.push({
-      x: cx + side * baseRadius * (0.35 + Math.random() * 0.65),
-      y: waterY - Math.random() * 14,
-      vx: Math.cos(angle) * speed * 0.75 + side * 0.7,
-      vy: Math.sin(angle) * speed,
-      r: 1.4 + Math.random() * 2.5,
-      alpha: 0.65 + Math.random() * 0.35,
-      life: 1.0
-    });
-  }
-}
-
-function startAnimeEnvironmentCanvas(isReducedMotion){
-  const cv = document.getElementById('gmAnimeEnvCanvas');
-  if(!cv) return;
-  const ctx = cv.getContext('2d');
-  if(!ctx) return;
-
-  stopAnimeEnvCanvas();
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-  function resize(){
-    const w = cv.clientWidth || window.innerWidth;
-    const h = cv.clientHeight || window.innerHeight;
-    cv.width = Math.max(1, Math.floor(w * dpr));
-    cv.height = Math.max(1, Math.floor(h * dpr));
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-  resize();
-
-  const w0 = cv.clientWidth || window.innerWidth;
-  const h0 = cv.clientHeight || window.innerHeight;
-
-  // Floating backlit anime leaves & atmospheric pollen motes
-  _envSplashTriggers.floatingLeaves = Array.from({ length: 18 }, (_, i) => ({
-    x: Math.random() * w0,
-    y: Math.random() * (h0 * 0.68),
-    size: 4 + Math.random() * 7,
-    vx: 0.18 + Math.random() * 0.32,
-    vy: 0.08 + Math.random() * 0.22,
-    rot: Math.random() * Math.PI * 2,
-    vrot: (Math.random() - 0.5) * 0.025,
-    glow: i % 3 === 0,
-    alpha: 0.35 + Math.random() * 0.5
-  }));
-
-  function drawFrame(ts){
-    const w = cv.clientWidth || window.innerWidth;
-    const h = cv.clientHeight || window.innerHeight;
-    const waterY = h * 0.655;
-    const t = ts * 0.001;
-
-    ctx.clearRect(0, 0, w, h);
-
-    // 1. Subtle edge vignette framing the painted anime forest backdrop
-    const edgeVig = ctx.createRadialGradient(w * 0.5, h * 0.52, Math.min(w, h) * 0.25, w * 0.5, h * 0.5, Math.max(w, h) * 0.78);
-    edgeVig.addColorStop(0, 'rgba(2,14,6,0)');
-    edgeVig.addColorStop(1, 'rgba(1,6,3,0.42)');
-    ctx.fillStyle = edgeVig;
-    ctx.fillRect(0, 0, w, h);
-
-    // 2. Volumetric emerald god-rays from upper forest gap
-    ctx.save();
-    for(let r = 0; r < 4; r++){
-      const rx = w * (0.34 + r * 0.11);
-      const sway = isReducedMotion ? 0 : Math.sin(t * 0.45 + r) * 18;
-      const beam = ctx.createLinearGradient(rx, 0, rx + sway, waterY);
-      beam.addColorStop(0, 'rgba(134,239,172,0.08)');
-      beam.addColorStop(0.65, 'rgba(74,222,128,0.04)');
-      beam.addColorStop(1, 'rgba(167,243,208,0)');
-      ctx.fillStyle = beam;
-      ctx.beginPath();
-      ctx.moveTo(rx - 22, 0);
-      ctx.lineTo(rx + 28, 0);
-      ctx.lineTo(rx + 95 + sway, waterY);
-      ctx.lineTo(rx - 65 + sway, waterY);
-      ctx.closePath();
-      ctx.fill();
+function disposeGreenMind3DScene(){
+  if(!_gm3dState) return;
+  try {
+    if(_gm3dState.rafId) cancelAnimationFrame(_gm3dState.rafId);
+    if(_gm3dState.resizeHandler) window.removeEventListener('resize', _gm3dState.resizeHandler);
+    if(_gm3dState.scene){
+      _gm3dState.scene.traverse(obj => {
+        if(obj.geometry) obj.geometry.dispose();
+        if(obj.material){
+          const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+          mats.forEach(m => {
+            if(m.map) m.map.dispose();
+            if(m.bumpMap) m.bumpMap.dispose();
+            m.dispose();
+          });
+        }
+      });
     }
-    ctx.restore();
-
-    // 3. Soft horizon shimmer overlay aligned with painted lake gleam
-    const horGlow = ctx.createRadialGradient(w * 0.5, waterY, 6, w * 0.5, waterY, Math.min(w * 0.45, 360));
-    horGlow.addColorStop(0, 'rgba(209,250,229,0.28)');
-    horGlow.addColorStop(0.35, 'rgba(88,244,59,0.14)');
-    horGlow.addColorStop(1, 'rgba(2,12,6,0)');
-    ctx.fillStyle = horGlow;
-    ctx.fillRect(0, waterY - 140, w, 180);
-
-    // 4. Translucent dynamic horizontal wave glints over painted reflective water
-    const rows = 28;
-    for(let row = 0; row < rows; row++){
-      const p = row / rows;
-      const y = waterY + p * (h - waterY);
-      const waveOffset = isReducedMotion ? 0 : Math.sin(t * 2.1 + row * 0.72) * (6 + p * 16);
-      const bandW = Math.min(w * 0.58, (90 + p * 220) + Math.sin(row * 1.4 + t) * 24);
-      const alpha = (1 - p * 0.78) * (0.14 + 0.09 * Math.sin(t * 2.7 + row));
-      ctx.fillStyle = row % 3 === 0 ? `rgba(187,247,208,${alpha.toFixed(3)})` : `rgba(74,222,128,${(alpha * 0.75).toFixed(3)})`;
-      ctx.fillRect((w * 0.5) - bandW * 0.5 + waveOffset, y, bandW, 1.1 + p * 1.2);
-    }
-
-    // 6. Expanding elliptical ripples from island emergence
-    const nowMs = performance.now();
-    _envSplashTriggers.ripples = _envSplashTriggers.ripples.filter(rp => {
-      if(nowMs - rp.born < rp.delay) return true;
-      rp.rx += rp.speed;
-      rp.ry += rp.speed * 0.08;
-      rp.alpha *= 0.985;
-      if(rp.alpha < 0.03) return false;
-      ctx.beginPath();
-      ctx.ellipse(rp.x, rp.y, rp.rx, rp.ry, 0, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(167,243,208,${rp.alpha.toFixed(3)})`;
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
-      return true;
-    });
-
-    // 7. Ballistic water splashes & cascading droplets
-    _envSplashTriggers.droplets = _envSplashTriggers.droplets.filter(d => {
-      d.x += d.vx;
-      d.y += d.vy;
-      d.vy += 0.14; // gravity
-      d.life -= 0.016;
-      if(d.life <= 0 || d.y > h) return false;
-      ctx.beginPath();
-      ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(209,250,229,${(d.alpha * d.life).toFixed(3)})`;
-      ctx.fill();
-      return true;
-    });
-
-    // 8. Gently floating sunlit leaves & motes
-    for(const lf of _envSplashTriggers.floatingLeaves){
-      if(!isReducedMotion){
-        lf.x += lf.vx;
-        lf.y += lf.vy + Math.sin(t * 1.6 + lf.x * 0.02) * 0.15;
-        lf.rot += lf.vrot;
-        if(lf.x > w + 20) lf.x = -20;
-        if(lf.y > waterY - 8){ lf.y = -15; lf.x = Math.random() * w; }
-      }
-      ctx.save();
-      ctx.translate(lf.x, lf.y);
-      ctx.rotate(lf.rot);
-      ctx.fillStyle = lf.glow ? `rgba(163,230,53,${lf.alpha})` : `rgba(74,222,128,${lf.alpha})`;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, lf.size, lf.size * 0.44, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
-
-    if(!isReducedMotion){
-      _envCanvasRaf = requestAnimationFrame(drawFrame);
-    }
-  }
-
-  if(isReducedMotion){
-    drawFrame(0);
-  } else {
-    _envCanvasRaf = requestAnimationFrame(drawFrame);
-  }
+    if(_gm3dState.renderer) _gm3dState.renderer.dispose();
+  } catch(e){}
+  _gm3dState = null;
 }
 
 function hideStartupSplashImmediate(){
   _startupTimers.forEach(t => clearTimeout(t));
   _startupTimers = [];
-  stopAnimeEnvCanvas();
+  if(_introTimeline){
+    try { _introTimeline.kill(); } catch(e){}
+    _introTimeline = null;
+  }
+  disposeGreenMind3DScene();
   _introCompletedThisDocument = true;
   document.documentElement.classList.add('gm-skip-intro');
   document.body.classList.remove('gm-splash-lock');
   const splash = document.getElementById('gmStartupSplash');
   if(splash){
-    splash.classList.remove('is-exiting');
     splash.style.display = 'none';
     splash.setAttribute('aria-hidden', 'true');
   }
@@ -10625,7 +10862,7 @@ async function waitForGreenMindAppInit(statusEl){
       await fetch('/api/health', { signal: ac.signal }).catch(() => {});
       clearTimeout(tid);
     }
-    if(statusEl) statusEl.textContent = 'Preparing AI interface & login portal…';
+    if(statusEl) statusEl.textContent = 'GreenMind Ready — Launching Platform…';
   } catch(e){}
   return true;
 }
@@ -10636,24 +10873,824 @@ function skipCinematicIntro(){
   const splash = document.getElementById('gmStartupSplash');
   _startupTimers.forEach(t => clearTimeout(t));
   _startupTimers = [];
+  if(_introTimeline){
+    try { _introTimeline.kill(); } catch(e){}
+    _introTimeline = null;
+  }
   const cb = _activeIntroCallback;
   _activeIntroCallback = null;
   if(cb) cb();
-  if(splash){
-    splash.classList.add('is-exiting');
-    setTimeout(() => {
-      hideStartupSplashImmediate();
-      if(typeof window.__startDeferredModels === 'function') window.__startDeferredModels();
-    }, 260);
+  if(splash && window.gsap){
+    gsap.to(splash, {
+      opacity: 0,
+      duration: 0.28,
+      ease: 'power2.out',
+      onComplete: () => {
+        hideStartupSplashImmediate();
+        if(typeof window.__startDeferredModels === 'function') window.__startDeferredModels();
+      }
+    });
   } else {
     hideStartupSplashImmediate();
     if(typeof window.__startDeferredModels === 'function') window.__startDeferredModels();
   }
 }
 
+function gmCreateEarthTextures(){
+  const w = 1024, h = 512;
+  const diff = document.createElement('canvas');
+  diff.width = w; diff.height = h;
+  const ctx = diff.getContext('2d');
+
+  // Deep sapphire-emerald oceanic gradient
+  const sea = ctx.createLinearGradient(0, 0, 0, h);
+  sea.addColorStop(0, '#0c4a6e');
+  sea.addColorStop(0.18, '#0369a1');
+  sea.addColorStop(0.5, '#075985');
+  sea.addColorStop(0.82, '#065f46');
+  sea.addColorStop(1, '#083344');
+  ctx.fillStyle = sea;
+  ctx.fillRect(0, 0, w, h);
+
+  // Subtle underwater shelf glow & coastal bathymetry
+  for(let i = 0; i < 42; i++){
+    const gx = ((i * 197) % w);
+    const gy = 65 + ((i * 89) % (h - 130));
+    const r = 34 + (i % 5) * 20;
+    const rg = ctx.createRadialGradient(gx, gy, 4, gx, gy, r);
+    rg.addColorStop(0, 'rgba(20,184,166,0.32)');
+    rg.addColorStop(1, 'rgba(6,78,59,0)');
+    ctx.fillStyle = rg;
+    ctx.beginPath(); ctx.arc(gx, gy, r, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Realistic sculptural continental landmasses
+  const drawContinent = (pts, col1, col2) => {
+    const g = ctx.createLinearGradient(0, 70, 0, 440);
+    g.addColorStop(0, col1); g.addColorStop(1, col2);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    pts.forEach(([px, py], idx) => idx === 0 ? ctx.moveTo(px * w, py * h) : ctx.lineTo(px * w, py * h));
+    ctx.closePath();
+    ctx.shadowColor = 'rgba(74,222,128,0.55)';
+    ctx.shadowBlur = 10;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  };
+  // Americas
+  drawContinent([[0.16,0.16],[0.27,0.18],[0.31,0.28],[0.27,0.39],[0.23,0.47],[0.27,0.54],[0.35,0.61],[0.33,0.77],[0.28,0.85],[0.25,0.72],[0.22,0.55],[0.16,0.42],[0.12,0.26]], '#4ade80', '#15803d');
+  // Eurasia & Africa
+  drawContinent([[0.46,0.19],[0.57,0.16],[0.71,0.18],[0.81,0.26],[0.83,0.38],[0.73,0.47],[0.66,0.44],[0.62,0.52],[0.58,0.43],[0.50,0.41],[0.45,0.30]], '#86efac', '#166534');
+  drawContinent([[0.47,0.43],[0.57,0.44],[0.61,0.54],[0.59,0.71],[0.54,0.80],[0.49,0.68],[0.45,0.53]], '#4ade80', '#14532d');
+  // Australia & Islands
+  drawContinent([[0.75,0.60],[0.85,0.61],[0.87,0.72],[0.79,0.75],[0.74,0.69]], '#6ee7b7', '#15803d');
+  // Polar soft caps
+  ctx.fillStyle = 'rgba(209,250,229,0.55)';
+  ctx.fillRect(0, 0, w, 24);
+  ctx.fillRect(0, h - 22, w, 22);
+
+  // Clouds canvas
+  const cloud = document.createElement('canvas');
+  cloud.width = 512; cloud.height = 256;
+  const cctx = cloud.getContext('2d');
+  for(let i = 0; i < 95; i++){
+    const cx = (i * 73) % 512;
+    const cy = 24 + ((i * 47) % 208);
+    const rx = 20 + (i % 6) * 10;
+    const ry = 5 + (i % 4) * 3;
+    const cg = cctx.createRadialGradient(cx, cy, 1, cx, cy, rx);
+    cg.addColorStop(0, 'rgba(236,253,245,0.36)');
+    cg.addColorStop(1, 'rgba(236,253,245,0)');
+    cctx.fillStyle = cg;
+    cctx.beginPath(); cctx.ellipse(cx, cy, rx, ry, (i % 5) * 0.25, 0, Math.PI * 2); cctx.fill();
+  }
+
+  return {
+    diffMap: new THREE.CanvasTexture(diff),
+    cloudMap: new THREE.CanvasTexture(cloud)
+  };
+}
+
+function gmCreateRockMossTextures(){
+  const sz = 512;
+  const rockC = document.createElement('canvas');
+  rockC.width = sz; rockC.height = sz;
+  const rctx = rockC.getContext('2d');
+  rctx.fillStyle = '#07120b';
+  rctx.fillRect(0, 0, sz, sz);
+  for(let i = 0; i < 6500; i++){
+    const x = (Math.sin(i * 12.9898) * 43758.5453 % 1 + 1) % 1 * sz;
+    const y = (Math.sin(i * 78.233) * 43758.5453 % 1 + 1) % 1 * sz;
+    const w = 4 + (i % 14);
+    const h = 1.2 + (i % 4);
+    rctx.fillStyle = i % 7 === 0 ? 'rgba(22,83,45,0.22)' : (i % 2 === 0 ? 'rgba(2,7,4,0.75)' : 'rgba(24,42,30,0.45)');
+    rctx.fillRect(x, y, w, h);
+  }
+
+  const mossC = document.createElement('canvas');
+  mossC.width = sz; mossC.height = sz;
+  const mctx = mossC.getContext('2d');
+  mctx.fillStyle = '#0a2e17';
+  mctx.fillRect(0, 0, sz, sz);
+  for(let i = 0; i < 180; i++){
+    const x = ((i * 157) % sz), y = ((i * 93) % sz), rad = 18 + (i % 34);
+    const rg = mctx.createRadialGradient(x, y, 2, x, y, rad);
+    rg.addColorStop(0, i % 2 === 0 ? 'rgba(22,101,52,0.45)' : 'rgba(5,46,22,0.55)');
+    rg.addColorStop(1, 'rgba(10,46,23,0)');
+    mctx.fillStyle = rg;
+    mctx.beginPath(); mctx.arc(x, y, rad, 0, Math.PI * 2); mctx.fill();
+  }
+  for(let i = 0; i < 18000; i++){
+    const x = ((Math.sin(i * 19.31) * 9183.7) % 1 + 1) % 1 * sz;
+    const y = ((Math.sin(i * 43.17) * 6271.3) % 1 + 1) % 1 * sz;
+    mctx.fillStyle = i % 9 === 0 ? 'rgba(74,222,128,0.52)' : (i % 3 === 0 ? 'rgba(34,197,94,0.42)' : 'rgba(4,24,11,0.68)');
+    mctx.fillRect(x, y, 1.4, 1.4);
+  }
+
+  const rTex = new THREE.CanvasTexture(rockC);
+  rTex.wrapS = rTex.wrapT = THREE.RepeatWrapping;
+  rTex.repeat.set(3, 2);
+  const mTex = new THREE.CanvasTexture(mossC);
+  mTex.wrapS = mTex.wrapT = THREE.RepeatWrapping;
+  mTex.repeat.set(4, 4);
+  return { rockTex: rTex, mossTex: mTex };
+}
+
+function gmCreateBotanicalCanopyTex(){
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 256;
+  const ctx = c.getContext('2d');
+  // Feathered organic foliage silhouette clusters (no hard triangle edges)
+  const blobs = [
+    [128,118,52,'#062c14'], [86,144,44,'#052210'], [170,144,44,'#073519'],
+    [62,175,38,'#041a0c'], [194,175,38,'#041a0c'], [104,88,38,'#0c4a24'],
+    [152,92,36,'#0e572b'], [128,64,34,'#15803d'], [118,128,46,'#0a3d1d']
+  ];
+  blobs.forEach(([bx, by, br, col]) => {
+    const gr = ctx.createRadialGradient(bx, by, br * 0.15, bx, by, br);
+    gr.addColorStop(0, col);
+    gr.addColorStop(0.75, col);
+    gr.addColorStop(1, 'rgba(4,26,12,0)');
+    ctx.fillStyle = gr;
+    ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill();
+  });
+  // Crisp individual backlit leaf clusters around canopy perimeter
+  for(let i = 0; i < 420; i++){
+    const a = (i * 2.39996);
+    const rr = Math.sqrt(i / 420) * 86;
+    const lx = 128 + Math.cos(a) * rr * 1.1;
+    const ly = 122 + Math.sin(a) * rr * 0.85;
+    ctx.save();
+    ctx.translate(lx, ly);
+    ctx.rotate(a + i);
+    ctx.fillStyle = i % 11 === 0 ? 'rgba(74,222,128,0.58)' : (i % 4 === 0 ? 'rgba(22,101,52,0.75)' : 'rgba(5,36,16,0.85)');
+    ctx.beginPath(); ctx.ellipse(0, 0, 7, 3.2, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  // Trunk & branching base
+  const tg = ctx.createLinearGradient(118, 165, 138, 256);
+  tg.addColorStop(0, '#09140c'); tg.addColorStop(1, '#040a06');
+  ctx.fillStyle = tg;
+  ctx.beginPath();
+  ctx.moveTo(121, 162); ctx.lineTo(135, 162); ctx.lineTo(142, 256); ctx.lineTo(114, 256);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#09140c'; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(128, 175); ctx.lineTo(98, 140); ctx.moveTo(128, 172); ctx.lineTo(156, 138); ctx.stroke();
+
+  return new THREE.CanvasTexture(c);
+}
+
+function gmCreateParticleSprites(){
+  const glowC = document.createElement('canvas');
+  glowC.width = 128; glowC.height = 128;
+  const gctx = glowC.getContext('2d');
+  const gr = gctx.createRadialGradient(64, 64, 2, 64, 64, 62);
+  gr.addColorStop(0, 'rgba(236,253,245,1)');
+  gr.addColorStop(0.28, 'rgba(88,244,59,0.75)');
+  gr.addColorStop(0.65, 'rgba(22,163,74,0.22)');
+  gr.addColorStop(1, 'rgba(0,0,0,0)');
+  gctx.fillStyle = gr;
+  gctx.fillRect(0, 0, 128, 128);
+
+  const leafC = document.createElement('canvas');
+  leafC.width = 128; leafC.height = 128;
+  const lctx = leafC.getContext('2d');
+  const lg = lctx.createLinearGradient(20, 20, 108, 108);
+  lg.addColorStop(0, '#bef264');
+  lg.addColorStop(0.55, '#22c55e');
+  lg.addColorStop(1, '#14532d');
+  lctx.fillStyle = lg;
+  lctx.beginPath();
+  lctx.moveTo(18, 106);
+  lctx.quadraticCurveTo(22, 26, 110, 18);
+  lctx.quadraticCurveTo(102, 104, 18, 106);
+  lctx.fill();
+  lctx.strokeStyle = 'rgba(236,253,245,0.65)';
+  lctx.lineWidth = 2.5;
+  lctx.beginPath(); lctx.moveTo(22, 102); lctx.lineTo(102, 24); lctx.stroke();
+
+  return {
+    glowTex: new THREE.CanvasTexture(glowC),
+    leafTex: new THREE.CanvasTexture(leafC)
+  };
+}
+
+function gmDisplaceRockyGeometry(geo, ampRadial, ampY){
+  const pos = geo.attributes.position;
+  for(let i = 0; i < pos.count; i++){
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    const n = Math.sin(x * 3.1 + y * 2.7) * Math.cos(z * 2.9 - y * 1.9);
+    const n2 = Math.sin(x * 7.3 - z * 6.4) * 0.45;
+    const f = 1 + (n + n2) * ampRadial;
+    pos.setXYZ(i, x * f, y + (n * ampY), z * f);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
+function gmCreateSculptedGGeometry(){
+  const R_OUT = 1.62, R_IN = 1.12;
+  const shape = new THREE.Shape();
+  const aStartOut = 0.48, aEndOut = -0.10;
+  const barInnerX = 0.16, barTopY = 0.17, barBotY = -0.16;
+
+  const steps = 68;
+  shape.moveTo(R_OUT * Math.cos(aStartOut), R_OUT * Math.sin(aStartOut));
+  for(let i = 1; i <= steps; i++){
+    const t = i / steps;
+    const a = aStartOut + t * ((Math.PI * 2 + aEndOut) - aStartOut);
+    shape.lineTo(R_OUT * Math.cos(a), R_OUT * Math.sin(a));
+  }
+  shape.lineTo(R_OUT * Math.cos(0.11), barTopY);
+  shape.lineTo(barInnerX, barTopY);
+  shape.lineTo(barInnerX, barBotY);
+  const aEndIn = -0.145;
+  shape.lineTo(R_IN * Math.cos(aEndIn), barBotY);
+  for(let i = 1; i <= steps; i++){
+    const t = i / steps;
+    const a = (Math.PI * 2 + aEndIn) - t * ((Math.PI * 2 + aEndIn) - aStartOut);
+    shape.lineTo(R_IN * Math.cos(a), R_IN * Math.sin(a));
+  }
+  shape.closePath();
+
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: 0.36,
+    bevelEnabled: true,
+    bevelThickness: 0.09,
+    bevelSize: 0.065,
+    bevelSegments: 5,
+    curveSegments: 32
+  });
+  geo.translate(0, 0, -0.18);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+function gmCreate3DLeafGeometry(scaleX = 0.72, scaleY = 1.0){
+  const s = new THREE.Shape();
+  s.moveTo(0, 0);
+  s.bezierCurveTo(-0.48 * scaleX, 0.25 * scaleY, -0.52 * scaleX, 0.85 * scaleY, 0, 1.25 * scaleY);
+  s.bezierCurveTo(0.48 * scaleX, 0.85 * scaleY, 0.44 * scaleX, 0.25 * scaleY, 0, 0);
+  const geo = new THREE.ExtrudeGeometry(s, {
+    depth: 0.04,
+    bevelEnabled: true,
+    bevelThickness: 0.015,
+    bevelSize: 0.015,
+    bevelSegments: 2
+  });
+  geo.translate(0, 0, -0.02);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+function initGreenMind3DScene(){
+  if(typeof THREE === 'undefined') return null;
+  const canvas = document.getElementById('gmWebGLCanvas');
+  if(!canvas) return null;
+
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+  } catch(e){
+    return null;
+  }
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w0 = canvas.clientWidth || window.innerWidth;
+  const h0 = canvas.clientHeight || window.innerHeight;
+  renderer.setPixelRatio(dpr);
+  renderer.setSize(w0, h0, false);
+  renderer.setClearColor(0x010804, 1);
+
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x021208, 0.056);
+
+  const camera = new THREE.PerspectiveCamera(42, w0 / Math.max(1, h0), 0.1, 140);
+  const isPortrait0 = (w0 / Math.max(1, h0)) < 0.85;
+  camera.position.set(0, isPortrait0 ? 0.45 : 1.05, isPortrait0 ? 16.5 : 12.2);
+  camera.lookAt(0, isPortrait0 ? -0.35 : 0.45, 0);
+
+  // Lighting: cool overhead beams + crisp rim lighting (avoids blowing out front of Earth)
+  const hemiLight = new THREE.HemisphereLight(0x6ee7b7, 0x021007, 0.85);
+  scene.add(hemiLight);
+
+  const sunLight = new THREE.DirectionalLight(0xdcfce7, 1.45);
+  sunLight.position.set(4.5, 11.5, 5.2);
+  scene.add(sunLight);
+
+  const rimLightL = new THREE.PointLight(0x22c55e, 1.5, 28);
+  rimLightL.position.set(-7.5, 4.5, -3.5);
+  scene.add(rimLightL);
+
+  const rimLightR = new THREE.PointLight(0x34d399, 1.4, 28);
+  rimLightR.position.set(7.5, 4.5, -3.5);
+  scene.add(rimLightR);
+
+  const coreLight = new THREE.PointLight(0x58f43b, 0.0, 22);
+  coreLight.position.set(0, 1.56, -0.45);
+  scene.add(coreLight);
+
+  const { diffMap, cloudMap } = gmCreateEarthTextures();
+  const { rockTex, mossTex } = gmCreateRockMossTextures();
+  const { glowTex, leafTex } = gmCreateParticleSprites();
+  const canopyTex = gmCreateBotanicalCanopyTex();
+
+  // 1) FOREST, VOLUMETRIC GOD-RAYS & CUSTOM GLSL WATER PLANE
+  const forestGroup = new THREE.Group();
+  scene.add(forestGroup);
+
+  const waterUniforms = {
+    uTime: { value: 0 },
+    uRippleTime: { value: 0 },
+    uRippleActive: { value: 0 },
+    uCoreGlow: { value: 0.25 }
+  };
+  const waterMat = new THREE.ShaderMaterial({
+    uniforms: waterUniforms,
+    vertexShader: `
+      uniform float uTime;
+      uniform float uRippleTime;
+      uniform float uRippleActive;
+      varying vec2 vUv;
+      varying float vElev;
+      varying float vDist;
+      void main() {
+        vUv = uv;
+        vec3 p = position;
+        float dist = length(p.xz);
+        vDist = dist;
+        float w1 = sin(p.x * 1.45 + uTime * 1.65) * cos(p.z * 1.25 + uTime * 1.35) * 0.035;
+        float w2 = sin(dist * 3.8 - uTime * 2.2) * 0.018;
+        float emergeRing = 0.0;
+        if (uRippleActive > 0.001) {
+          float front = uRippleTime * 4.2;
+          float wave = exp(-abs(dist - front) * 0.85) * sin((dist - front) * 7.5);
+          emergeRing = wave * 0.22 * uRippleActive;
+        }
+        p.y += w1 + w2 + emergeRing;
+        vElev = p.y;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform float uTime;
+      uniform float uRippleTime;
+      uniform float uRippleActive;
+      uniform float uCoreGlow;
+      varying vec2 vUv;
+      varying float vElev;
+      varying float vDist;
+      void main() {
+        vec3 deepWater = vec3(0.012, 0.055, 0.032);
+        vec3 emeraldGleam = vec3(0.18, 0.86, 0.42);
+        vec3 mintHighlight = vec3(0.75, 0.99, 0.86);
+
+        float centerGlow = exp(-vDist * 0.28) * uCoreGlow;
+        float streak = smoothstep(0.02, 0.08, vElev + 0.035) * exp(-vDist * 0.14);
+        float horizonShimmer = exp(-abs(vUv.y - 0.35) * 5.2) * (0.28 + 0.12 * sin(uTime * 1.8 + vUv.x * 28.0));
+
+        float ringBand = 0.0;
+        if (uRippleActive > 0.001) {
+          float front1 = uRippleTime * 4.2;
+          float front2 = max(0.0, uRippleTime - 0.45) * 3.6;
+          ringBand += exp(-abs(vDist - front1) * 2.1) * uRippleActive * 0.85;
+          ringBand += exp(-abs(vDist - front2) * 2.4) * uRippleActive * 0.55;
+        }
+
+        vec3 col = mix(deepWater, emeraldGleam, clamp(centerGlow * 0.72 + horizonShimmer * 0.45, 0.0, 0.85));
+        col += emeraldGleam * streak * 0.55;
+        col += mintHighlight * ringBand * 0.72;
+
+        float fogFactor = smoothstep(10.0, 26.0, vDist);
+        col = mix(col, vec3(0.008, 0.048, 0.022), fogFactor * 0.88);
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `
+  });
+  const waterMesh = new THREE.Mesh(new THREE.PlaneGeometry(58, 38, 72, 54), waterMat);
+  waterMesh.rotation.x = -Math.PI / 2;
+  waterMesh.position.y = -1.15;
+  forestGroup.add(waterMesh);
+
+  // Layered Shoreline & Organic Lush Forest Trees (No Cone Pyramids)
+  const bankMat = new THREE.MeshStandardMaterial({ color: 0x0c381c, map: mossTex, bumpMap: rockTex, bumpScale: 0.2, roughness: 0.92 });
+
+  // Left & Right shoreline banks
+  [-1, 1].forEach(side => {
+    const bankGeo = gmDisplaceRockyGeometry(new THREE.CylinderGeometry(4.4, 5.4, 1.55, 24, 5), 0.15, 0.2);
+    const bank = new THREE.Mesh(bankGeo, bankMat);
+    bank.position.set(side * 8.9, -1.42, -3.8);
+    bank.scale.set(1.35, 1, 2.1);
+    forestGroup.add(bank);
+  });
+
+  for(let i = 0; i < 34; i++){
+    const side = i % 2 === 0 ? -1 : 1;
+    const band = Math.floor(i / 2);
+    const tx = side * (3.8 + (band * 0.65) + ((i * 19) % 5) * 0.48);
+    const tz = -3.8 - ((i * 23) % 15);
+    const sc = 3.8 + (i % 5) * 1.15;
+    const treeMat = new THREE.MeshBasicMaterial({
+      map: canopyTex,
+      color: tz < -10 ? 0x0c3a1d : 0xd1fae5,
+      transparent: true,
+      alphaTest: 0.08,
+      depthWrite: true,
+      side: THREE.DoubleSide
+    });
+    const treeCard = new THREE.Mesh(new THREE.PlaneGeometry(sc * 0.95, sc * 1.15), treeMat);
+    treeCard.position.set(tx, -1.25 + sc * 0.48, tz);
+    treeCard.rotation.y = side * (0.12 + (i % 3) * 0.08);
+    forestGroup.add(treeCard);
+  }
+
+  // Volumetric Emerald God-Ray Shafts
+  const rayMeshes = [];
+  for(let r = 0; r < 5; r++){
+    const rayMat = new THREE.MeshBasicMaterial({
+      color: r % 2 === 0 ? 0x86efac : 0x4ade80,
+      transparent: true,
+      opacity: 0.055,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      side: THREE.DoubleSide
+    });
+    const ray = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 2.35, 16, 18, 1, true), rayMat);
+    ray.position.set(-2.6 + r * 1.3, 4.4, -3.4 - (r % 2) * 1.2);
+    ray.rotation.z = -0.14 + r * 0.04;
+    ray.rotation.x = 0.14;
+    forestGroup.add(ray);
+    rayMeshes.push(ray);
+  }
+
+  // Drifting Mist Sprites & Illuminated Forest Spores
+  const mistSprites = [];
+  for(let m = 0; m < 10; m++){
+    const sm = new THREE.SpriteMaterial({
+      map: glowTex,
+      color: 0xa7f3d0,
+      transparent: true,
+      opacity: 0.09,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    const sp = new THREE.Sprite(sm);
+    sp.position.set(-8 + m * 1.8, -0.75 + (m % 3) * 0.25, -2.5 - (m % 4) * 1.6);
+    sp.scale.set(5.2, 1.3, 1);
+    forestGroup.add(sp);
+    mistSprites.push({ sp, baseX: sp.position.x, spd: 0.18 + (m % 3) * 0.08 });
+  }
+
+  // Backlit Floating 3D Leaves & Luminous Forest Motes
+  const floatingLeaves = [];
+  for(let l = 0; l < 36; l++){
+    const lm = new THREE.MeshBasicMaterial({
+      map: leafTex,
+      transparent: true,
+      opacity: 0.85,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    });
+    const lMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.26), lm);
+    lMesh.position.set((Math.random() - 0.5) * 14, 0.2 + Math.random() * 6.5, (Math.random() - 0.5) * 9 - 1.5);
+    lMesh.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
+    forestGroup.add(lMesh);
+    floatingLeaves.push({
+      mesh: lMesh,
+      vx: 0.22 + Math.random() * 0.35,
+      vy: -(0.14 + Math.random() * 0.25),
+      vrx: (Math.random() - 0.5) * 1.4,
+      vrz: (Math.random() - 0.5) * 1.6
+    });
+  }
+
+  // 2) DIMENSIONAL MOSSY ROCK ISLAND + WATERFALLS + SPLASH PARTICLES (STEP 2: 3–6s)
+  const islandGroup = new THREE.Group();
+  islandGroup.position.set(0, -2.85, 0);
+  scene.add(islandGroup);
+
+  const rockMat = new THREE.MeshStandardMaterial({
+    map: rockTex,
+    bumpMap: rockTex,
+    bumpScale: 0.18,
+    roughness: 0.62,
+    metalness: 0.14
+  });
+  const mossMat = new THREE.MeshStandardMaterial({
+    map: mossTex,
+    bumpMap: mossTex,
+    bumpScale: 0.12,
+    roughness: 0.82,
+    metalness: 0.05
+  });
+
+  const baseRock = new THREE.Mesh(gmDisplaceRockyGeometry(new THREE.CylinderGeometry(2.35, 2.95, 1.25, 42, 10), 0.12, 0.16), rockMat);
+  baseRock.position.y = -0.36;
+  islandGroup.add(baseRock);
+
+  const midRock = new THREE.Mesh(gmDisplaceRockyGeometry(new THREE.CylinderGeometry(1.75, 2.25, 0.65, 36, 7), 0.11, 0.12), rockMat);
+  midRock.position.y = 0.28;
+  islandGroup.add(midRock);
+
+  // Thick Sculpted Moss Mound Top & Rim Clusters
+  const mossCapGeo = gmDisplaceRockyGeometry(new THREE.SphereGeometry(1.85, 34, 18, 0, Math.PI * 2, 0, Math.PI * 0.52), 0.08, 0.06);
+  const mossCap = new THREE.Mesh(mossCapGeo, mossMat);
+  mossCap.scale.set(1.02, 0.34, 0.94);
+  mossCap.position.y = 0.42;
+  islandGroup.add(mossCap);
+
+  // Organic Moss Boulders & 3D Grass Tufts around the island edge
+  const tuftMat = new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.68, emissive: 0x0b3b1c, emissiveIntensity: 0.35 });
+  for(let g = 0; g < 44; g++){
+    const ang = (g / 44) * Math.PI * 2;
+    const rad = g % 3 === 0 ? 1.45 + (g % 4) * 0.16 : 0.95 + (g % 5) * 0.22;
+    const blade = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.24 + (g % 3) * 0.09, 5), tuftMat);
+    blade.position.set(Math.cos(ang) * rad, g % 3 === 0 ? 0.42 : 0.56, Math.sin(ang) * rad * 0.9);
+    blade.rotation.z = (Math.random() - 0.5) * 0.45;
+    blade.rotation.x = (Math.random() - 0.5) * 0.45;
+    islandGroup.add(blade);
+  }
+
+  // Animated Waterfall Streams down the stone face
+  const waterfallUniforms = { uTime: { value: 0 } };
+  const waterfallMat = new THREE.ShaderMaterial({
+    uniforms: waterfallUniforms,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `
+      uniform float uTime;
+      varying vec2 vUv;
+      void main() {
+        float flow = sin(vUv.y * 22.0 + uTime * 7.5) * 0.5 + 0.5;
+        float sideFade = smoothstep(0.0, 0.35, vUv.x) * (1.0 - smoothstep(0.65, 1.0, vUv.x));
+        float verticalFade = smoothstep(0.0, 0.18, vUv.y) * (1.0 - smoothstep(0.85, 1.0, vUv.y));
+        float alpha = sideFade * verticalFade * (0.28 + 0.45 * flow);
+        vec3 col = mix(vec3(0.32, 0.95, 0.56), vec3(0.92, 1.0, 0.96), flow * 0.65);
+        gl_FragColor = vec4(col, alpha);
+      }
+    `
+  });
+  [-1.08, 0.02, 1.15].forEach((wx, idx) => {
+    const wf = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 1.02, 1, 8), waterfallMat);
+    wf.position.set(wx, -0.14, 1.72 - Math.abs(wx) * 0.25);
+    wf.rotation.y = wx * 0.45;
+    wf.rotation.x = -0.16;
+    islandGroup.add(wf);
+  });
+
+  // 3D Ballistic Water Splash Particles (triggered at Step 2)
+  const splashDropCount = 140;
+  const splashPositions = new Float32Array(splashDropCount * 3);
+  const splashVelocities = [];
+  for(let s = 0; s < splashDropCount; s++){
+    splashPositions[s * 3] = 0;
+    splashPositions[s * 3 + 1] = -3.0;
+    splashPositions[s * 3 + 2] = 0;
+    splashVelocities.push({ vx: 0, vy: 0, vz: 0, active: false });
+  }
+  const splashGeo = new THREE.BufferGeometry();
+  splashGeo.setAttribute('position', new THREE.BufferAttribute(splashPositions, 3));
+  const splashMat = new THREE.PointsMaterial({
+    map: glowTex,
+    color: 0xd1fae5,
+    size: 0.22,
+    transparent: true,
+    opacity: 0.92,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  });
+  const splashPoints = new THREE.Points(splashGeo, splashMat);
+  scene.add(splashPoints);
+
+  function trigger3DSplashBurst(){
+    for(let s = 0; s < splashDropCount; s++){
+      const ang = (s / splashDropCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
+      const rad = 1.65 + Math.random() * 0.85;
+      splashPositions[s * 3] = Math.cos(ang) * rad;
+      splashPositions[s * 3 + 1] = -1.05 + Math.random() * 0.15;
+      splashPositions[s * 3 + 2] = Math.sin(ang) * rad * 0.85;
+      const spd = 2.6 + Math.random() * 3.8;
+      splashVelocities[s].vx = Math.cos(ang) * (0.9 + Math.random() * 1.4);
+      splashVelocities[s].vy = spd;
+      splashVelocities[s].vz = Math.sin(ang) * (0.8 + Math.random() * 1.2);
+      splashVelocities[s].active = true;
+    }
+    splashGeo.attributes.position.needsUpdate = true;
+    waterUniforms.uRippleTime.value = 0;
+    waterUniforms.uRippleActive.value = 1.0;
+  }
+
+  // 3) ROTATING 3D EARTH GLOBE + CLOUDS + ATMOSPHERE HALO (STEP 3: 6–9s)
+  const earthGroup = new THREE.Group();
+  earthGroup.position.set(0, 1.56, 0.04);
+  earthGroup.scale.set(0.001, 0.001, 0.001);
+  earthGroup.visible = false;
+  scene.add(earthGroup);
+
+  const earthMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(0.92, 48, 36),
+    new THREE.MeshPhongMaterial({
+      map: diffMap,
+      specular: new THREE.Color(0x2dd4bf),
+      shininess: 14,
+      emissive: new THREE.Color(0x032212),
+      emissiveIntensity: 0.25
+    })
+  );
+  earthGroup.add(earthMesh);
+
+  const cloudMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(0.945, 36, 28),
+    new THREE.MeshBasicMaterial({ map: cloudMap, transparent: true, opacity: 0.55, depthWrite: false })
+  );
+  earthGroup.add(cloudMesh);
+
+  // Additive Atmospheric Rim Glow Halo
+  const atmosMat = new THREE.ShaderMaterial({
+    transparent: true,
+    side: THREE.BackSide,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    vertexShader: `varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `varying vec3 vN; varying vec3 vV; void main(){ float rim = pow(0.68 - dot(vN, vV), 2.4); gl_FragColor = vec4(0.28, 0.96, 0.56, clamp(rim * 0.95, 0.0, 0.85)); }`
+  });
+  const atmosMesh = new THREE.Mesh(new THREE.SphereGeometry(1.12, 36, 28), atmosMat);
+  earthGroup.add(atmosMesh);
+
+  // 4) SCULPTED 3D GREENMIND 'G' LOGO + VEINED LEAVES + ORBITAL PLASMA RINGS (STEP 4: 9–12s)
+  const logoGroup = new THREE.Group();
+  logoGroup.position.set(0, 1.56, 0.04);
+  scene.add(logoGroup);
+
+  const gEmblemGroup = new THREE.Group();
+  gEmblemGroup.scale.set(0.001, 0.001, 0.001);
+  gEmblemGroup.visible = false;
+  logoGroup.add(gEmblemGroup);
+
+  const gMat = new THREE.MeshPhysicalMaterial({
+    color: 0x16a34a,
+    emissive: 0x052e16,
+    emissiveIntensity: 0.24,
+    roughness: 0.24,
+    metalness: 0.55,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.14
+  });
+  const gMesh = new THREE.Mesh(gmCreateSculptedGGeometry(), gMat);
+  gEmblemGroup.add(gMesh);
+
+  // Dual 3D Sculpted Botanical Leaves at Crest of 'G'
+  const leaf3dMat = new THREE.MeshStandardMaterial({
+    color: 0x84cc16,
+    emissive: 0x22c55e,
+    emissiveIntensity: 0.36,
+    roughness: 0.32,
+    metalness: 0.15
+  });
+  const leafL = new THREE.Mesh(gmCreate3DLeafGeometry(0.88, 0.95), leaf3dMat);
+  leafL.position.set(-0.08, 1.38, 0.04);
+  leafL.rotation.set(0.12, 0.2, 0.72);
+  gEmblemGroup.add(leafL);
+
+  const leafR = new THREE.Mesh(gmCreate3DLeafGeometry(0.75, 0.85), leaf3dMat);
+  leafR.position.set(0.04, 1.40, 0.06);
+  leafR.rotation.set(-0.08, -0.22, -0.45);
+  gEmblemGroup.add(leafR);
+
+  // Dimensional 3D Orbital Plasma Rings + Energy Beads
+  const orbitsGroup = new THREE.Group();
+  orbitsGroup.scale.set(0.001, 0.001, 0.001);
+  orbitsGroup.visible = false;
+  logoGroup.add(orbitsGroup);
+
+  const ringMat1 = new THREE.MeshBasicMaterial({ color: 0x58f43b, transparent: true, opacity: 0.88, blending: THREE.AdditiveBlending });
+  const ringMat2 = new THREE.MeshBasicMaterial({ color: 0xa7f3d0, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending });
+
+  const orbitRing1 = new THREE.Group();
+  orbitRing1.rotation.set(1.18, 0.15, 0.34);
+  orbitRing1.add(new THREE.Mesh(new THREE.TorusGeometry(2.38, 0.036, 12, 96), ringMat1));
+  orbitRing1.add(new THREE.Mesh(new THREE.TorusGeometry(2.38, 0.095, 8, 72), new THREE.MeshBasicMaterial({ color: 0x22c55e, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending })));
+  for(let p = 0; p < 4; p++){
+    const bead = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: p % 2 === 0 ? 0xffffff : 0x58f43b, blending: THREE.AdditiveBlending }));
+    const ba = (p / 4) * Math.PI * 2;
+    bead.position.set(Math.cos(ba) * 2.38, Math.sin(ba) * 2.38, 0);
+    bead.scale.set(0.44, 0.44, 1);
+    orbitRing1.add(bead);
+  }
+  orbitsGroup.add(orbitRing1);
+
+  const orbitRing2 = new THREE.Group();
+  orbitRing2.rotation.set(1.26, -0.25, -0.28);
+  orbitRing2.add(new THREE.Mesh(new THREE.TorusGeometry(2.12, 0.024, 10, 84), ringMat2));
+  orbitsGroup.add(orbitRing2);
+
+  // Render Loop
+  const clock = new THREE.Clock();
+  const state = {
+    scene, camera, renderer,
+    forestGroup, islandGroup, earthGroup, logoGroup, gEmblemGroup, orbitsGroup,
+    coreLight, waterUniforms, rayMeshes,
+    trigger3DSplashBurst,
+    rafId: null,
+    resizeHandler: null
+  };
+
+  function handleResize(){
+    const w = canvas.clientWidth || window.innerWidth;
+    const h = canvas.clientHeight || window.innerHeight;
+    if(!w || !h) return;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false);
+  }
+  window.addEventListener('resize', handleResize);
+  state.resizeHandler = handleResize;
+
+  function animate(){
+    const dt = Math.min(0.05, clock.getDelta());
+    const t = clock.elapsedTime;
+
+    waterUniforms.uTime.value = t;
+    waterfallUniforms.uTime.value = t;
+    if(waterUniforms.uRippleActive.value > 0.001){
+      waterUniforms.uRippleTime.value += dt;
+      waterUniforms.uRippleActive.value *= Math.pow(0.62, dt);
+    }
+
+    // Rotate 3D Earth & differential clouds
+    earthMesh.rotation.y += dt * 0.24;
+    cloudMesh.rotation.y += dt * 0.31;
+
+    // Subtle floating hover on orbital plasma rings
+    orbitRing1.rotation.y += dt * 0.52;
+    orbitRing2.rotation.y -= dt * 0.38;
+
+    // Gentle god-ray shimmer & mist drift
+    rayMeshes.forEach((rm, idx) => {
+      rm.rotation.z = (-0.14 + idx * 0.04) + Math.sin(t * 0.45 + idx) * 0.025;
+    });
+    mistSprites.forEach((ms, idx) => {
+      ms.sp.position.x = ms.baseX + Math.sin(t * ms.spd + idx) * 0.85;
+    });
+
+    // Fluttering 3D leaves
+    floatingLeaves.forEach(lf => {
+      lf.mesh.position.x += lf.vx * dt;
+      lf.mesh.position.y += lf.vy * dt + Math.sin(t * 1.4 + lf.mesh.position.x) * 0.004;
+      lf.mesh.rotation.x += lf.vrx * dt;
+      lf.mesh.rotation.z += lf.vrz * dt;
+      if(lf.mesh.position.x > 7.8) lf.mesh.position.x = -7.8;
+      if(lf.mesh.position.y < -1.0){ lf.mesh.position.y = 6.5; lf.mesh.position.x = (Math.random() - 0.5) * 14; }
+    });
+
+    // Ballistic 3D Splash Droplets
+    let anyActive = false;
+    for(let s = 0; s < splashDropCount; s++){
+      const v = splashVelocities[s];
+      if(!v.active) continue;
+      anyActive = true;
+      splashPositions[s * 3] += v.vx * dt;
+      splashPositions[s * 3 + 1] += v.vy * dt;
+      splashPositions[s * 3 + 2] += v.vz * dt;
+      v.vy -= 7.2 * dt;
+      if(splashPositions[s * 3 + 1] < -1.2){
+        v.active = false;
+        splashPositions[s * 3 + 1] = -3.0;
+      }
+    }
+    if(anyActive) splashGeo.attributes.position.needsUpdate = true;
+
+    renderer.render(scene, camera);
+    state.rafId = requestAnimationFrame(animate);
+  }
+  state.rafId = requestAnimationFrame(animate);
+  return state;
+}
+
 function runCinematicStartupAndOpenApp(onReadyCallback){
   const splash = document.getElementById('gmStartupSplash');
-  const introImg = document.getElementById('gmIntroExactImg');
   const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const appEl = document.getElementById('mainApp');
   const authEl = document.getElementById('authScreen');
@@ -10672,42 +11709,148 @@ function runCinematicStartupAndOpenApp(onReadyCallback){
 
   _startupTimers.forEach(t => clearTimeout(t));
   _startupTimers = [];
+  if(_introTimeline){
+    try { _introTimeline.kill(); } catch(e){}
+    _introTimeline = null;
+  }
+  disposeGreenMind3DScene();
   _activeIntroCallback = onReadyCallback;
 
   document.documentElement.classList.remove('gm-skip-intro');
   document.body.classList.add('gm-splash-lock');
-  splash.className = 'gm-startup-splash';
   splash.style.display = 'flex';
+  splash.style.opacity = '1';
   splash.removeAttribute('aria-hidden');
 
-  const initPromise = waitForGreenMindAppInit(null);
-  const imgReadyPromise = introImg
-    ? (introImg.complete && introImg.naturalWidth > 0
-        ? Promise.resolve()
-        : new Promise(resolve => {
-            introImg.addEventListener('load', resolve, { once: true });
-            introImg.addEventListener('error', resolve, { once: true });
-            setTimeout(resolve, 1800);
-          }))
-    : Promise.resolve();
+  const canvasEl = document.getElementById('gmWebGLCanvas');
+  const fillEl = document.getElementById('gmProgressFill');
+  const statusEl = document.getElementById('gmLoadingStatus');
+  if(fillEl) fillEl.style.width = '0%';
 
-  imgReadyPromise.then(() => {
-    requestAnimationFrame(() => splash.classList.add('is-visible'));
-    const holdMs = prefersReduced ? 450 : 4200;
-    Promise.all([
-      initPromise,
-      new Promise(r => _startupTimers.push(setTimeout(r, holdMs)))
-    ]).then(() => {
-      const cb = _activeIntroCallback;
-      _activeIntroCallback = null;
-      if(cb) cb();
-      requestAnimationFrame(() => splash.classList.add('is-exiting'));
+  // Reset HUD overlay states cleanly before GSAP timeline
+  const holoIds = ['gmCardRecycle', 'gmCardBottle', 'gmCardChart', 'gmCardTree'];
+  holoIds.forEach(id => {
+    const el = document.getElementById(id);
+    if(el){ el.style.opacity = '0'; el.style.transform = id.includes('Recycle') || id.includes('Bottle') ? 'translateX(-38px) scale(0.94)' : 'translateX(38px) scale(0.94)'; }
+  });
+  ['gmBrandTitle', 'gmBrandSubtitle', 'gmLoaderStage'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.style.opacity = '0';
+  });
+  const exitVeil = document.getElementById('gmExitVeil');
+  if(exitVeil){ exitVeil.style.opacity = '0'; exitVeil.style.backdropFilter = 'blur(0px)'; }
+
+  const initPromise = waitForGreenMindAppInit(statusEl);
+  const scene3d = initGreenMind3DScene();
+  _gm3dState = scene3d;
+
+  if(prefersReduced || typeof window.gsap === 'undefined'){
+    if(canvasEl) canvasEl.style.opacity = '1';
+    if(scene3d){
+      scene3d.islandGroup.position.y = -1.08;
+      scene3d.earthGroup.visible = true; scene3d.earthGroup.scale.set(1, 1, 1);
+      scene3d.gEmblemGroup.visible = true; scene3d.gEmblemGroup.scale.set(1, 1, 1);
+      scene3d.orbitsGroup.visible = true; scene3d.orbitsGroup.scale.set(1, 1, 1);
+      scene3d.coreLight.intensity = 2.6;
+      scene3d.waterUniforms.uCoreGlow.value = 0.85;
+    }
+    ['gmFoliageTR','gmFoliageBL','gmFoliageBR','gmCardRecycle','gmCardBottle','gmCardChart','gmCardTree','gmBrandTitle','gmBrandSubtitle','gmLoaderStage'].forEach(id => {
+      const el = document.getElementById(id);
+      if(el){ el.style.opacity = '1'; el.style.transform = 'none'; }
+    });
+    if(fillEl) fillEl.style.width = '100%';
+    initPromise.then(() => {
       _startupTimers.push(setTimeout(() => {
+        const cb = _activeIntroCallback; _activeIntroCallback = null;
+        if(cb) cb();
         hideStartupSplashImmediate();
         if(typeof window.__startDeferredModels === 'function') window.__startDeferredModels();
-      }, prefersReduced ? 180 : 880));
+      }, 450));
     });
-  });
+    return;
+  }
+
+  // ==========================================================
+  // EXACT COORDINATED 9-STEP (0–24s) GSAP CINEMATIC TIMELINE
+  // ==========================================================
+  const isPortrait = (window.innerWidth / Math.max(1, window.innerHeight)) < 0.85;
+  const tl = gsap.timeline();
+  _introTimeline = tl;
+
+  // STEP 1 (0–3s): Forest Fade-In (canvas, mist, foliage, water, light beams)
+  if(canvasEl) tl.to(canvasEl, { opacity: 1, duration: 2.3, ease: 'power2.out' }, 0);
+  tl.to(['#gmFoliageTR', '#gmFoliageBL', '#gmFoliageBR'], { opacity: 0.94, duration: 2.0, stagger: 0.15, ease: 'power2.out' }, 0.35);
+  if(scene3d){
+    tl.to(scene3d.camera.position, { z: isPortrait ? 14.6 : 11.4, duration: 3.0, ease: 'power1.inOut' }, 0);
+  }
+
+  // STEP 2 (3–6s): Dimensional Moss-Covered Island Emerges + Water Splashes & Ripples
+  if(scene3d){
+    tl.call(() => scene3d.trigger3DSplashBurst(), null, 3.05);
+    tl.to(scene3d.islandGroup.position, { y: -1.08, duration: 2.65, ease: 'power3.out' }, 3.0);
+    tl.to(scene3d.waterUniforms.uCoreGlow, { value: 0.55, duration: 2.2, ease: 'power2.out' }, 3.1);
+  }
+
+  // STEP 3 (6–9s): Realistic 3D Earth Globe Appears Above Island
+  if(scene3d){
+    tl.call(() => { scene3d.earthGroup.visible = true; }, null, 6.0);
+    tl.to(scene3d.earthGroup.scale, { x: 1, y: 1, z: 1, duration: 2.2, ease: 'back.out(1.2)' }, 6.0);
+    tl.to(scene3d.coreLight, { intensity: 1.9, duration: 2.0, ease: 'power2.out' }, 6.1);
+    tl.to(scene3d.waterUniforms.uCoreGlow, { value: 0.78, duration: 2.0, ease: 'power2.out' }, 6.2);
+  }
+
+  // STEP 4 (9–12s): Sculpted 3D GreenMind G Logo Forms Around Earth + Orbital Energy Rings
+  if(scene3d){
+    tl.call(() => { scene3d.gEmblemGroup.visible = true; }, null, 9.0);
+    tl.fromTo(scene3d.gEmblemGroup.rotation, { y: -0.95 }, { y: 0, duration: 1.95, ease: 'power3.out' }, 9.0);
+    tl.to(scene3d.gEmblemGroup.scale, { x: 1, y: 1, z: 1, duration: 1.9, ease: 'back.out(1.25)' }, 9.0);
+    tl.call(() => { scene3d.orbitsGroup.visible = true; }, null, 10.25);
+    tl.to(scene3d.orbitsGroup.scale, { x: 1, y: 1, z: 1, duration: 1.55, ease: 'power3.out' }, 10.25);
+    tl.to(scene3d.coreLight, { intensity: 2.85, duration: 1.6, ease: 'power2.out' }, 9.8);
+    tl.to(scene3d.waterUniforms.uCoreGlow, { value: 0.98, duration: 1.6, ease: 'power2.out' }, 10.0);
+  }
+
+  // STEP 5 (12–16s): STRICT SEQUENCE — Four Holographic Panels Appear ONE BY ONE AFTER Step 4 Completes
+  tl.to('#gmCardRecycle', { opacity: 1, x: 0, scale: 1, duration: 0.72, ease: 'power3.out' }, 12.0);
+  tl.to('#gmCardBottle',  { opacity: 1, x: 0, scale: 1, duration: 0.72, ease: 'power3.out' }, 13.0);
+  tl.to('#gmCardChart',   { opacity: 1, x: 0, scale: 1, duration: 0.72, ease: 'power3.out' }, 14.0);
+  tl.to('#gmCardTree',    { opacity: 1, x: 0, scale: 1, duration: 0.72, ease: 'power3.out' }, 15.0);
+
+  // STEP 6 (16–18s): GreenMind Brand & Tagline Reveal
+  tl.fromTo('#gmBrandTitle', { opacity: 0, y: 18, scale: 0.93 }, { opacity: 1, y: 0, scale: 1, duration: 0.85, ease: 'power3.out' }, 16.0);
+  tl.fromTo('#gmBrandSubtitle', { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.75, ease: 'power2.out' }, 16.9);
+
+  // STEP 7 (18–22s): Leaf-Tipped Loading Bar + Real Init Verification
+  tl.fromTo('#gmLoaderStage', { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.75, ease: 'power2.out' }, 18.0);
+  if(fillEl){
+    tl.to(fillEl, { width: '92%', duration: 3.4, ease: 'power1.inOut' }, 18.2);
+  }
+
+  // STEP 8 & 9 (22–24s): Smooth Zoom / Emerald Glow Transition -> Main Website (24s+)
+  tl.call(() => {
+    Promise.resolve(initPromise).then(() => {
+      if(fillEl) gsap.to(fillEl, { width: '100%', duration: 0.35 });
+      const exitTl = gsap.timeline();
+      if(scene3d){
+        exitTl.to(scene3d.camera.position, { z: isPortrait ? 9.5 : 6.9, y: 1.45, duration: 1.85, ease: 'power2.in' }, 0);
+      }
+      exitTl.to('#gmExitVeil', { opacity: 1, duration: 1.35, ease: 'power2.inOut' }, 0.15);
+      exitTl.call(() => {
+        const cb = _activeIntroCallback;
+        _activeIntroCallback = null;
+        if(cb) cb();
+      }, null, 1.15);
+      exitTl.to(splash, {
+        opacity: 0,
+        duration: 0.75,
+        ease: 'power2.out',
+        onComplete: () => {
+          hideStartupSplashImmediate();
+          if(typeof window.__startDeferredModels === 'function') window.__startDeferredModels();
+        }
+      }, 1.3);
+    });
+  }, null, 21.85);
 }
 
 function initAuthSession(){
