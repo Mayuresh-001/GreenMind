@@ -86,42 +86,6 @@
   100% { transform: translate(-1%, -1%); }
 }
 
-.gm-startup-splash .cine-top {
-  position: absolute;
-  z-index: 5;
-  top: clamp(24px, 5vh, 58px);
-  left: clamp(24px, 6vw, 90px);
-  right: clamp(24px, 6vw, 90px);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  color: #d9f9df;
-  font: 600 10px/1.4 "Segoe UI", system-ui, sans-serif;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.9s ease;
-}
-
-.gm-startup-splash.intro-ready .cine-top {
-  opacity: 0.78;
-}
-
-.gm-startup-splash .cine-mark {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.gm-startup-splash .cine-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #70f18a;
-  box-shadow: 0 0 15px #70f18a;
-}
-
 .gm-startup-splash .cine-caption {
   position: absolute;
   z-index: 5;
@@ -234,9 +198,6 @@
 }
 
 @media (max-width: 600px) {
-  .gm-startup-splash .cine-top {
-    letter-spacing: 0.16em;
-  }
   .gm-startup-splash .cine-caption {
     bottom: 76px;
   }
