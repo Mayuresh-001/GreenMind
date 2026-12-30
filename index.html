@@ -2451,6 +2451,163 @@ html.gm-skip-intro .gm-startup-splash{
   color:#8ab89a;
 }
 
+/* LANDING FEATURE INFO MODAL */
+.gm-feat-modal-overlay{
+  position:fixed;
+  inset:0;
+  z-index:2400;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:clamp(.75rem, 3vw, 1.5rem);
+  background:rgba(1,8,4,0.82);
+  backdrop-filter:blur(10px);
+}
+.gm-feat-modal-overlay.open{
+  display:flex;
+}
+.gm-feat-modal-card{
+  width:min(760px, 100%);
+  max-height:min(88svh, 760px);
+  overflow-y:auto;
+  border-radius:20px;
+  background:linear-gradient(155deg, rgba(6,28,15,0.96), rgba(2,12,6,0.98));
+  border:1px solid rgba(74,222,128,0.45);
+  box-shadow:0 28px 64px rgba(0,0,0,0.75), 0 0 36px rgba(34,229,104,0.2);
+  padding:clamp(1.15rem, 2.8vw, 1.85rem);
+  color:#ecfdf5;
+  position:relative;
+}
+.gm-feat-modal-top{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:1rem;
+  margin-bottom:1rem;
+}
+.gm-feat-modal-head{
+  display:flex;
+  align-items:center;
+  gap:.85rem;
+}
+.gm-feat-modal-ico{
+  width:52px;height:52px;
+  border-radius:14px;
+  background:rgba(34,229,104,0.16);
+  border:1px solid rgba(74,222,128,0.5);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.65rem;
+  flex-shrink:0;
+}
+.gm-feat-modal-badge{
+  display:inline-block;
+  font-size:.7rem;
+  font-weight:700;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:#4ade80;
+  margin-bottom:.2rem;
+}
+.gm-feat-modal-title{
+  font-family:var(--font-head);
+  font-size:clamp(1.25rem, 2.4vw, 1.65rem);
+  font-weight:800;
+  color:#ffffff;
+  line-height:1.15;
+}
+.gm-feat-modal-close{
+  width:34px;height:34px;
+  border-radius:10px;
+  border:1px solid rgba(110,231,183,0.38);
+  background:rgba(255,255,255,0.06);
+  color:#d1fae5;
+  font-size:1.05rem;
+  cursor:pointer;
+  flex-shrink:0;
+}
+.gm-feat-modal-close:hover{
+  background:rgba(34,229,104,0.22);
+  border-color:#58f43b;
+  color:#ffffff;
+}
+.gm-feat-modal-tabs{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.45rem;
+  margin-bottom:1.15rem;
+}
+.gm-feat-modal-tab{
+  padding:.38rem .82rem;
+  border-radius:999px;
+  border:1px solid rgba(74,222,128,0.28);
+  background:rgba(4,20,10,0.72);
+  color:#a7f3d0;
+  font-size:.76rem;
+  font-weight:600;
+  cursor:pointer;
+  transition:all .18s ease;
+}
+.gm-feat-modal-tab:hover{
+  border-color:#58f43b;
+  color:#ffffff;
+}
+.gm-feat-modal-tab.active{
+  background:linear-gradient(135deg, #22c55e, #16a34a);
+  color:#03150a;
+  border-color:#86efac;
+  font-weight:800;
+}
+.gm-feat-modal-summary{
+  font-size:.94rem;
+  line-height:1.6;
+  color:#d1fae5;
+  margin-bottom:1.15rem;
+}
+.gm-feat-modal-grid{
+  display:grid;
+  grid-template-columns:repeat(3, minmax(0, 1fr));
+  gap:.85rem;
+  margin-bottom:1.2rem;
+}
+.gm-feat-modal-box{
+  background:rgba(3,18,9,0.82);
+  border:1px solid rgba(74,222,128,0.26);
+  border-radius:14px;
+  padding:.95rem 1rem;
+}
+.gm-feat-modal-box h4{
+  font-family:var(--font-head);
+  font-size:.86rem;
+  font-weight:700;
+  color:#86efac;
+  margin-bottom:.38rem;
+}
+.gm-feat-modal-box p{
+  font-size:.8rem;
+  line-height:1.5;
+  color:#c2e7cf;
+}
+.gm-feat-modal-note{
+  background:rgba(16,185,129,0.1);
+  border-left:3px solid #4ade80;
+  border-radius:8px;
+  padding:.7rem .9rem;
+  font-size:.8rem;
+  line-height:1.45;
+  color:#d1fae5;
+  margin-bottom:1.1rem;
+}
+.gm-feat-modal-foot{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:.75rem;
+}
+@media(max-width:680px){
+  .gm-feat-modal-grid{grid-template-columns:1fr;}
+}
+
 @media(max-width:820px){
   .gm-land-feat-grid{grid-template-columns:repeat(3, minmax(0, 1fr));}
   .gm-land-quick-row{grid-template-columns:repeat(2, minmax(0, 1fr));}
@@ -4560,6 +4717,33 @@ body[data-theme="light"] .gm-select { background: #ffffff; }
       <button type="button" class="gm-link-btn" onclick="openAuthFromLanding('signin')">Sign In →</button>
     </div>
   </footer>
+
+  <!-- INTERACTIVE LANDING FEATURE INFORMATION MODAL -->
+  <div class="gm-feat-modal-overlay" id="gmLandingFeatureModal" role="dialog" aria-modal="true" aria-labelledby="gmFeatModalTitle" onclick="if(event.target===this) closeLandingFeatureModal()">
+    <div class="gm-feat-modal-card">
+      <div class="gm-feat-modal-top">
+        <div class="gm-feat-modal-head">
+          <div class="gm-feat-modal-ico" id="gmFeatModalIco">📷</div>
+          <div>
+            <span class="gm-feat-modal-badge" id="gmFeatModalBadge">GreenMind Feature Guide</span>
+            <h3 class="gm-feat-modal-title" id="gmFeatModalTitle">Scan &amp; Classify</h3>
+          </div>
+        </div>
+        <button type="button" class="gm-feat-modal-close" onclick="closeLandingFeatureModal()" aria-label="Close feature information">✕</button>
+      </div>
+      <div class="gm-feat-modal-tabs" id="gmFeatModalTabs" role="tablist" aria-label="Switch GreenMind features"></div>
+      <p class="gm-feat-modal-summary" id="gmFeatModalSummary"></p>
+      <div class="gm-feat-modal-grid" id="gmFeatModalGrid"></div>
+      <div class="gm-feat-modal-note" id="gmFeatModalNote"></div>
+      <div class="gm-feat-modal-foot">
+        <span style="font-size:.76rem;color:#98c4a6" id="gmFeatModalSub">Explore each module above to learn how it works in GreenMind.</span>
+        <div style="display:flex;gap:.6rem;align-items:center">
+          <button type="button" class="gm-land-btn-outline" id="gmFeatModalOpenAppBtn" style="display:none" onclick="openSelectedFeatureInWorkspace()">Open in Workspace →</button>
+          <button type="button" class="gm-land-btn-solid" onclick="closeLandingFeatureModal()">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
 </section>
 
 <!-- ======================================================
@@ -11595,25 +11779,190 @@ function openAuthFromLanding(mode = 'signin'){
   switchAuthMode(mode === 'signup' ? 'signup' : 'signin');
 }
 
-function openLandingFeature(featureKey){
-  if(currentPortalUser && (currentPortalUser.id || currentPortalUser.email)){
-    showMainApp(currentPortalUser);
-    if(featureKey === 'history') navigatePage('settings', null, 'settingsDatasetSection');
-    else navigatePage(featureKey);
-    return;
+const GREENMIND_FEATURE_GUIDE = {
+  scan: {
+    key: 'scan',
+    icon: '📷',
+    badge: 'Multimodal Waste AI',
+    title: 'Scan & Classify',
+    summary: 'Uses your live webcam, captured photos, or uploaded images (JPG, PNG, WebP) to identify real-world objects, analyze their component materials, and classify waste handling.',
+    cards: [
+      {
+        heading: 'Image Quality & Input',
+        body: 'Checks sharpness and lighting before classification so blurry or dark captures prompt a clean retake instead of guessing.'
+      },
+      {
+        heading: 'Object & Material Analysis',
+        body: 'Uses Gemini Multimodal Vision AI on the backend (with optional local TensorFlow.js assistance) to inspect mixed materials like plastic bodies and metal springs separately.'
+      },
+      {
+        heading: 'Disposal & Research Insights',
+        body: 'Returns biodegradability, recyclability, uncertainty status when verification is needed, and externally sourced Wikipedia/Google material guidance.'
+      }
+    ],
+    note: 'Honest classification: when visual evidence is insufficient to confirm material composition, GreenMind flags "Needs Verification" instead of inventing confidence or recycling codes.'
+  },
+  analytics: {
+    key: 'analytics',
+    icon: '📊',
+    badge: 'Real Telemetry & Trends',
+    title: 'Environmental Analytics',
+    summary: 'Transforms stored scan records into interactive visualizations showing waste category composition, scan trends, and sustainability progress.',
+    cards: [
+      {
+        heading: 'Real vs. Demo Separation',
+        body: 'Supports switching cleanly between All Records, Live User Scans Only (REAL), and Demo Data Only (DEMO) so sample records never distort real counts.'
+      },
+      {
+        heading: 'Category & Ratio Breakdown',
+        body: 'Charts biodegradable vs. non-biodegradable shares, top material groups (plastic, paper, metal, glass, e-waste, organic), and confidence distribution.'
+      },
+      {
+        heading: 'Date Filters & CSV Export',
+        body: 'Filters trends across This Month, 3 Months, 6 Months, or 1 Year, with filtered CSV exports matching the active dataset selection.'
+      }
+    ],
+    note: 'Every chart and metric is computed directly from stored database records rather than static placeholder numbers.'
+  },
+  ecotips: {
+    key: 'ecotips',
+    icon: '🌱',
+    badge: 'Daily Sustainability Hub',
+    title: 'Eco Tips',
+    summary: 'Turns scan insights into everyday practical habits with reusable swaps, waste segregation rules, and conservation checklists.',
+    cards: [
+      {
+        heading: 'Daily Green Challenges',
+        body: 'Tracks simple daily habits such as carrying reusable bottles and shopping bags while maintaining your active eco streak.'
+      },
+      {
+        heading: 'Waste Segregation Guidance',
+        body: 'Provides practical separation steps for wet organics, clean recyclables, multi-layer plastics, glass, and electronics requiring e-waste drop-off.'
+      },
+      {
+        heading: 'Resource Conservation Tips',
+        body: 'Highlights everyday comparisons (reusable cloth vs. single-use plastic) along with water and household energy-saving reminders.'
+      }
+    ],
+    note: 'Designed to pair directly with your scan results so each identified item connects immediately to cleaner disposal and reuse habits.'
+  },
+  impact: {
+    key: 'impact',
+    icon: '🏆',
+    badge: 'Measurable Footprint Tracker',
+    title: 'My Impact',
+    summary: 'Summarizes your cumulative environmental contribution across scanned objects using documented category-based estimation rather than fabricated metrics.',
+    cards: [
+      {
+        heading: 'Estimated CO₂e Avoided',
+        body: 'Tracks approximate greenhouse gas savings tied to diverting recyclable and compostable materials identified in your verified scans.'
+      },
+      {
+        heading: 'Estimated Waste Weight',
+        body: 'Clearly labels calculated item weights as "Estimated Weight" unless an actual physical measurement exists, showing Unavailable when unknown.'
+      },
+      {
+        heading: 'Milestones & Eco Score',
+        body: 'Displays progress rings, trees-saved equivalents, and item counts aggregated exclusively from your stored workspace scans.'
+      }
+    ],
+    note: 'Transparent reporting: estimates are explicitly distinguished from physical measurements and update automatically as you record or clear scans.'
+  },
+  history: {
+    key: 'history',
+    icon: '🕒',
+    badge: 'SQLite Dataset Explorer',
+    title: 'Scan History',
+    summary: 'Stores every saved scan with its original captured image, timestamps, AI reasoning, and full-screen inspection report in the workspace dataset.',
+    cards: [
+      {
+        heading: 'Full-Screen Scan Reports',
+        body: 'Click any past record (like GM-1001) to view its high-resolution image, component breakdown, environmental assessment, and download/PDF actions.'
+      },
+      {
+        heading: 'Search & Source Filters',
+        body: 'Filter by REAL vs. DEMO origin, search by record ID, object name, or category, and clear demo items independently without touching user scans.'
+      },
+      {
+        heading: 'Safe Reclassification',
+        body: 'Authorized users can record manual classification corrections or rerun AI analysis separately without overwriting the original prediction.'
+      }
+    ],
+    note: 'Supports local SQLite persistence with uploads/ file storage when running the backend, and explicitly labeled localStorage fallback on static hosting.'
   }
-  _pendingLandingFeature = featureKey;
-  showAuthScreen();
-  switchAuthMode('signin');
-  const labelMap = {
-    scan: 'Scan & Classify',
-    analytics: 'Environmental Analytics',
-    ecotips: 'Eco Tips',
-    impact: 'My Impact',
-    history: 'Scan History'
-  };
-  setAuthAlert(`Sign in or create an account to open ${labelMap[featureKey] || 'GreenMind'}.`, 'ok');
+};
+
+let _activeLandingInfoKey = 'scan';
+
+function openLandingFeature(featureKey){
+  const key = GREENMIND_FEATURE_GUIDE[featureKey] ? featureKey : 'scan';
+  _activeLandingInfoKey = key;
+  const info = GREENMIND_FEATURE_GUIDE[key];
+  const modal = document.getElementById('gmLandingFeatureModal');
+  if(!modal) return;
+
+  const icoEl = document.getElementById('gmFeatModalIco');
+  const badgeEl = document.getElementById('gmFeatModalBadge');
+  const titleEl = document.getElementById('gmFeatModalTitle');
+  const summaryEl = document.getElementById('gmFeatModalSummary');
+  const gridEl = document.getElementById('gmFeatModalGrid');
+  const noteEl = document.getElementById('gmFeatModalNote');
+  const tabsEl = document.getElementById('gmFeatModalTabs');
+  const openAppBtn = document.getElementById('gmFeatModalOpenAppBtn');
+  const subEl = document.getElementById('gmFeatModalSub');
+
+  if(icoEl) icoEl.textContent = info.icon;
+  if(badgeEl) badgeEl.textContent = info.badge;
+  if(titleEl) titleEl.textContent = info.title;
+  if(summaryEl) summaryEl.textContent = info.summary;
+  if(noteEl) noteEl.textContent = info.note;
+
+  if(gridEl){
+    gridEl.innerHTML = info.cards.map(c => `
+      <div class="gm-feat-modal-box">
+        <h4>${escapeHtml(c.heading)}</h4>
+        <p>${escapeHtml(c.body)}</p>
+      </div>
+    `).join('');
+  }
+
+  if(tabsEl){
+    tabsEl.innerHTML = Object.values(GREENMIND_FEATURE_GUIDE).map(item => `
+      <button type="button" class="gm-feat-modal-tab${item.key === key ? ' active' : ''}" role="tab" aria-selected="${item.key === key}" onclick="openLandingFeature('${item.key}')">${item.icon} ${escapeHtml(item.title)}</button>
+    `).join('');
+  }
+
+  const isSignedIn = !!(currentPortalUser && (currentPortalUser.id || currentPortalUser.email));
+  if(openAppBtn) openAppBtn.style.display = isSignedIn ? 'inline-flex' : 'none';
+  if(subEl){
+    subEl.textContent = isSignedIn
+      ? `Signed in as ${currentPortalUser.name || currentPortalUser.id} — click "Open in Workspace" to launch ${info.title}.`
+      : `Feature guide for ${info.title}. Switch tabs above to explore every tool.`;
+  }
+
+  modal.classList.add('open');
 }
+
+function closeLandingFeatureModal(){
+  const modal = document.getElementById('gmLandingFeatureModal');
+  if(modal) modal.classList.remove('open');
+}
+
+function openSelectedFeatureInWorkspace(){
+  if(!(currentPortalUser && (currentPortalUser.id || currentPortalUser.email))) return;
+  const key = _activeLandingInfoKey || 'scan';
+  closeLandingFeatureModal();
+  showMainApp(currentPortalUser);
+  if(key === 'history') navigatePage('settings', null, 'settingsDatasetSection');
+  else navigatePage(key);
+}
+
+document.addEventListener('keydown', (e) => {
+  if(e.key === 'Escape'){
+    const modal = document.getElementById('gmLandingFeatureModal');
+    if(modal && modal.classList.contains('open')) closeLandingFeatureModal();
+  }
+});
 
 function replayCinematicIntro(){
   _introCompletedThisDocument = false;
