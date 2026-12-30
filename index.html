@@ -2530,33 +2530,6 @@ html.gm-skip-intro .gm-startup-splash{
   border-color:#58f43b;
   color:#ffffff;
 }
-.gm-feat-modal-tabs{
-  display:flex;
-  flex-wrap:wrap;
-  gap:.45rem;
-  margin-bottom:1.15rem;
-}
-.gm-feat-modal-tab{
-  padding:.38rem .82rem;
-  border-radius:999px;
-  border:1px solid rgba(74,222,128,0.28);
-  background:rgba(4,20,10,0.72);
-  color:#a7f3d0;
-  font-size:.76rem;
-  font-weight:600;
-  cursor:pointer;
-  transition:all .18s ease;
-}
-.gm-feat-modal-tab:hover{
-  border-color:#58f43b;
-  color:#ffffff;
-}
-.gm-feat-modal-tab.active{
-  background:linear-gradient(135deg, #22c55e, #16a34a);
-  color:#03150a;
-  border-color:#86efac;
-  font-weight:800;
-}
 .gm-feat-modal-summary{
   font-size:.94rem;
   line-height:1.6;
@@ -4731,12 +4704,11 @@ body[data-theme="light"] .gm-select { background: #ffffff; }
         </div>
         <button type="button" class="gm-feat-modal-close" onclick="closeLandingFeatureModal()" aria-label="Close feature information">✕</button>
       </div>
-      <div class="gm-feat-modal-tabs" id="gmFeatModalTabs" role="tablist" aria-label="Switch GreenMind features"></div>
       <p class="gm-feat-modal-summary" id="gmFeatModalSummary"></p>
       <div class="gm-feat-modal-grid" id="gmFeatModalGrid"></div>
       <div class="gm-feat-modal-note" id="gmFeatModalNote"></div>
       <div class="gm-feat-modal-foot">
-        <span style="font-size:.76rem;color:#98c4a6" id="gmFeatModalSub">Explore each module above to learn how it works in GreenMind.</span>
+        <span style="font-size:.76rem;color:#98c4a6" id="gmFeatModalSub"></span>
         <div style="display:flex;gap:.6rem;align-items:center">
           <button type="button" class="gm-land-btn-outline" id="gmFeatModalOpenAppBtn" style="display:none" onclick="openSelectedFeatureInWorkspace()">Open in Workspace →</button>
           <button type="button" class="gm-land-btn-solid" onclick="closeLandingFeatureModal()">Close</button>
@@ -11907,7 +11879,6 @@ function openLandingFeature(featureKey){
   const summaryEl = document.getElementById('gmFeatModalSummary');
   const gridEl = document.getElementById('gmFeatModalGrid');
   const noteEl = document.getElementById('gmFeatModalNote');
-  const tabsEl = document.getElementById('gmFeatModalTabs');
   const openAppBtn = document.getElementById('gmFeatModalOpenAppBtn');
   const subEl = document.getElementById('gmFeatModalSub');
 
@@ -11926,18 +11897,12 @@ function openLandingFeature(featureKey){
     `).join('');
   }
 
-  if(tabsEl){
-    tabsEl.innerHTML = Object.values(GREENMIND_FEATURE_GUIDE).map(item => `
-      <button type="button" class="gm-feat-modal-tab${item.key === key ? ' active' : ''}" role="tab" aria-selected="${item.key === key}" onclick="openLandingFeature('${item.key}')">${item.icon} ${escapeHtml(item.title)}</button>
-    `).join('');
-  }
-
   const isSignedIn = !!(currentPortalUser && (currentPortalUser.id || currentPortalUser.email));
   if(openAppBtn) openAppBtn.style.display = isSignedIn ? 'inline-flex' : 'none';
   if(subEl){
     subEl.textContent = isSignedIn
       ? `Signed in as ${currentPortalUser.name || currentPortalUser.id} — click "Open in Workspace" to launch ${info.title}.`
-      : `Feature guide for ${info.title}. Switch tabs above to explore every tool.`;
+      : `${info.title} — how it works inside GreenMind.`;
   }
 
   modal.classList.add('open');
