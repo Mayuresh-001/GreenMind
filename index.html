@@ -3839,6 +3839,66 @@ body[data-theme="light"] .gm-dropdown-menu {
   color: var(--gm-neon);
   border: 1.5px solid var(--gm-neon);
 }
+.gm-prof-loc-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  font-size: .74rem;
+  color: var(--gm-neon);
+  font-weight: 600;
+  margin-top: .22rem;
+  line-height: 1.35;
+  text-shadow: 0 0 10px rgba(34, 229, 104, 0.22);
+}
+.gm-prof-loc-pill svg {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  color: var(--gm-neon);
+}
+.gm-prof-loc-pill.unavailable {
+  color: var(--ink-soft);
+  text-shadow: none;
+}
+.gm-prof-loc-pill.unavailable svg {
+  color: var(--ink-soft);
+}
+.gm-prof-loc-actions {
+  display: flex;
+  align-items: center;
+  gap: .42rem;
+  flex-wrap: wrap;
+  margin-top: .4rem;
+}
+.gm-loc-mini-btn {
+  border: 1px solid rgba(34, 229, 104, 0.3);
+  background: rgba(34, 229, 104, 0.08);
+  color: var(--gm-neon);
+  border-radius: 999px;
+  padding: .16rem .56rem;
+  font-size: .67rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: var(--font-body);
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  transition: all .18s;
+}
+.gm-loc-mini-btn:hover:not(:disabled) {
+  background: rgba(34, 229, 104, 0.18);
+  border-color: var(--gm-neon);
+}
+.gm-loc-mini-btn:disabled { opacity: .6; cursor: wait; }
+.gm-loc-mini-btn.subtle {
+  border-color: var(--border);
+  background: transparent;
+  color: var(--ink-soft);
+}
+.gm-loc-mini-btn.subtle:hover:not(:disabled) {
+  color: var(--ink);
+  border-color: var(--ink-soft);
+}
 
 /* PAGE SECTIONS */
 .gm-page { display: none; }
@@ -5044,15 +5104,18 @@ body[data-theme="light"] .gm-select { background: #ffffff; }
             <span class="user-name" id="userDisplayId">eco_analyst</span>
             <span style="font-size:.7rem;opacity:.75">▾</span>
           </button>
-          <div class="gm-dropdown-menu" id="gmUserDropdown" style="min-width:230px">
+          <div class="gm-dropdown-menu" id="gmUserDropdown" style="min-width:242px">
             <div style="padding:.4rem .45rem .6rem;border-bottom:1px solid var(--border);margin-bottom:.4rem">
               <div style="font-weight:700;font-size:.84rem;color:var(--ink)" id="userDropdownName">Eco Analyst</div>
               <div id="userAccountEmail" style="font-size:.72rem;color:var(--ink-soft);word-break:break-all"></div>
-              <div id="portalSubDesc" style="font-size:.66rem;color:var(--gm-neon);margin-top:.2rem"></div>
+              <div id="userDropdownLocation" class="gm-prof-loc-pill"></div>
+              <div id="userDropdownBio" style="font-size:.69rem;color:var(--ink-mid);margin-top:.18rem;font-style:italic">Think Green. Live Clean. 🌱</div>
+              <div id="portalSubDesc" style="font-size:.64rem;color:var(--ink-soft);margin-top:.24rem;opacity:.85"></div>
             </div>
             <button type="button" class="gm-search-hit" onclick="toggleTopDropdown(null); showLandingPage();"><span>🏠 GreenMind Home</span></button>
             <button type="button" class="gm-search-hit" onclick="toggleTopDropdown(null); navigatePage('impact');"><span>🌿 My Impact &amp; Rank</span></button>
             <button type="button" class="gm-search-hit" onclick="toggleTopDropdown(null); navigatePage('settings', null, 'settingsDatasetSection');"><span>🗂️ Scan Dataset History</span></button>
+            <button type="button" class="gm-search-hit" onclick="toggleTopDropdown(null); refreshUserLocationManual();"><span>📍 Refresh My Location</span></button>
             <button type="button" class="gm-search-hit" onclick="toggleTopDropdown(null); navigatePage('settings');"><span>⚙️ Profile &amp; Settings</span></button>
             <div style="border-top:1px solid var(--border);margin:.35rem 0"></div>
             <button type="button" class="gm-search-hit" style="color:var(--non-mid)" onclick="logoutUser()"><span>➔ Sign Out</span></button>
@@ -5706,19 +5769,29 @@ body[data-theme="light"] .gm-select { background: #ffffff; }
             <div style="min-width:0">
               <div style="font-family:var(--font-head);font-size:1.05rem;font-weight:800;color:var(--ink)" id="setProfName">Eco Analyst</div>
               <div style="font-size:.76rem;color:var(--ink-soft);word-break:break-all" id="setProfEmail">analyst@greenmind.eco</div>
-              <div style="font-size:.74rem;color:var(--gm-neon);margin-top:.2rem" id="setProfLocation">📍 Location not set</div>
+              <div class="gm-prof-loc-pill unavailable" id="setProfLocation">📍 Location unavailable</div>
               <div style="font-size:.72rem;color:var(--ink-mid);margin-top:.15rem;font-style:italic" id="setProfBio">Think Green. Live Clean. 🌱</div>
+              <div class="gm-prof-loc-actions" id="setProfLocActions">
+                <button type="button" class="gm-loc-mini-btn" id="btnDetectLoc" onclick="refreshUserLocationManual()">↻ Detect / Refresh Location</button>
+                <button type="button" class="gm-loc-mini-btn subtle" id="btnManualLoc" onclick="openManualLocationEditor()">Set Manually</button>
+                <button type="button" class="gm-loc-mini-btn subtle" id="btnClearLoc" onclick="clearSavedUserLocation()" style="display:none">Remove</button>
+              </div>
+              <div id="setProfLocStatus" style="font-size:.69rem;color:var(--ink-soft);margin-top:.25rem;display:none"></div>
             </div>
           </div>
 
           <div id="editProfileDrawer" style="display:none;margin-top:.85rem;padding-top:.75rem;border-top:1px solid var(--border)">
             <div style="display:flex;flex-direction:column;gap:.5rem">
               <input type="text" id="editProfNameIn" class="gm-input" placeholder="Full Name" maxlength="80"/>
-              <input type="text" id="editProfLocIn" class="gm-input" placeholder="City / Location (optional)" maxlength="120"/>
+              <div style="display:flex;gap:.45rem;align-items:center">
+                <input type="text" id="editProfLocIn" class="gm-input" style="flex:1" placeholder="City, State, Country (or use GPS)" maxlength="120"/>
+                <button type="button" class="btn-eco-ghost" style="padding:.44rem .68rem;font-size:.72rem;white-space:nowrap" onclick="fillEditLocationFromGPS()">📍 Use GPS</button>
+              </div>
               <input type="text" id="editProfBioIn" class="gm-input" placeholder="Eco motto or bio (optional)" maxlength="200"/>
-              <div style="display:flex;gap:.5rem">
+              <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center">
                 <button type="button" class="btn-eco-glow" style="padding:.42rem .9rem;font-size:.76rem" onclick="saveProfileSettings()">Save Changes</button>
                 <button type="button" class="btn-eco-ghost" style="padding:.42rem .75rem;font-size:.76rem" onclick="toggleEditProfileForm(false)">Cancel</button>
+                <button type="button" class="gm-link-btn" style="margin-left:auto;font-size:.72rem;color:var(--ink-soft)" onclick="clearSavedUserLocation()">Clear Location</button>
               </div>
               <div id="editProfMsg" style="font-size:.74rem;color:var(--gm-neon);display:none"></div>
             </div>
@@ -12123,8 +12196,10 @@ function showMainApp(user){
   const udn = document.getElementById('userDropdownName');
   if(udn) udn.textContent = displayName;
 
+  renderUserLocationUI(user);
   loadUserPreferences(user);
   loadUserPortalData(user);
+  syncProfileAndLocationOnEntry(user);
 
   const pending = _pendingLandingFeature;
   _pendingLandingFeature = null;
@@ -12540,6 +12615,11 @@ function processGoogleUser(payload, token){
     existing.name = name;
     existing.picture = picture;
     existing.lastLogin = user.lastLogin;
+    if(existing.location && !user.location){
+      ['location','location_lat','location_lon','location_city','location_state','location_country','location_source','location_updated_at','bio'].forEach(k => {
+        if(existing[k] !== undefined) user[k] = existing[k];
+      });
+    }
   }
   try {
     localStorage.setItem(GOOGLE_AUTH_CONFIG.STORAGE_REGISTRY_KEY, JSON.stringify(registered));
@@ -12550,6 +12630,7 @@ function processGoogleUser(payload, token){
     localStorage.setItem(GOOGLE_AUTH_CONFIG.STORAGE_SESSION_KEY, JSON.stringify(user));
   } catch(e){}
 
+  window.__gmJustSignedIn = true;
   (async () => {
     try {
       const resp = await fetch('/api/auth/google', {
@@ -12562,6 +12643,15 @@ function processGoogleUser(payload, token){
         if(d.token){
           sessionStorage.setItem('gm_server_token', d.token);
           user.serverToken = d.token;
+          if(d.user && d.user.location && !user.location){
+            Object.assign(user, d.user);
+            if(currentPortalUser && (currentPortalUser.email === user.email || currentPortalUser.id === user.id)){
+              Object.assign(currentPortalUser, d.user);
+              try { localStorage.setItem(GOOGLE_AUTH_CONFIG.STORAGE_SESSION_KEY, JSON.stringify(currentPortalUser)); } catch(e){}
+              renderUserLocationUI(currentPortalUser);
+            }
+          }
+          flushPendingLocationSave();
           fetchServerScans();
         }
       }
@@ -12675,6 +12765,7 @@ async function handleAuthSubmit(e){
         };
         sessionStorage.setItem('gm_server_token', data.token);
         localStorage.setItem('greenmind_current_user', JSON.stringify(newUser));
+        window.__gmJustSignedIn = true;
         setAuthAlert('✓ Account created securely! Launching portal…', 'ok');
         setTimeout(() => { clearAuthInputs(); showMainApp(newUser); }, 350);
         return;
@@ -12712,6 +12803,7 @@ async function handleAuthSubmit(e){
     localStorage.setItem('greenmind_registered_users', JSON.stringify(registered));
     localStorage.setItem('greenmind_current_user', JSON.stringify(newUser));
 
+    window.__gmJustSignedIn = true;
     setAuthAlert('✓ Account created successfully! Launching portal…', 'ok');
     setTimeout(() => { clearAuthInputs(); showMainApp(newUser); }, 350);
   } else {
@@ -12732,6 +12824,7 @@ async function handleAuthSubmit(e){
         };
         sessionStorage.setItem('gm_server_token', data.token);
         localStorage.setItem('greenmind_current_user', JSON.stringify(user));
+        window.__gmJustSignedIn = true;
         setAuthAlert('✓ Sign in successful! Loading portal workspace…', 'ok');
         setTimeout(() => { clearAuthInputs(); showMainApp(user); }, 300);
         return;
@@ -12770,9 +12863,19 @@ async function handleAuthSubmit(e){
       email: match.email || email,
       role: 'Authenticated User',
       provider: 'credentials',
+      location: match.location || '',
+      location_lat: match.location_lat ?? null,
+      location_lon: match.location_lon ?? null,
+      location_city: match.location_city || '',
+      location_state: match.location_state || '',
+      location_country: match.location_country || '',
+      location_source: match.location_source || '',
+      location_updated_at: match.location_updated_at || '',
+      bio: match.bio || '',
       tokenExpiry: Date.now() + (7 * 24 * 60 * 60 * 1000)
     };
     localStorage.setItem('greenmind_current_user', JSON.stringify(sessionUser));
+    window.__gmJustSignedIn = true;
     setAuthAlert('✓ Sign in successful! Loading portal workspace…', 'ok');
     setTimeout(() => { clearAuthInputs(); showMainApp(sessionUser); }, 300);
   }
@@ -12807,6 +12910,11 @@ function logoutUser(){
   localStorage.removeItem('greenmind_current_user');
   sessionStorage.clear();
   currentPortalUser = null;
+  __gmGeoStatus = 'idle';
+  __gmGeoStatusMsg = '';
+  __gmGeoInFlight = false;
+  __gmPendingLocationPatch = null;
+  window.__gmJustSignedIn = false;
   hideStartupSplashImmediate();
   showAuthScreen();
   setAuthAlert('✓ You have been securely signed out.', 'ok');
@@ -13427,6 +13535,14 @@ async function saveProfileSettings(){
   const msgEl = document.getElementById('editProfMsg');
   if(!newName){ alert('Name cannot be empty.'); return; }
 
+  const prevLoc = (currentPortalUser.location || '').trim();
+  const payload = { name: newName, location: newLoc, bio: newBio };
+  if(!newLoc){
+    payload.clear_location = true;
+  } else if(newLoc !== prevLoc){
+    payload.location_source = 'manual';
+  }
+
   let savedToBackend = false;
   const token = getServerSessionToken();
   if(token && window.__gmBackendState && window.__gmBackendState.hasSqliteBackend !== false){
@@ -13434,7 +13550,7 @@ async function saveProfileSettings(){
       const resp = await fetch('/api/auth/profile', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-Session-Token': token },
-        body: JSON.stringify({ name: newName, location: newLoc, bio: newBio })
+        body: JSON.stringify(payload)
       });
       if(resp.ok){
         const d = await resp.json();
@@ -13447,12 +13563,28 @@ async function saveProfileSettings(){
   currentPortalUser.name = newName;
   currentPortalUser.location = newLoc;
   currentPortalUser.bio = newBio;
-  try { localStorage.setItem('greenmind_current_user', JSON.stringify(currentPortalUser)); } catch(e){}
+  if(!newLoc){
+    currentPortalUser.location_lat = null;
+    currentPortalUser.location_lon = null;
+    currentPortalUser.location_city = '';
+    currentPortalUser.location_state = '';
+    currentPortalUser.location_country = '';
+    currentPortalUser.location_source = 'cleared';
+  } else if(newLoc !== prevLoc && !savedToBackend){
+    currentPortalUser.location_lat = null;
+    currentPortalUser.location_lon = null;
+    currentPortalUser.location_city = '';
+    currentPortalUser.location_state = '';
+    currentPortalUser.location_country = '';
+    currentPortalUser.location_source = 'manual';
+  }
+  syncUserToStorageRegistry(currentPortalUser);
 
   const setTxt = (id, v) => { const el = document.getElementById(id); if(el) el.textContent = v; };
   setTxt('userDisplayId', newName);
   setTxt('userDropdownName', newName);
   setTxt('dashWelcomeName', `${newName.split(' ')[0]}! 🌿`);
+  renderUserLocationUI(currentPortalUser);
   renderSettingsPage();
   if(msgEl){
     msgEl.textContent = savedToBackend
@@ -13594,14 +13726,395 @@ function updateStorageDeploymentNotices(){
   if(dNotice) dNotice.textContent = hasSql ? 'Storage: SQLite Server DB (persistent across restarts)' : 'Storage: Browser LocalStorage Fallback (device-local; will not sync across devices)';
 }
 
+const GM_LOC_PIN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.8-6.5-11a6.5 6.5 0 1 1 13 0c0 5.2-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.2"/></svg>';
+let __gmGeoStatus = 'idle'; // idle | detecting | ok | denied | unavailable
+let __gmGeoStatusMsg = '';
+let __gmGeoInFlight = false;
+let __gmPendingLocationPatch = null;
+
+function formatLocationDisplay(u){
+  if(!u) return '';
+  const direct = String(u.location || '').trim();
+  if(direct) return direct;
+  const parts = [];
+  for(const p of [u.location_city, u.location_state, u.location_country]){
+    const s = String(p || '').trim();
+    if(s && !parts.some(x => x.toLowerCase() === s.toLowerCase())) parts.push(s);
+  }
+  return parts.join(', ');
+}
+
+function syncUserToStorageRegistry(u){
+  if(!u) return;
+  try { localStorage.setItem('greenmind_current_user', JSON.stringify(u)); } catch(e){}
+  try {
+    const regRaw = localStorage.getItem('greenmind_registered_users');
+    const reg = regRaw ? JSON.parse(regRaw) : [];
+    if(Array.isArray(reg)){
+      const targetEmail = String(u.email || u.id || '').toLowerCase();
+      const idx = reg.findIndex(r => String(r.email || r.id || '').toLowerCase() === targetEmail);
+      if(idx >= 0){
+        const locKeys = ['name','location','location_lat','location_lon','location_city','location_state','location_country','location_source','location_updated_at','bio'];
+        locKeys.forEach(k => { if(u[k] !== undefined) reg[idx][k] = u[k]; });
+        localStorage.setItem('greenmind_registered_users', JSON.stringify(reg));
+      }
+    }
+  } catch(e){}
+}
+
+function setGeoStatusNotice(msg, tone = 'soft'){
+  __gmGeoStatusMsg = msg || '';
+  const el = document.getElementById('setProfLocStatus');
+  if(!el) return;
+  if(!msg){
+    el.style.display = 'none';
+    el.textContent = '';
+    return;
+  }
+  el.textContent = msg;
+  el.style.color = tone === 'ok' ? 'var(--gm-neon)' : (tone === 'warn' ? '#fbbf24' : 'var(--ink-soft)');
+  el.style.display = 'block';
+}
+
+function renderUserLocationUI(u){
+  const user = u || currentPortalUser;
+  const locText = formatLocationDisplay(user);
+  const isDetecting = (__gmGeoStatus === 'detecting');
+  const displayHtml = isDetecting && !locText
+    ? `${GM_LOC_PIN_SVG}<span>Detecting current location…</span>`
+    : locText
+      ? `${GM_LOC_PIN_SVG}<span>${escapeHtml(locText)}</span>`
+      : `${GM_LOC_PIN_SVG}<span>Location unavailable</span>`;
+  const unavailableCls = !locText && !isDetecting;
+
+  ['setProfLocation', 'userDropdownLocation'].forEach(id => {
+    const el = document.getElementById(id);
+    if(!el) return;
+    el.innerHTML = displayHtml;
+    el.classList.toggle('unavailable', unavailableCls);
+    if(user && Number.isFinite(user.location_lat) && Number.isFinite(user.location_lon)){
+      el.title = `Detected GPS: ${Number(user.location_lat).toFixed(4)}, ${Number(user.location_lon).toFixed(4)}`;
+    } else {
+      el.title = locText ? 'Saved profile location' : 'Allow browser geolocation or enter your city manually';
+    }
+  });
+
+  const bioText = (user && user.bio) ? user.bio : 'Think Green. Live Clean. 🌱';
+  const ddBio = document.getElementById('userDropdownBio');
+  if(ddBio) ddBio.textContent = bioText;
+  const spBio = document.getElementById('setProfBio');
+  if(spBio) spBio.textContent = bioText;
+
+  const btnClear = document.getElementById('btnClearLoc');
+  if(btnClear) btnClear.style.display = locText ? 'inline-flex' : 'none';
+  const btnManual = document.getElementById('btnManualLoc');
+  if(btnManual) btnManual.textContent = locText ? 'Edit Manually' : 'Set Manually';
+  const btnDetect = document.getElementById('btnDetectLoc');
+  if(btnDetect){
+    btnDetect.disabled = isDetecting;
+    btnDetect.textContent = isDetecting ? 'Detecting…' : '↻ Detect / Refresh Location';
+  }
+}
+
+async function reverseGeocodeCoords(lat, lon){
+  const la = Number(lat);
+  const lo = Number(lon);
+  if(!Number.isFinite(la) || !Number.isFinite(lo) || la < -90 || la > 90 || lo < -180 || lo > 180){
+    throw new Error('Invalid GPS coordinates returned by browser.');
+  }
+
+  // 1. Prefer authenticated backend Nominatim proxy when SQLite backend is running
+  const token = getServerSessionToken();
+  if(token && window.__gmBackendState && window.__gmBackendState.hasSqliteBackend !== false){
+    const ac = new AbortController();
+    const tid = setTimeout(() => ac.abort(), 9500);
+    try {
+      const r = await fetch(`/api/location/reverse-geocode?lat=${encodeURIComponent(la)}&lon=${encodeURIComponent(lo)}`, {
+        headers: { 'X-Session-Token': token },
+        signal: ac.signal
+      });
+      clearTimeout(tid);
+      if(r.ok){
+        const d = await r.json();
+        if(d && d.location){
+          return {
+            latitude: d.latitude ?? Number(la.toFixed(6)),
+            longitude: d.longitude ?? Number(lo.toFixed(6)),
+            city: d.city || '',
+            state: d.state || '',
+            country: d.country || '',
+            location: d.location
+          };
+        }
+      }
+    } catch(e){
+      clearTimeout(tid);
+    }
+  }
+
+  // 2. Public OpenStreetMap Nominatim HTTPS fallback (works cleanly in GitHub Pages static mode too)
+  const ac2 = new AbortController();
+  const tid2 = setTimeout(() => ac2.abort(), 9500);
+  try {
+    const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(la.toFixed(6))}&lon=${encodeURIComponent(lo.toFixed(6))}&addressdetails=1&accept-language=en`;
+    const r2 = await fetch(url, { headers: { 'Accept': 'application/json' }, signal: ac2.signal });
+    clearTimeout(tid2);
+    if(!r2.ok) throw new Error(`Geocoding service responded HTTP ${r2.status}`);
+    const data = await r2.json();
+    const addr = data.address || {};
+    const city = String(addr.city || addr.town || addr.village || addr.municipality || addr.city_district || addr.suburb || addr.county || '').trim();
+    const state = String(addr.state || addr.region || addr.state_district || '').trim();
+    const country = String(addr.country || '').trim();
+    const parts = [];
+    for(const p of [city, state, country]){
+      if(p && !parts.some(x => x.toLowerCase() === p.toLowerCase())) parts.push(p);
+    }
+    let locationStr = parts.join(', ');
+    if(!locationStr && data.display_name){
+      locationStr = String(data.display_name).split(',').map(s => s.trim()).filter(Boolean).slice(0, 3).join(', ');
+    }
+    if(!locationStr) locationStr = `${la.toFixed(3)}, ${lo.toFixed(3)}`;
+    return {
+      latitude: Number(la.toFixed(6)),
+      longitude: Number(lo.toFixed(6)),
+      city,
+      state,
+      country,
+      location: locationStr
+    };
+  } catch(err){
+    clearTimeout(tid2);
+    throw err;
+  }
+}
+
+async function persistUserLocation(patch){
+  if(!currentPortalUser) return false;
+  const userKeyAtStart = currentPortalUser.email || currentPortalUser.id;
+  if(patch.clear_location){
+    currentPortalUser.location = '';
+    currentPortalUser.location_lat = null;
+    currentPortalUser.location_lon = null;
+    currentPortalUser.location_city = '';
+    currentPortalUser.location_state = '';
+    currentPortalUser.location_country = '';
+    currentPortalUser.location_source = 'cleared';
+    currentPortalUser.location_updated_at = new Date().toISOString();
+  } else {
+    Object.assign(currentPortalUser, patch, { location_updated_at: new Date().toISOString() });
+  }
+  syncUserToStorageRegistry(currentPortalUser);
+  renderUserLocationUI(currentPortalUser);
+
+  const token = getServerSessionToken();
+  if(!token || (window.__gmBackendState && window.__gmBackendState.hasSqliteBackend === false)){
+    // Queue once if Google OAuth token exchange is still in flight
+    if(!token && currentPortalUser.provider === 'google'){
+      __gmPendingLocationPatch = { userKey: userKeyAtStart, patch };
+    }
+    return false;
+  }
+  try {
+    const resp = await fetch('/api/auth/profile', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Session-Token': token },
+      body: JSON.stringify(patch)
+    });
+    if(resp.ok){
+      const d = await resp.json();
+      if(d.user && currentPortalUser && (currentPortalUser.email || currentPortalUser.id) === userKeyAtStart){
+        Object.assign(currentPortalUser, d.user);
+        syncUserToStorageRegistry(currentPortalUser);
+        renderUserLocationUI(currentPortalUser);
+      }
+      return true;
+    }
+  } catch(e){}
+  return false;
+}
+
+function flushPendingLocationSave(){
+  if(!__gmPendingLocationPatch || !currentPortalUser) return;
+  const pending = __gmPendingLocationPatch;
+  __gmPendingLocationPatch = null;
+  if((currentPortalUser.email || currentPortalUser.id) === pending.userKey){
+    persistUserLocation(pending.patch);
+  }
+}
+
+async function detectAndSaveUserLocation(opts = {}){
+  const trigger = opts.trigger || 'manual';
+  const fillInputOnly = Boolean(opts.fillInputOnly);
+  if(!currentPortalUser) return null;
+  if(__gmGeoInFlight) return null;
+
+  if(!('geolocation' in navigator) || !navigator.geolocation){
+    __gmGeoStatus = 'unavailable';
+    renderUserLocationUI(currentPortalUser);
+    setGeoStatusNotice('Browser geolocation is unavailable on this device. Set location manually.', 'warn');
+    return null;
+  }
+
+  // On automatic sign-in refresh, skip browser prompt if user explicitly denied permission earlier
+  if(trigger === 'signin' && navigator.permissions && navigator.permissions.query){
+    try {
+      const perm = await navigator.permissions.query({ name: 'geolocation' });
+      if(perm && perm.state === 'denied'){
+        __gmGeoStatus = 'denied';
+        renderUserLocationUI(currentPortalUser);
+        if(!formatLocationDisplay(currentPortalUser)){
+          setGeoStatusNotice('Location permission denied. You can enter your city manually below.', 'soft');
+        }
+        return null;
+      }
+    } catch(e){}
+  }
+
+  __gmGeoInFlight = true;
+  __gmGeoStatus = 'detecting';
+  renderUserLocationUI(currentPortalUser);
+  if(trigger === 'manual') setGeoStatusNotice('Requesting location permission…', 'soft');
+
+  return new Promise((resolve) => {
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        try {
+          const lat = pos.coords.latitude;
+          const lon = pos.coords.longitude;
+          if(trigger === 'manual') setGeoStatusNotice('Resolving city, state & country…', 'soft');
+          const geo = await reverseGeocodeCoords(lat, lon);
+          __gmGeoStatus = 'ok';
+
+          if(fillInputOnly){
+            const locIn = document.getElementById('editProfLocIn');
+            if(locIn) locIn.value = geo.location;
+          }
+
+          await persistUserLocation({
+            location: geo.location,
+            location_lat: geo.latitude,
+            location_lon: geo.longitude,
+            location_city: geo.city,
+            location_state: geo.state,
+            location_country: geo.country,
+            location_source: 'geolocation'
+          });
+          setGeoStatusNotice(`✓ Location updated (${geo.location})`, 'ok');
+          __gmGeoInFlight = false;
+          resolve(geo);
+        } catch(geoErr){
+          __gmGeoStatus = formatLocationDisplay(currentPortalUser) ? 'ok' : 'unavailable';
+          renderUserLocationUI(currentPortalUser);
+          setGeoStatusNotice(
+            formatLocationDisplay(currentPortalUser)
+              ? 'Could not look up city/state right now; keeping your saved location.'
+              : 'Location address lookup failed (network error). You can enter your city manually.',
+            'warn'
+          );
+          __gmGeoInFlight = false;
+          resolve(null);
+        }
+      },
+      (err) => {
+        const code = err ? err.code : 0;
+        const hasExisting = Boolean(formatLocationDisplay(currentPortalUser));
+        __gmGeoStatus = code === 1 ? 'denied' : 'unavailable';
+        renderUserLocationUI(currentPortalUser);
+        if(code === 1){
+          setGeoStatusNotice(
+            hasExisting
+              ? 'Location permission denied — keeping your previously saved location.'
+              : 'Location permission denied — showing Location unavailable. Click "Set Manually" to enter your city.',
+            'soft'
+          );
+        } else if(code === 3){
+          setGeoStatusNotice('Location request timed out. Please retry or set manually.', 'warn');
+        } else {
+          setGeoStatusNotice('GPS/network location unavailable on this device. You can set it manually.', 'warn');
+        }
+        __gmGeoInFlight = false;
+        resolve(null);
+      },
+      {
+        enableHighAccuracy: trigger === 'manual',
+        timeout: 10000,
+        maximumAge: trigger === 'manual' ? 0 : 300000
+      }
+    );
+  });
+}
+
+function refreshUserLocationManual(){
+  detectAndSaveUserLocation({ trigger: 'manual' });
+}
+
+function openManualLocationEditor(){
+  toggleEditProfileForm(true);
+  setTimeout(() => {
+    const el = document.getElementById('editProfLocIn');
+    if(el){ el.focus(); el.select(); }
+  }, 60);
+}
+
+function fillEditLocationFromGPS(){
+  detectAndSaveUserLocation({ trigger: 'manual', fillInputOnly: true });
+}
+
+async function clearSavedUserLocation(){
+  if(!currentPortalUser) return;
+  __gmGeoStatus = 'unavailable';
+  await persistUserLocation({ clear_location: true });
+  const locIn = document.getElementById('editProfLocIn');
+  if(locIn) locIn.value = '';
+  setGeoStatusNotice('Saved location removed from your profile.', 'soft');
+}
+
+async function syncProfileAndLocationOnEntry(user){
+  if(!user) return;
+  const justSignedIn = Boolean(window.__gmJustSignedIn);
+  window.__gmJustSignedIn = false;
+
+  // 1. Sync latest saved profile & location from SQLite backend if authenticated
+  const token = getServerSessionToken();
+  if(token && window.__gmBackendState && window.__gmBackendState.hasSqliteBackend !== false){
+    try {
+      const r = await fetch('/api/auth/profile', { headers: { 'X-Session-Token': token } });
+      if(r.ok){
+        const d = await r.json();
+        if(d.user && currentPortalUser && (currentPortalUser.email || currentPortalUser.id) === (d.user.email || d.user.id)){
+          Object.assign(currentPortalUser, d.user);
+          syncUserToStorageRegistry(currentPortalUser);
+          renderUserLocationUI(currentPortalUser);
+          const spName = document.getElementById('setProfName');
+          if(spName) spName.textContent = currentPortalUser.name || currentPortalUser.id || 'Eco Analyst';
+          const udName = document.getElementById('userDropdownName');
+          if(udName) udName.textContent = currentPortalUser.name || currentPortalUser.id || 'Eco Analyst';
+          const disp = document.getElementById('userDisplayId');
+          if(disp) disp.textContent = currentPortalUser.name || currentPortalUser.id || 'Eco Analyst';
+        }
+      }
+    } catch(e){}
+  }
+
+  // 2. Request geolocation once on first sign-in / returning sign-in (never continuous tracking)
+  const uNow = currentPortalUser || user;
+  const hasSavedLoc = Boolean(formatLocationDisplay(uNow));
+  const autoCheckedKey = 'gm_geo_checked_' + String(uNow.email || uNow.id || 'user').toLowerCase();
+  const alreadyCheckedThisTab = sessionStorage.getItem(autoCheckedKey) === '1';
+
+  if(justSignedIn || (!hasSavedLoc && !alreadyCheckedThisTab && uNow.location_source !== 'cleared')){
+    sessionStorage.setItem(autoCheckedKey, '1');
+    detectAndSaveUserLocation({ trigger: 'signin' });
+  }
+}
+
 function renderSettingsPage(){
   const u = currentPortalUser;
   const setTxt = (id, v) => { const el = document.getElementById(id); if(el) el.textContent = v; };
   if(u){
     setTxt('setProfName', u.name || u.id || 'Eco Analyst');
     setTxt('setProfEmail', u.email || (u.id + '@greenmind.eco'));
-    setTxt('setProfLocation', u.location ? `📍 ${u.location}` : '📍 Location not set');
-    setTxt('setProfBio', u.bio || 'Think Green. Live Clean. 🌱');
+    renderUserLocationUI(u);
     const av = document.getElementById('setProfAvatar');
     if(av){
       if(u.picture){

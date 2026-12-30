@@ -101,9 +101,56 @@ def run_tests():
         f"name={u_upd.get('name')}, loc={u_upd.get('location')}"
     )
 
+    # Geolocation & reverse-geocoding security + validation + persistence checks
+    st_rev_unauth, _ = req_json("GET", "/api/location/reverse-geocode?lat=19.9975&lon=73.7898")
+    check("Reject unauthenticated /api/location/reverse-geocode", st_rev_unauth == 401, f"status={st_rev_unauth}")
+
+    st_rev_bad, _ = req_json("GET", "/api/location/reverse-geocode?lat=999&lon=73.7898", token=tok_a)
+    check("Reject out-of-range coordinates on reverse-geocode", st_rev_bad == 400, f"status={st_rev_bad}")
+
+    st_prof_bad_coord, _ = req_json("POST", "/api/auth/profile", {
+        "location_lat": 120.5,
+        "location_lon": 73.7898
+    }, token=tok_a)
+    check("Reject invalid lat/lon on /api/auth/profile", st_prof_bad_coord == 400, f"status={st_prof_bad_coord}")
+
+    st_rev_ok, d_rev_ok = req_json("GET", "/api/location/reverse-geocode?lat=19.9975&lon=73.7898", token=tok_a)
+    check(
+        "Live Nominatim reverse-geocode resolves city/state/country",
+        st_rev_ok == 200 and d_rev_ok.get("status") == "ok" and "India" in (d_rev_ok.get("country") or "") and bool(d_rev_ok.get("location")),
+        f"status={st_rev_ok}, loc={d_rev_ok.get('location')}"
+    )
+
+    st_loc_save, d_loc_save = req_json("POST", "/api/auth/profile", {
+        "location": d_rev_ok.get("location") or "Nashik, Maharashtra, India",
+        "location_lat": 19.9975,
+        "location_lon": 73.7898,
+        "location_city": d_rev_ok.get("city") or "Nashik",
+        "location_state": d_rev_ok.get("state") or "Maharashtra",
+        "location_country": d_rev_ok.get("country") or "India",
+        "location_source": "geolocation"
+    }, token=tok_a)
+    u_loc = d_loc_save.get("user") or {}
+    check(
+        "Structured geolocation saved and retrieved via GET /api/auth/profile",
+        st_loc_save == 200 and u_loc.get("location_source") == "geolocation" and abs((u_loc.get("location_lat") or 0) - 19.9975) < 0.001,
+        f"loc={u_loc.get('location')}, src={u_loc.get('location_source')}"
+    )
+
     st_reg_b, d_reg_b = req_json("POST", "/api/auth/register", {"user_id": uid_b, "name": "Tester B", "password": "secret456"})
     tok_b = d_reg_b.get("token")
     check("Register user B", st_reg_b == 201 and bool(tok_b), f"status={st_reg_b}")
+
+    _, d_prof_b = req_json("GET", "/api/auth/profile", token=tok_b)
+    check("Cross-user profile isolation preserves empty location for user B", not ((d_prof_b.get("user") or {}).get("location")), f"loc={(d_prof_b.get('user') or {}).get('location')}")
+
+    st_loc_clr, d_loc_clr = req_json("POST", "/api/auth/profile", {"clear_location": True}, token=tok_a)
+    u_clr = d_loc_clr.get("user") or {}
+    check(
+        "Clear saved location wipes structured fields",
+        st_loc_clr == 200 and u_clr.get("location") == "" and u_clr.get("location_lat") is None and u_clr.get("location_source") == "cleared",
+        f"src={u_clr.get('location_source')}"
+    )
 
     # 4. Unauthenticated /api/scans rejected
     st_unauth, _ = req_json("GET", "/api/scans")

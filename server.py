@@ -236,6 +236,13 @@ def init_db():
             existing_user_cols = {row[1] for row in conn.execute("PRAGMA table_info(users)").fetchall()}
             for col_name, col_def in (
                 ("location", "TEXT"),
+                ("location_lat", "REAL"),
+                ("location_lon", "REAL"),
+                ("location_city", "TEXT"),
+                ("location_state", "TEXT"),
+                ("location_country", "TEXT"),
+                ("location_source", "TEXT"),
+                ("location_updated_at", "TEXT"),
                 ("bio", "TEXT"),
                 ("preferences_json", "TEXT"),
             ):
@@ -1059,7 +1066,10 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
             try:
                 row = conn.execute(
                     """
-                    SELECT s.user_key, s.expires_at, u.name, u.email, u.provider, u.picture, u.location, u.bio, u.preferences_json
+                    SELECT s.user_key, s.expires_at, u.name, u.email, u.provider, u.picture,
+                           u.location, u.location_lat, u.location_lon, u.location_city,
+                           u.location_state, u.location_country, u.location_source, u.location_updated_at,
+                           u.bio, u.preferences_json
                     FROM sessions s
                     JOIN users u ON u.user_key = s.user_key
                     WHERE s.token = ?
@@ -1103,6 +1113,8 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
             return self.handle_health()
         if path == "/api/auth/profile":
             return self.handle_get_profile()
+        if path == "/api/location/reverse-geocode":
+            return self.handle_reverse_geocode(parsed.query)
         if path == "/api/scans":
             return self.handle_get_scans(parsed.query)
         if path.startswith("/api/scans/"):
@@ -1259,6 +1271,41 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
             },
         )
 
+    def build_user_profile_dict(self, row, prefs=None):
+        """Build a clean serializable user profile object including structured location fields."""
+        def _val(k, default=""):
+            try:
+                v = row[k]
+                return default if v is None else v
+            except Exception:
+                return row.get(k, default) if isinstance(row, dict) else default
+
+        if prefs is None:
+            raw_prefs = _val("preferences_json", "")
+            prefs = {}
+            if raw_prefs:
+                try:
+                    prefs = json.loads(raw_prefs) or {}
+                except Exception:
+                    prefs = {}
+        return {
+            "id": _val("user_key") or _val("id"),
+            "name": _val("name"),
+            "email": _val("email"),
+            "provider": _val("provider", "credentials"),
+            "picture": _val("picture"),
+            "location": _val("location"),
+            "location_lat": _val("location_lat", None),
+            "location_lon": _val("location_lon", None),
+            "location_city": _val("location_city"),
+            "location_state": _val("location_state"),
+            "location_country": _val("location_country"),
+            "location_source": _val("location_source"),
+            "location_updated_at": _val("location_updated_at"),
+            "bio": _val("bio"),
+            "preferences": prefs,
+        }
+
     def handle_auth_login(self):
         req = self.read_json_body()
         if req is None:
@@ -1278,20 +1325,7 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
                     return self.send_json(401, {"status": "error", "message": "Invalid User ID or password."})
                 conn.execute("UPDATE users SET last_login = ? WHERE user_key = ?", (now_iso, user_key))
                 conn.commit()
-                prefs = {}
-                try:
-                    prefs = json.loads(row["preferences_json"]) if row["preferences_json"] else {}
-                except Exception:
-                    prefs = {}
-                user_obj = {
-                    "id": row["user_key"],
-                    "name": row["name"],
-                    "email": row["email"],
-                    "provider": row["provider"],
-                    "location": row["location"] or "",
-                    "bio": row["bio"] or "",
-                    "preferences": prefs,
-                }
+                user_obj = self.build_user_profile_dict(row)
             finally:
                 conn.close()
 
@@ -1327,63 +1361,21 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
                         (name, picture, now_iso, email),
                     )
                 conn.commit()
-                row_u = conn.execute("SELECT location, bio, preferences_json FROM users WHERE user_key = ?", (email,)).fetchone()
+                row_u = conn.execute("SELECT * FROM users WHERE user_key = ?", (email,)).fetchone()
             finally:
                 conn.close()
 
-        prefs = {}
-        if row_u and row_u["preferences_json"]:
-            try:
-                prefs = json.loads(row_u["preferences_json"]) or {}
-            except Exception:
-                prefs = {}
-
         token, expires_at = self.create_session(email)
-        self.send_json(
-            200,
-            {
-                "status": "ok",
-                "token": token,
-                "expires_at": int(expires_at * 1000),
-                "user": {
-                    "id": email,
-                    "name": name,
-                    "email": email,
-                    "picture": picture,
-                    "provider": "google",
-                    "location": (row_u["location"] or "") if row_u else "",
-                    "bio": (row_u["bio"] or "") if row_u else "",
-                    "preferences": prefs,
-                },
-            },
-        )
+        user_obj = self.build_user_profile_dict(row_u) if row_u else {
+            "id": email, "name": name, "email": email, "picture": picture, "provider": "google", "location": "", "bio": "", "preferences": {}
+        }
+        self.send_json(200, {"status": "ok", "token": token, "expires_at": int(expires_at * 1000), "user": user_obj})
 
     def handle_get_profile(self):
         user = self.get_authenticated_user()
         if not user:
             return self.send_json(401, {"status": "error", "message": "Authentication required."})
-        prefs = {}
-        if user.get("preferences_json"):
-            try:
-                prefs = json.loads(user["preferences_json"]) or {}
-            except Exception:
-                prefs = {}
-        self.send_json(
-            200,
-            {
-                "status": "ok",
-                "user": {
-                    "id": user["user_key"],
-                    "name": user["name"],
-                    "email": user["email"],
-                    "provider": user["provider"],
-                    "picture": user.get("picture") or "",
-                    "location": user.get("location") or "",
-                    "bio": user.get("bio") or "",
-                    "preferences": prefs,
-                },
-            },
-        )
+        self.send_json(200, {"status": "ok", "user": self.build_user_profile_dict(user)})
 
     def handle_post_profile(self):
         user = self.get_authenticated_user()
@@ -1395,7 +1387,85 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
         new_name = str(req.get("name") if req.get("name") is not None else user["name"]).strip()[:80]
         if not new_name:
             return self.send_json(400, {"status": "error", "message": "Display name cannot be empty."})
-        new_loc = str(req.get("location") if req.get("location") is not None else (user.get("location") or "")).strip()[:120]
+
+        now_iso = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        clear_loc = bool(req.get("clear_location"))
+        loc_updated_at = user.get("location_updated_at") or ""
+
+        if clear_loc:
+            new_loc = ""
+            new_lat = None
+            new_lon = None
+            new_city = ""
+            new_state = ""
+            new_country = ""
+            new_source = "cleared"
+            loc_updated_at = now_iso
+        else:
+            has_loc_field = any(
+                k in req for k in ("location", "location_lat", "location_lon", "location_city", "location_state", "location_country", "location_source")
+            )
+            new_loc = str(req.get("location") if req.get("location") is not None else (user.get("location") or "")).strip()[:120]
+            new_city = str(req.get("location_city") if req.get("location_city") is not None else (user.get("location_city") or "")).strip()[:80]
+            new_state = str(req.get("location_state") if req.get("location_state") is not None else (user.get("location_state") or "")).strip()[:80]
+            new_country = str(req.get("location_country") if req.get("location_country") is not None else (user.get("location_country") or "")).strip()[:80]
+
+            raw_lat = req.get("location_lat") if "location_lat" in req else user.get("location_lat")
+            raw_lon = req.get("location_lon") if "location_lon" in req else user.get("location_lon")
+            new_lat = None
+            new_lon = None
+            if raw_lat is not None and raw_lat != "" and raw_lon is not None and raw_lon != "":
+                try:
+                    import math
+                    lat_f = float(raw_lat)
+                    lon_f = float(raw_lon)
+                    if not (math.isfinite(lat_f) and math.isfinite(lon_f) and -90.0 <= lat_f <= 90.0 and -180.0 <= lon_f <= 180.0):
+                        return self.send_json(400, {"status": "error", "message": "Invalid latitude or longitude range."})
+                    new_lat = round(lat_f, 6)
+                    new_lon = round(lon_f, 6)
+                except (TypeError, ValueError):
+                    return self.send_json(400, {"status": "error", "message": "Latitude and longitude must be numeric."})
+            elif ("location_lat" in req and req.get("location_lat") is not None) or ("location_lon" in req and req.get("location_lon") is not None):
+                return self.send_json(400, {"status": "error", "message": "Both latitude and longitude are required together."})
+
+            raw_src = req.get("location_source")
+            allowed_sources = {"", "geolocation", "manual", "unavailable", "cleared"}
+            if raw_src is not None:
+                new_source = str(raw_src).strip()[:24]
+                if new_source not in allowed_sources:
+                    return self.send_json(400, {"status": "error", "message": "Invalid location_source value."})
+            elif "location" in req:
+                if not new_loc and "location_lat" not in req:
+                    new_city = ""
+                    new_state = ""
+                    new_country = ""
+                    new_lat = None
+                    new_lon = None
+                    new_source = "cleared"
+                elif "location_lat" not in req:
+                    # Manual location text entry clears stale coordinates if changed
+                    if new_loc != (user.get("location") or ""):
+                        new_lat = None
+                        new_lon = None
+                        new_city = ""
+                        new_state = ""
+                        new_country = ""
+                    new_source = "manual"
+                else:
+                    new_source = "geolocation"
+            else:
+                new_source = user.get("location_source") or ""
+
+            if not new_loc and any((new_city, new_state, new_country)):
+                parts = []
+                for p in (new_city, new_state, new_country):
+                    if p and p.lower() not in [x.lower() for x in parts]:
+                        parts.append(p)
+                new_loc = ", ".join(parts)[:120]
+
+            if has_loc_field:
+                loc_updated_at = now_iso
+
         new_bio = str(req.get("bio") if req.get("bio") is not None else (user.get("bio") or "")).strip()[:300]
         prefs_in = req.get("preferences")
         existing_prefs = {}
@@ -1411,28 +1481,124 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
             conn = get_db_conn()
             try:
                 conn.execute(
-                    "UPDATE users SET name = ?, location = ?, bio = ?, preferences_json = ? WHERE user_key = ?",
-                    (new_name, new_loc, new_bio, prefs_str, user["user_key"]),
+                    """
+                    UPDATE users
+                    SET name = ?, location = ?, location_lat = ?, location_lon = ?,
+                        location_city = ?, location_state = ?, location_country = ?,
+                        location_source = ?, location_updated_at = ?,
+                        bio = ?, preferences_json = ?
+                    WHERE user_key = ?
+                    """,
+                    (
+                        new_name, new_loc, new_lat, new_lon,
+                        new_city, new_state, new_country,
+                        new_source, loc_updated_at,
+                        new_bio, prefs_str, user["user_key"],
+                    ),
+                )
+                conn.commit()
+                updated_row = conn.execute("SELECT * FROM users WHERE user_key = ?", (user["user_key"],)).fetchone()
+            finally:
+                conn.close()
+        self.send_json(200, {"status": "ok", "user": self.build_user_profile_dict(updated_row, existing_prefs)})
+
+    def handle_reverse_geocode(self, raw_query):
+        """Reverse geocode lat/lon via OpenStreetMap Nominatim with validation & caching."""
+        user = self.get_authenticated_user()
+        if not user:
+            return self.send_json(401, {"status": "error", "message": "Authentication required."})
+        qs = urllib.parse.parse_qs(raw_query)
+        try:
+            import math
+            lat = float((qs.get("lat") or [""])[0])
+            lon = float((qs.get("lon") or [""])[0])
+            if not (math.isfinite(lat) and math.isfinite(lon) and -90.0 <= lat <= 90.0 and -180.0 <= lon <= 180.0):
+                return self.send_json(400, {"status": "error", "message": "Latitude/longitude out of valid range."})
+        except (TypeError, ValueError):
+            return self.send_json(400, {"status": "error", "message": "Valid numeric lat and lon parameters required."})
+
+        cache_key = f"nominatim_rev:{lat:.3f},{lon:.3f}"
+        with db_lock:
+            conn = get_db_conn()
+            try:
+                cached = conn.execute("SELECT payload_json FROM api_cache WHERE cache_key = ?", (cache_key,)).fetchone()
+            finally:
+                conn.close()
+        if cached:
+            try:
+                data = json.loads(cached["payload_json"])
+                data["cached"] = True
+                data["latitude"] = round(lat, 6)
+                data["longitude"] = round(lon, 6)
+                return self.send_json(200, data)
+            except Exception:
+                pass
+
+        url = (
+            "https://nominatim.openstreetmap.org/reverse?"
+            + urllib.parse.urlencode({"format": "jsonv2", "lat": f"{lat:.6f}", "lon": f"{lon:.6f}", "addressdetails": "1", "accept-language": "en"})
+        )
+        req = urllib.request.Request(
+            url,
+            headers={
+                "User-Agent": "GreenMind-SmartWasteAI/3.2 (https://mayuresh-001.github.io)",
+                "Accept": "application/json",
+            },
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                raw_json = json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            return self.send_json(502, {"status": "error", "message": f"Reverse geocoding service HTTP {e.code}."})
+        except Exception:
+            return self.send_json(504, {"status": "error", "message": "Reverse geocoding service unavailable or timed out."})
+
+        addr = raw_json.get("address") or {}
+        city = str(
+            addr.get("city")
+            or addr.get("town")
+            or addr.get("village")
+            or addr.get("municipality")
+            or addr.get("city_district")
+            or addr.get("suburb")
+            or addr.get("county")
+            or ""
+        ).strip()[:80]
+        state = str(addr.get("state") or addr.get("region") or addr.get("state_district") or "").strip()[:80]
+        country = str(addr.get("country") or "").strip()[:80]
+
+        parts = []
+        for p in (city, state, country):
+            if p and p.lower() not in [x.lower() for x in parts]:
+                parts.append(p)
+        location_str = ", ".join(parts)[:120]
+        if not location_str:
+            disp = str(raw_json.get("display_name") or "").strip()
+            location_str = ", ".join([s.strip() for s in disp.split(",")[:3] if s.strip()])[:120] or f"{lat:.3f}, {lon:.3f}"
+
+        result = {
+            "status": "ok",
+            "provider": "OpenStreetMap Nominatim",
+            "latitude": round(lat, 6),
+            "longitude": round(lon, 6),
+            "city": city,
+            "state": state,
+            "country": country,
+            "location": location_str,
+            "cached": False,
+        }
+        now_iso = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        with db_lock:
+            conn = get_db_conn()
+            try:
+                conn.execute(
+                    "INSERT OR REPLACE INTO api_cache (cache_key, kind, payload_json, retrieved_at) VALUES (?, 'nominatim', ?, ?)",
+                    (cache_key, json.dumps(result, ensure_ascii=False), now_iso),
                 )
                 conn.commit()
             finally:
                 conn.close()
-        self.send_json(
-            200,
-            {
-                "status": "ok",
-                "user": {
-                    "id": user["user_key"],
-                    "name": new_name,
-                    "email": user["email"],
-                    "provider": user["provider"],
-                    "picture": user.get("picture") or "",
-                    "location": new_loc,
-                    "bio": new_bio,
-                    "preferences": existing_prefs,
-                },
-            },
-        )
+        self.send_json(200, result)
 
     def handle_auth_logout(self):
         token = (self.headers.get("X-Session-Token") or "").strip()
