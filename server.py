@@ -243,6 +243,7 @@ def init_db():
                 ("location", "TEXT"),
                 ("location_lat", "REAL"),
                 ("location_lon", "REAL"),
+                ("location_accuracy_m", "REAL"),
                 ("location_city", "TEXT"),
                 ("location_state", "TEXT"),
                 ("location_country", "TEXT"),
@@ -1072,8 +1073,9 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
                 row = conn.execute(
                     """
                     SELECT s.user_key, s.expires_at, u.name, u.email, u.provider, u.picture,
-                           u.location, u.location_lat, u.location_lon, u.location_city,
-                           u.location_state, u.location_country, u.location_source, u.location_updated_at,
+                           u.location, u.location_lat, u.location_lon, u.location_accuracy_m,
+                           u.location_city, u.location_state, u.location_country,
+                           u.location_source, u.location_updated_at,
                            u.bio, u.preferences_json
                     FROM sessions s
                     JOIN users u ON u.user_key = s.user_key
@@ -1303,6 +1305,7 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
             "location": _val("location"),
             "location_lat": _val("location_lat", None),
             "location_lon": _val("location_lon", None),
+            "location_accuracy_m": _val("location_accuracy_m", None),
             "location_city": _val("location_city"),
             "location_state": _val("location_state"),
             "location_country": _val("location_country"),
@@ -1402,6 +1405,7 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
             new_loc = ""
             new_lat = None
             new_lon = None
+            new_acc_m = None
             new_city = ""
             new_state = ""
             new_country = ""
@@ -1409,7 +1413,7 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
             loc_updated_at = now_iso
         else:
             has_loc_field = any(
-                k in req for k in ("location", "location_lat", "location_lon", "location_city", "location_state", "location_country", "location_source")
+                k in req for k in ("location", "location_lat", "location_lon", "location_accuracy_m", "location_city", "location_state", "location_country", "location_source")
             )
             new_loc = str(req.get("location") if req.get("location") is not None else (user.get("location") or "")).strip()[:120]
             new_city = str(req.get("location_city") if req.get("location_city") is not None else (user.get("location_city") or "")).strip()[:80]
@@ -1427,12 +1431,26 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
                     lon_f = float(raw_lon)
                     if not (math.isfinite(lat_f) and math.isfinite(lon_f) and -90.0 <= lat_f <= 90.0 and -180.0 <= lon_f <= 180.0):
                         return self.send_json(400, {"status": "error", "message": "Invalid latitude or longitude range."})
+                    if lat_f == 0.0 and lon_f == 0.0:
+                        return self.send_json(400, {"status": "error", "message": "Invalid zero coordinates rejected."})
                     new_lat = round(lat_f, 6)
                     new_lon = round(lon_f, 6)
                 except (TypeError, ValueError):
                     return self.send_json(400, {"status": "error", "message": "Latitude and longitude must be numeric."})
             elif ("location_lat" in req and req.get("location_lat") is not None) or ("location_lon" in req and req.get("location_lon") is not None):
                 return self.send_json(400, {"status": "error", "message": "Both latitude and longitude are required together."})
+
+            raw_acc = req.get("location_accuracy_m") if "location_accuracy_m" in req else user.get("location_accuracy_m")
+            new_acc_m = None
+            if raw_acc is not None and raw_acc != "":
+                try:
+                    import math
+                    acc_f = float(raw_acc)
+                    if not math.isfinite(acc_f) or acc_f < 0:
+                        return self.send_json(400, {"status": "error", "message": "location_accuracy_m must be a non-negative number."})
+                    new_acc_m = round(acc_f, 1)
+                except (TypeError, ValueError):
+                    return self.send_json(400, {"status": "error", "message": "location_accuracy_m must be numeric."})
 
             raw_src = req.get("location_source")
             allowed_sources = {"", "geolocation", "manual", "unavailable", "cleared"}
@@ -1447,12 +1465,14 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
                     new_country = ""
                     new_lat = None
                     new_lon = None
+                    new_acc_m = None
                     new_source = "cleared"
                 elif "location_lat" not in req:
-                    # Manual location text entry clears stale coordinates if changed
+                    # Manual location text entry clears stale GPS coordinates if changed
                     if new_loc != (user.get("location") or ""):
                         new_lat = None
                         new_lon = None
+                        new_acc_m = None
                         new_city = ""
                         new_state = ""
                         new_country = ""
@@ -1461,6 +1481,11 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
                     new_source = "geolocation"
             else:
                 new_source = user.get("location_source") or ""
+
+            if new_source == "manual":
+                new_lat = None
+                new_lon = None
+                new_acc_m = None
 
             if not new_loc and any((new_city, new_state, new_country)):
                 parts = []
@@ -1490,15 +1515,15 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
                     """
                     UPDATE users
                     SET name = ?, location = ?, location_lat = ?, location_lon = ?,
-                        location_city = ?, location_state = ?, location_country = ?,
-                        location_source = ?, location_updated_at = ?,
+                        location_accuracy_m = ?, location_city = ?, location_state = ?,
+                        location_country = ?, location_source = ?, location_updated_at = ?,
                         bio = ?, preferences_json = ?
                     WHERE user_key = ?
                     """,
                     (
                         new_name, new_loc, new_lat, new_lon,
-                        new_city, new_state, new_country,
-                        new_source, loc_updated_at,
+                        new_acc_m, new_city, new_state,
+                        new_country, new_source, loc_updated_at,
                         new_bio, prefs_str, user["user_key"],
                     ),
                 )
@@ -1507,6 +1532,16 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
             finally:
                 conn.close()
         self.send_json(200, {"status": "ok", "user": self.build_user_profile_dict(updated_row, existing_prefs)})
+
+    @staticmethod
+    def _haversine_km(lat1, lon1, lat2, lon2):
+        import math
+        r = 6371.0
+        p1, p2 = math.radians(lat1), math.radians(lat2)
+        dp = math.radians(lat2 - lat1)
+        dl = math.radians(lon2 - lon1)
+        a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * (math.sin(dl / 2) ** 2)
+        return 2 * r * math.asin(min(1.0, math.sqrt(a)))
 
     def handle_reverse_geocode(self, raw_query):
         """Reverse geocode lat/lon using Google Maps Geocoding API (when configured) with Nominatim fallback."""
@@ -1520,27 +1555,32 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
             lon = float((qs.get("lon") or [""])[0])
             if not (math.isfinite(lat) and math.isfinite(lon) and -90.0 <= lat <= 90.0 and -180.0 <= lon <= 180.0):
                 return self.send_json(400, {"status": "error", "message": "Latitude/longitude out of valid range."})
+            if lat == 0.0 and lon == 0.0:
+                return self.send_json(400, {"status": "error", "message": "Invalid zero coordinates rejected."})
         except (TypeError, ValueError):
             return self.send_json(400, {"status": "error", "message": "Valid numeric lat and lon parameters required."})
 
+        force_fresh = (qs.get("fresh") or ["0"])[0] in ("1", "true", "yes")
         gmaps_key = get_google_maps_api_key()
         provider_tag = "gmaps_rev" if gmaps_key else "nominatim_rev_v2"
         cache_key = f"{provider_tag}:{lat:.4f},{lon:.4f}"
-        with db_lock:
-            conn = get_db_conn()
-            try:
-                cached = conn.execute("SELECT payload_json FROM api_cache WHERE cache_key = ?", (cache_key,)).fetchone()
-            finally:
-                conn.close()
-        if cached:
-            try:
-                data = json.loads(cached["payload_json"])
-                data["cached"] = True
-                data["latitude"] = round(lat, 6)
-                data["longitude"] = round(lon, 6)
-                return self.send_json(200, data)
-            except Exception:
-                pass
+        if not force_fresh:
+            with db_lock:
+                conn = get_db_conn()
+                try:
+                    cached = conn.execute("SELECT payload_json FROM api_cache WHERE cache_key = ?", (cache_key,)).fetchone()
+                finally:
+                    conn.close()
+            if cached:
+                try:
+                    data = json.loads(cached["payload_json"])
+                    if data.get("location") and (data.get("city") or data.get("state") or data.get("country")):
+                        data["cached"] = True
+                        data["latitude"] = round(lat, 6)
+                        data["longitude"] = round(lon, 6)
+                        return self.send_json(200, data)
+                except Exception:
+                    pass
 
         result = None
 
@@ -1556,6 +1596,10 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
                     gm_json = json.loads(resp.read().decode("utf-8"))
                 if gm_json.get("status") == "OK" and gm_json.get("results"):
                     comps = {}
+                    dist_km = None
+                    top_geo = (gm_json["results"][0].get("geometry") or {}).get("location") or {}
+                    if isinstance(top_geo.get("lat"), (int, float)) and isinstance(top_geo.get("lng"), (int, float)):
+                        dist_km = round(self._haversine_km(lat, lon, float(top_geo["lat"]), float(top_geo["lng"])), 2)
                     for res_item in gm_json["results"]:
                         for comp in res_item.get("address_components") or []:
                             for t in comp.get("types") or []:
@@ -1575,23 +1619,24 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
                         if p and p.lower() not in [x.lower() for x in parts]:
                             parts.append(p)
                     loc_str = ", ".join(parts)[:120]
-                    if not loc_str:
-                        loc_str = str(gm_json["results"][0].get("formatted_address") or "")[:120] or f"{lat:.4f}, {lon:.4f}"
-                    result = {
-                        "status": "ok",
-                        "provider": "Google Maps Geocoding",
-                        "latitude": round(lat, 6),
-                        "longitude": round(lon, 6),
-                        "city": city,
-                        "state": state,
-                        "country": country,
-                        "location": loc_str,
-                        "cached": False,
-                    }
+                    if loc_str and (dist_km is None or dist_km <= 80.0):
+                        result = {
+                            "status": "ok",
+                            "provider": "Google Maps Geocoding",
+                            "latitude": round(lat, 6),
+                            "longitude": round(lon, 6),
+                            "city": city,
+                            "state": state,
+                            "country": country,
+                            "location": loc_str,
+                            "distance_check_km": dist_km,
+                            "validated": True,
+                            "cached": False,
+                        }
             except Exception:
                 result = None
 
-        # 2. Fallback: OpenStreetMap Nominatim (prefer city/municipality/subdistrict over village/suburb)
+        # 2. Fallback: OpenStreetMap Nominatim (prefer city/town/municipality/subdistrict over village/suburb)
         if result is None:
             url = (
                 "https://nominatim.openstreetmap.org/reverse?"
@@ -1608,11 +1653,29 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
                 with urllib.request.urlopen(req, timeout=8) as resp:
                     raw_json = json.loads(resp.read().decode("utf-8"))
             except urllib.error.HTTPError as e:
-                return self.send_json(502, {"status": "error", "message": f"Reverse geocoding service HTTP {e.code}."})
+                return self.send_json(502, {"status": "error", "message": f"Reverse geocoding failed (HTTP {e.code})."})
             except Exception:
-                return self.send_json(504, {"status": "error", "message": "Reverse geocoding service unavailable or timed out."})
+                return self.send_json(504, {"status": "error", "message": "Reverse geocoding failed (service unavailable or timed out)."})
+
+            if raw_json.get("error"):
+                return self.send_json(422, {"status": "error", "message": "Unable to determine your location for these coordinates."})
 
             addr = raw_json.get("address") or {}
+            # Validate returned geometry corresponds to queried coordinates
+            dist_km = None
+            in_bbox = False
+            try:
+                bb = raw_json.get("boundingbox") or []
+                if len(bb) == 4:
+                    s, n, w, e_lon = float(bb[0]), float(bb[1]), float(bb[2]), float(bb[3])
+                    in_bbox = (s - 0.15 <= lat <= n + 0.15) and (w - 0.15 <= lon <= e_lon + 0.15)
+                if raw_json.get("lat") is not None and raw_json.get("lon") is not None:
+                    dist_km = round(self._haversine_km(lat, lon, float(raw_json["lat"]), float(raw_json["lon"])), 2)
+            except Exception:
+                pass
+            if not in_bbox and dist_km is not None and dist_km > 80.0:
+                return self.send_json(422, {"status": "error", "message": "Reverse-geocoded result does not correspond to detected coordinates."})
+
             admin_area = re.sub(r"\s+(Subdistrict|District|Taluka|Tehsil)$", "", str(addr.get("county") or addr.get("state_district") or "").strip(), flags=re.IGNORECASE).strip()
             city = str(
                 addr.get("city")
@@ -1633,8 +1696,7 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
                     parts.append(p)
             location_str = ", ".join(parts)[:120]
             if not location_str:
-                disp = str(raw_json.get("display_name") or "").strip()
-                location_str = ", ".join([s.strip() for s in disp.split(",")[:3] if s.strip()])[:120] or f"{lat:.4f}, {lon:.4f}"
+                return self.send_json(422, {"status": "error", "message": "Reverse geocoding returned incomplete address fields."})
 
             result = {
                 "status": "ok",
@@ -1645,6 +1707,8 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
                 "state": state,
                 "country": country,
                 "location": location_str,
+                "distance_check_km": dist_km,
+                "validated": True,
                 "cached": False,
             }
 

@@ -5772,7 +5772,10 @@ body[data-theme="light"] .gm-select { background: #ffffff; }
               <div class="gm-prof-loc-pill unavailable" id="setProfLocation">📍 Location unavailable</div>
               <div style="font-size:.72rem;color:var(--ink-mid);margin-top:.15rem;font-style:italic" id="setProfBio">Think Green. Live Clean. 🌱</div>
               <div class="gm-prof-loc-actions" id="setProfLocActions">
-                <button type="button" class="gm-loc-mini-btn" id="btnDetectLoc" onclick="refreshUserLocationManual()">↻ Detect / Refresh Location</button>
+                <button type="button" class="gm-loc-mini-btn" id="btnDetectLoc" onclick="detectLocationManual()">📍 Detect Location</button>
+                <button type="button" class="gm-loc-mini-btn" id="btnRefreshLoc" onclick="refreshUserLocationManual()">↻ Refresh Location</button>
+                <button type="button" class="gm-loc-mini-btn subtle" id="btnManualLoc" onclick="openManualLocationEditor()">Edit Manually</button>
+                <button type="button" class="gm-loc-mini-btn subtle" id="btnClearLoc" onclick="clearSavedUserLocation()" style="display:none">Remove Location</button>
               </div>
               <div id="setProfLocStatus" style="font-size:.69rem;color:var(--ink-soft);margin-top:.25rem;display:none"></div>
             </div>
@@ -5781,6 +5784,7 @@ body[data-theme="light"] .gm-select { background: #ffffff; }
           <div id="editProfileDrawer" style="display:none;margin-top:.85rem;padding-top:.75rem;border-top:1px solid var(--border)">
             <div style="display:flex;flex-direction:column;gap:.5rem">
               <input type="text" id="editProfNameIn" class="gm-input" placeholder="Full Name" maxlength="80"/>
+              <input type="text" id="editProfLocIn" class="gm-input" placeholder="City, State, Country (optional)" maxlength="120"/>
               <input type="text" id="editProfBioIn" class="gm-input" placeholder="Eco motto or bio (optional)" maxlength="200"/>
               <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center">
                 <button type="button" class="btn-eco-glow" style="padding:.42rem .9rem;font-size:.76rem" onclick="saveProfileSettings()">Save Changes</button>
@@ -12637,11 +12641,11 @@ function processGoogleUser(payload, token){
         if(d.token){
           sessionStorage.setItem('gm_server_token', d.token);
           user.serverToken = d.token;
-          if(d.user && d.user.location && !user.location){
+          if(d.user && !__gmPendingLocationPatch){
             Object.assign(user, d.user);
+            syncUserToStorageRegistry(user);
             if(currentPortalUser && (currentPortalUser.email === user.email || currentPortalUser.id === user.id)){
               Object.assign(currentPortalUser, d.user);
-              try { localStorage.setItem(GOOGLE_AUTH_CONFIG.STORAGE_SESSION_KEY, JSON.stringify(currentPortalUser)); } catch(e){}
               renderUserLocationUI(currentPortalUser);
             }
           }
@@ -13518,6 +13522,8 @@ function toggleEditProfileForm(force = null){
   dr.style.display = open ? 'block' : 'none';
   if(open && currentPortalUser){
     document.getElementById('editProfNameIn').value = currentPortalUser.name || '';
+    const locIn = document.getElementById('editProfLocIn');
+    if(locIn) locIn.value = currentPortalUser.location || '';
     document.getElementById('editProfBioIn').value = currentPortalUser.bio || 'Think Green. Live Clean. 🌱';
   }
 }
@@ -13525,11 +13531,18 @@ function toggleEditProfileForm(force = null){
 async function saveProfileSettings(){
   if(!currentPortalUser) return;
   const newName = (document.getElementById('editProfNameIn')?.value || '').trim();
+  const newLoc = (document.getElementById('editProfLocIn')?.value || '').trim();
   const newBio = (document.getElementById('editProfBioIn')?.value || '').trim();
   const msgEl = document.getElementById('editProfMsg');
   if(!newName){ alert('Name cannot be empty.'); return; }
 
-  const payload = { name: newName, bio: newBio };
+  const prevLoc = (currentPortalUser.location || '').trim();
+  const payload = { name: newName, location: newLoc, bio: newBio };
+  if(!newLoc){
+    payload.clear_location = true;
+  } else if(newLoc !== prevLoc){
+    payload.location_source = 'manual';
+  }
 
   let savedToBackend = false;
   const token = getServerSessionToken();
@@ -13549,7 +13562,25 @@ async function saveProfileSettings(){
   }
 
   currentPortalUser.name = newName;
+  currentPortalUser.location = newLoc;
   currentPortalUser.bio = newBio;
+  if(!newLoc){
+    currentPortalUser.location_lat = null;
+    currentPortalUser.location_lon = null;
+    currentPortalUser.location_accuracy_m = null;
+    currentPortalUser.location_city = '';
+    currentPortalUser.location_state = '';
+    currentPortalUser.location_country = '';
+    currentPortalUser.location_source = 'cleared';
+  } else if(newLoc !== prevLoc && !savedToBackend){
+    currentPortalUser.location_lat = null;
+    currentPortalUser.location_lon = null;
+    currentPortalUser.location_accuracy_m = null;
+    currentPortalUser.location_city = '';
+    currentPortalUser.location_state = '';
+    currentPortalUser.location_country = '';
+    currentPortalUser.location_source = 'manual';
+  }
   syncUserToStorageRegistry(currentPortalUser);
 
   const setTxt = (id, v) => { const el = document.getElementById(id); if(el) el.textContent = v; };
@@ -13777,34 +13808,47 @@ function renderUserLocationUI(u){
   const spBio = document.getElementById('setProfBio');
   if(spBio) spBio.textContent = bioText;
 
+  const btnClear = document.getElementById('btnClearLoc');
+  if(btnClear) btnClear.style.display = locText ? 'inline-flex' : 'none';
   const btnDetect = document.getElementById('btnDetectLoc');
   if(btnDetect){
     btnDetect.disabled = isDetecting;
-    btnDetect.textContent = isDetecting ? 'Detecting…' : '↻ Detect / Refresh Location';
+    btnDetect.style.display = locText ? 'none' : 'inline-flex';
+    btnDetect.textContent = isDetecting ? 'Detecting…' : '📍 Detect Location';
+  }
+  const btnRefresh = document.getElementById('btnRefreshLoc');
+  if(btnRefresh){
+    btnRefresh.disabled = isDetecting;
+    btnRefresh.textContent = isDetecting ? 'Refreshing…' : '↻ Refresh Location';
   }
 }
 
-async function reverseGeocodeCoords(lat, lon){
+async function reverseGeocodeCoords(lat, lon, opts = {}){
   const la = Number(lat);
   const lo = Number(lon);
-  if(!Number.isFinite(la) || !Number.isFinite(lo) || la < -90 || la > 90 || lo < -180 || lo > 180){
-    throw new Error('Invalid GPS coordinates returned by browser.');
+  if(!Number.isFinite(la) || !Number.isFinite(lo) || la < -90 || la > 90 || lo < -180 || lo > 180 || (la === 0 && lo === 0)){
+    throw new Error('Invalid GPS coordinates.');
   }
 
+  if(typeof navigator !== 'undefined' && navigator.onLine === false){
+    throw new Error('Reverse geocoding failed: internet connection unavailable.');
+  }
+
+  const freshFlag = opts.fresh ? '&fresh=1' : '';
   // 1. Prefer authenticated backend reverse-geocode (Google Maps Geocoding primary + Nominatim fallback)
   const token = getServerSessionToken();
   if(token && window.__gmBackendState && window.__gmBackendState.hasSqliteBackend !== false){
     const ac = new AbortController();
-    const tid = setTimeout(() => ac.abort(), 9500);
+    const tid = setTimeout(() => ac.abort(), 10000);
     try {
-      const r = await fetch(`/api/location/reverse-geocode?lat=${encodeURIComponent(la)}&lon=${encodeURIComponent(lo)}`, {
+      const r = await fetch(`/api/location/reverse-geocode?lat=${encodeURIComponent(la)}&lon=${encodeURIComponent(lo)}${freshFlag}`, {
         headers: { 'X-Session-Token': token },
         signal: ac.signal
       });
       clearTimeout(tid);
       if(r.ok){
         const d = await r.json();
-        if(d && d.location){
+        if(d && d.location && (d.city || d.state || d.country)){
           return {
             latitude: d.latitude ?? Number(la.toFixed(6)),
             longitude: d.longitude ?? Number(lo.toFixed(6)),
@@ -13812,24 +13856,40 @@ async function reverseGeocodeCoords(lat, lon){
             state: d.state || '',
             country: d.country || '',
             location: d.location,
-            provider: d.provider || ''
+            provider: d.provider || '',
+            validated: Boolean(d.validated)
           };
         }
+      } else if(r.status === 400 || r.status === 422){
+        const errD = await r.json().catch(() => ({}));
+        throw new Error(errD.message || 'Reverse geocoding failed.');
       }
     } catch(e){
       clearTimeout(tid);
+      if(e && e.message && e.message.includes('correspond')) throw e;
     }
   }
 
   // 2. Client-side OpenStreetMap Nominatim HTTPS fallback (prefer city/municipality/subdistrict over village/suburb)
   const ac2 = new AbortController();
-  const tid2 = setTimeout(() => ac2.abort(), 9500);
+  const tid2 = setTimeout(() => ac2.abort(), 10000);
   try {
     const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(la.toFixed(6))}&lon=${encodeURIComponent(lo.toFixed(6))}&addressdetails=1&accept-language=en`;
     const r2 = await fetch(url, { headers: { 'Accept': 'application/json' }, signal: ac2.signal });
     clearTimeout(tid2);
-    if(!r2.ok) throw new Error(`Geocoding service responded HTTP ${r2.status}`);
+    if(!r2.ok) throw new Error(`Reverse geocoding failed (HTTP ${r2.status}).`);
     const data = await r2.json();
+    if(data.error) throw new Error('Reverse geocoding failed.');
+
+    // Validate coordinate correspondence against returned boundingbox
+    const bb = Array.isArray(data.boundingbox) ? data.boundingbox.map(Number) : [];
+    if(bb.length === 4 && bb.every(Number.isFinite)){
+      const [s, n, w, eLon] = bb;
+      if(la < s - 0.15 || la > n + 0.15 || lo < w - 0.15 || lo > eLon + 0.15){
+        throw new Error('Reverse geocoding returned mismatched coordinates.');
+      }
+    }
+
     const addr = data.address || {};
     const adminArea = String(addr.county || addr.state_district || '').replace(/\s+(Subdistrict|District|Taluka|Tehsil)$/i, '').trim();
     const city = String(addr.city || addr.town || addr.municipality || adminArea || addr.city_district || addr.village || addr.suburb || '').trim();
@@ -13839,11 +13899,10 @@ async function reverseGeocodeCoords(lat, lon){
     for(const p of [city, state, country]){
       if(p && !parts.some(x => x.toLowerCase() === p.toLowerCase())) parts.push(p);
     }
-    let locationStr = parts.join(', ');
-    if(!locationStr && data.display_name){
-      locationStr = String(data.display_name).split(',').map(s => s.trim()).filter(Boolean).slice(0, 3).join(', ');
+    const locationStr = parts.join(', ');
+    if(!locationStr){
+      throw new Error('Reverse geocoding failed: incomplete address.');
     }
-    if(!locationStr) locationStr = `${la.toFixed(4)}, ${lo.toFixed(4)}`;
     return {
       latitude: Number(la.toFixed(6)),
       longitude: Number(lo.toFixed(6)),
@@ -13851,7 +13910,8 @@ async function reverseGeocodeCoords(lat, lon){
       state,
       country,
       location: locationStr,
-      provider: 'OpenStreetMap Nominatim (Fallback)'
+      provider: 'OpenStreetMap Nominatim (Fallback)',
+      validated: true
     };
   } catch(err){
     clearTimeout(tid2);
@@ -13860,12 +13920,37 @@ async function reverseGeocodeCoords(lat, lon){
 }
 
 async function persistUserLocation(patch){
-  if(!currentPortalUser) return false;
+  if(!currentPortalUser) return { ok: false, serverSaved: false };
   const userKeyAtStart = currentPortalUser.email || currentPortalUser.id;
+  const token = getServerSessionToken();
+  const useBackend = Boolean(token && window.__gmBackendState && window.__gmBackendState.hasSqliteBackend !== false);
+
+  if(useBackend){
+    try {
+      const resp = await fetch('/api/auth/profile', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Session-Token': token },
+        body: JSON.stringify(patch)
+      });
+      if(!resp.ok) return { ok: false, serverSaved: false };
+      const d = await resp.json();
+      if(d.user && currentPortalUser && (currentPortalUser.email || currentPortalUser.id) === userKeyAtStart){
+        Object.assign(currentPortalUser, d.user);
+        syncUserToStorageRegistry(currentPortalUser);
+        renderUserLocationUI(currentPortalUser);
+      }
+      return { ok: true, serverSaved: true };
+    } catch(e){
+      return { ok: false, serverSaved: false };
+    }
+  }
+
+  // Static fallback / pending Google token exchange
   if(patch.clear_location){
     currentPortalUser.location = '';
     currentPortalUser.location_lat = null;
     currentPortalUser.location_lon = null;
+    currentPortalUser.location_accuracy_m = null;
     currentPortalUser.location_city = '';
     currentPortalUser.location_state = '';
     currentPortalUser.location_country = '';
@@ -13876,32 +13961,10 @@ async function persistUserLocation(patch){
   }
   syncUserToStorageRegistry(currentPortalUser);
   renderUserLocationUI(currentPortalUser);
-
-  const token = getServerSessionToken();
-  if(!token || (window.__gmBackendState && window.__gmBackendState.hasSqliteBackend === false)){
-    // Queue once if Google OAuth token exchange is still in flight
-    if(!token && currentPortalUser.provider === 'google'){
-      __gmPendingLocationPatch = { userKey: userKeyAtStart, patch };
-    }
-    return false;
+  if(!token && currentPortalUser.provider === 'google'){
+    __gmPendingLocationPatch = { userKey: userKeyAtStart, patch };
   }
-  try {
-    const resp = await fetch('/api/auth/profile', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Session-Token': token },
-      body: JSON.stringify(patch)
-    });
-    if(resp.ok){
-      const d = await resp.json();
-      if(d.user && currentPortalUser && (currentPortalUser.email || currentPortalUser.id) === userKeyAtStart){
-        Object.assign(currentPortalUser, d.user);
-        syncUserToStorageRegistry(currentPortalUser);
-        renderUserLocationUI(currentPortalUser);
-      }
-      return true;
-    }
-  } catch(e){}
-  return false;
+  return { ok: true, serverSaved: false };
 }
 
 function flushPendingLocationSave(){
@@ -13921,14 +13984,13 @@ function requestLocationOnWebsiteStart(){
 
 async function detectAndSaveUserLocation(opts = {}){
   const trigger = opts.trigger || 'manual';
-  const fillInputOnly = Boolean(opts.fillInputOnly);
   if(trigger !== 'startup' && !currentPortalUser) return null;
   if(__gmGeoInFlight) return null;
 
   if(!('geolocation' in navigator) || !navigator.geolocation){
     __gmGeoStatus = 'unavailable';
     if(currentPortalUser) renderUserLocationUI(currentPortalUser);
-    setGeoStatusNotice('Browser geolocation is unavailable on this device. Set location manually.', 'warn');
+    setGeoStatusNotice('GPS signal unavailable.', 'warn');
     return null;
   }
 
@@ -13939,9 +14001,7 @@ async function detectAndSaveUserLocation(opts = {}){
       if(perm && perm.state === 'denied'){
         __gmGeoStatus = 'denied';
         if(currentPortalUser) renderUserLocationUI(currentPortalUser);
-        if(currentPortalUser && !formatLocationDisplay(currentPortalUser)){
-          setGeoStatusNotice('Location permission denied. You can enter your city manually below.', 'soft');
-        }
+        setGeoStatusNotice('Location permission denied.', 'soft');
         return null;
       }
     } catch(e){}
@@ -13950,27 +14010,56 @@ async function detectAndSaveUserLocation(opts = {}){
   __gmGeoInFlight = true;
   __gmGeoStatus = 'detecting';
   if(currentPortalUser) renderUserLocationUI(currentPortalUser);
-  if(trigger === 'manual') setGeoStatusNotice('Requesting location permission…', 'soft');
+  setGeoStatusNotice('Detecting your location...', 'soft');
 
   return new Promise((resolve) => {
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
         try {
-          const lat = pos.coords.latitude;
-          const lon = pos.coords.longitude;
-          if(trigger === 'manual') setGeoStatusNotice('Resolving city, state & country…', 'soft');
-          const geo = await reverseGeocodeCoords(lat, lon);
-          __gmGeoStatus = 'ok';
+          const lat = Number(pos?.coords?.latitude);
+          const lon = Number(pos?.coords?.longitude);
+          const acc = Number(pos?.coords?.accuracy);
 
-          if(fillInputOnly){
-            const locIn = document.getElementById('editProfLocIn');
-            if(locIn) locIn.value = geo.location;
+          if(!Number.isFinite(lat) || !Number.isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180 || (lat === 0 && lon === 0)){
+            __gmGeoStatus = (currentPortalUser && formatLocationDisplay(currentPortalUser)) ? 'ok' : 'unavailable';
+            if(currentPortalUser) renderUserLocationUI(currentPortalUser);
+            setGeoStatusNotice('Unable to determine your location.', 'warn');
+            __gmGeoInFlight = false;
+            resolve(null);
+            return;
+          }
+
+          // Reject wildly imprecise (> 25 km ISP-level) estimates instead of saving an unrelated city
+          if(Number.isFinite(acc) && acc > 25000){
+            __gmGeoStatus = (currentPortalUser && formatLocationDisplay(currentPortalUser)) ? 'ok' : 'unavailable';
+            if(currentPortalUser) renderUserLocationUI(currentPortalUser);
+            setGeoStatusNotice(
+              `Unable to determine your location. Approximate network accuracy (±${(acc / 1000).toFixed(1)} km) is too low — click Refresh Location or Edit Manually.`,
+              'warn'
+            );
+            __gmGeoInFlight = false;
+            resolve(null);
+            return;
+          }
+
+          const isFreshRequest = (trigger === 'manual' || trigger === 'refresh');
+          let geo = null;
+          try {
+            geo = await reverseGeocodeCoords(lat, lon, { fresh: isFreshRequest });
+          } catch(geoErr){
+            __gmGeoStatus = (currentPortalUser && formatLocationDisplay(currentPortalUser)) ? 'ok' : 'unavailable';
+            if(currentPortalUser) renderUserLocationUI(currentPortalUser);
+            setGeoStatusNotice('Reverse geocoding failed.', 'warn');
+            __gmGeoInFlight = false;
+            resolve(null);
+            return;
           }
 
           const locPatch = {
             location: geo.location,
             location_lat: geo.latitude,
             location_lon: geo.longitude,
+            location_accuracy_m: Number.isFinite(acc) ? Math.round(acc) : null,
             location_city: geo.city,
             location_state: geo.state,
             location_country: geo.country,
@@ -13979,60 +14068,88 @@ async function detectAndSaveUserLocation(opts = {}){
           window.__gmStartupDetectedLocation = locPatch;
 
           if(currentPortalUser){
-            await persistUserLocation(locPatch);
-            const viaLabel = (geo.provider === 'Google Maps Geocoding') ? ' via Google Maps' : '';
-            setGeoStatusNotice(`✓ Location updated (${geo.location})${viaLabel}`, 'ok');
+            const saved = await persistUserLocation(locPatch);
+            if(!saved || (!saved.ok)){
+              __gmGeoStatus = 'unavailable';
+              renderUserLocationUI(currentPortalUser);
+              setGeoStatusNotice('Unable to determine your location.', 'warn');
+              __gmGeoInFlight = false;
+              resolve(null);
+              return;
+            }
+            __gmGeoStatus = 'ok';
+            renderUserLocationUI(currentPortalUser);
+            const isApproximate = Number.isFinite(acc) && acc > 2000;
+            if(isApproximate){
+              setGeoStatusNotice(
+                `Approximate location saved (${geo.location} · ±${(acc / 1000).toFixed(1)} km, not GPS precision). Click Refresh Location to retry.`,
+                'warn'
+              );
+            } else {
+              const accNote = Number.isFinite(acc) ? ` · ±${Math.round(acc)} m` : '';
+              const viaNote = geo.provider === 'Google Maps Geocoding' ? ' (Google Maps)' : '';
+              setGeoStatusNotice(`Location detected successfully.${viaNote}${accNote}`, 'ok');
+            }
+          } else {
+            __gmGeoStatus = 'ok';
           }
           __gmGeoInFlight = false;
           resolve(geo);
-        } catch(geoErr){
+        } catch(e){
           __gmGeoStatus = (currentPortalUser && formatLocationDisplay(currentPortalUser)) ? 'ok' : 'unavailable';
-          if(currentPortalUser){
-            renderUserLocationUI(currentPortalUser);
-            setGeoStatusNotice(
-              formatLocationDisplay(currentPortalUser)
-                ? 'Could not look up city/state right now; keeping your saved location.'
-                : 'Location address lookup failed (network error). Click Detect / Refresh Location to retry.',
-              'warn'
-            );
-          }
+          if(currentPortalUser) renderUserLocationUI(currentPortalUser);
+          setGeoStatusNotice('Unable to determine your location.', 'warn');
           __gmGeoInFlight = false;
           resolve(null);
         }
       },
       (err) => {
         const code = err ? err.code : 0;
-        const hasExisting = Boolean(currentPortalUser && formatLocationDisplay(currentPortalUser));
         __gmGeoStatus = code === 1 ? 'denied' : 'unavailable';
-        if(currentPortalUser){
-          renderUserLocationUI(currentPortalUser);
-          if(code === 1){
-            setGeoStatusNotice(
-              hasExisting
-                ? 'Location permission denied — keeping your previously saved location.'
-                : 'Location permission denied — showing Location unavailable. Allow location access in browser settings and click Refresh.',
-              'soft'
-            );
-          } else if(code === 3){
-            setGeoStatusNotice('Location request timed out. Please click Detect / Refresh Location to retry.', 'warn');
-          } else {
-            setGeoStatusNotice('GPS/network location unavailable on this device right now.', 'warn');
-          }
+        if(currentPortalUser) renderUserLocationUI(currentPortalUser);
+        if(code === 1){
+          setGeoStatusNotice('Location permission denied.', 'soft');
+        } else if(code === 2){
+          setGeoStatusNotice('GPS signal unavailable.', 'warn');
+        } else {
+          setGeoStatusNotice('Unable to determine your location.', 'warn');
         }
         __gmGeoInFlight = false;
         resolve(null);
       },
       {
         enableHighAccuracy: true,
-        timeout: 15000,
+        timeout: 20000,
         maximumAge: 0
       }
     );
   });
 }
 
-function refreshUserLocationManual(){
+function detectLocationManual(){
   detectAndSaveUserLocation({ trigger: 'manual' });
+}
+
+function refreshUserLocationManual(){
+  detectAndSaveUserLocation({ trigger: 'refresh' });
+}
+
+function openManualLocationEditor(){
+  toggleEditProfileForm(true);
+  setTimeout(() => {
+    const el = document.getElementById('editProfLocIn');
+    if(el){ el.focus(); el.select(); }
+  }, 60);
+}
+
+async function clearSavedUserLocation(){
+  if(!currentPortalUser) return;
+  __gmGeoStatus = 'unavailable';
+  window.__gmStartupDetectedLocation = null;
+  await persistUserLocation({ clear_location: true });
+  const locIn = document.getElementById('editProfLocIn');
+  if(locIn) locIn.value = '';
+  setGeoStatusNotice('Saved location removed from your profile.', 'soft');
 }
 
 async function syncProfileAndLocationOnEntry(user){
@@ -14040,7 +14157,7 @@ async function syncProfileAndLocationOnEntry(user){
   const justSignedIn = Boolean(window.__gmJustSignedIn);
   window.__gmJustSignedIn = false;
 
-  // 1. Sync latest saved profile & location from SQLite backend if authenticated
+  // 1. Sync authoritative saved profile & location from SQLite backend first
   const token = getServerSessionToken();
   if(token && window.__gmBackendState && window.__gmBackendState.hasSqliteBackend !== false){
     try {
@@ -14062,10 +14179,18 @@ async function syncProfileAndLocationOnEntry(user){
     } catch(e){}
   }
 
-  // 2. Apply location detected on website open, or request on fresh sign-in
+  // 2. Apply fresh GPS location detected during startup (if valid), or trigger on sign-in
   if(window.__gmStartupDetectedLocation){
-    await persistUserLocation(window.__gmStartupDetectedLocation);
-    setGeoStatusNotice(`✓ Location updated (${window.__gmStartupDetectedLocation.location})`, 'ok');
+    const startupLoc = window.__gmStartupDetectedLocation;
+    const saved = await persistUserLocation(startupLoc);
+    if(saved && saved.ok){
+      const acc = startupLoc.location_accuracy_m;
+      if(Number.isFinite(acc) && acc > 2000){
+        setGeoStatusNotice(`Approximate location saved (${startupLoc.location} · ±${(acc / 1000).toFixed(1)} km, not GPS precision). Click Refresh Location to retry.`, 'warn');
+      } else {
+        setGeoStatusNotice('Location detected successfully.', 'ok');
+      }
+    }
   } else if(!__gmGeoInFlight && (justSignedIn || !window.__gmStartupGeoRequested)){
     detectAndSaveUserLocation({ trigger: justSignedIn ? 'signin' : 'startup' });
   }

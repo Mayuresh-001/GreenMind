@@ -114,17 +114,32 @@ def run_tests():
     }, token=tok_a)
     check("Reject invalid lat/lon on /api/auth/profile", st_prof_bad_coord == 400, f"status={st_prof_bad_coord}")
 
-    st_rev_ok, d_rev_ok = req_json("GET", "/api/location/reverse-geocode?lat=19.9975&lon=73.7898", token=tok_a)
+    st_zero_coord, _ = req_json("GET", "/api/location/reverse-geocode?lat=0&lon=0", token=tok_a)
+    check("Reject invalid zero coordinates (0,0)", st_zero_coord == 400, f"status={st_zero_coord}")
+
+    st_bad_acc, _ = req_json("POST", "/api/auth/profile", {
+        "location": "Nashik, Maharashtra, India",
+        "location_lat": 19.9975,
+        "location_lon": 73.7898,
+        "location_accuracy_m": -10
+    }, token=tok_a)
+    check("Reject negative location_accuracy_m", st_bad_acc == 400, f"status={st_bad_acc}")
+
+    st_ocean, _ = req_json("GET", "/api/location/reverse-geocode?lat=-45.0&lon=-140.0&fresh=1", token=tok_a)
+    check("Reject ocean/unresolvable coordinates cleanly without fake fallback", st_ocean == 422, f"status={st_ocean}")
+
+    st_rev_ok, d_rev_ok = req_json("GET", "/api/location/reverse-geocode?lat=19.9975&lon=73.7898&fresh=1", token=tok_a)
     check(
-        "Live Nominatim reverse-geocode resolves city/state/country",
-        st_rev_ok == 200 and d_rev_ok.get("status") == "ok" and "India" in (d_rev_ok.get("country") or "") and bool(d_rev_ok.get("location")),
-        f"status={st_rev_ok}, loc={d_rev_ok.get('location')}"
+        "Live reverse-geocode validates coordinate match & bypasses cache with fresh=1",
+        st_rev_ok == 200 and d_rev_ok.get("status") == "ok" and d_rev_ok.get("validated") is True and d_rev_ok.get("cached") is False and "India" in (d_rev_ok.get("country") or "") and bool(d_rev_ok.get("location")),
+        f"status={st_rev_ok}, loc={d_rev_ok.get('location')}, dist_km={d_rev_ok.get('distance_check_km')}"
     )
 
     st_loc_save, d_loc_save = req_json("POST", "/api/auth/profile", {
         "location": d_rev_ok.get("location") or "Nashik, Maharashtra, India",
         "location_lat": 19.9975,
         "location_lon": 73.7898,
+        "location_accuracy_m": 42.0,
         "location_city": d_rev_ok.get("city") or "Nashik",
         "location_state": d_rev_ok.get("state") or "Maharashtra",
         "location_country": d_rev_ok.get("country") or "India",
@@ -132,9 +147,28 @@ def run_tests():
     }, token=tok_a)
     u_loc = d_loc_save.get("user") or {}
     check(
-        "Structured geolocation saved and retrieved via GET /api/auth/profile",
-        st_loc_save == 200 and u_loc.get("location_source") == "geolocation" and abs((u_loc.get("location_lat") or 0) - 19.9975) < 0.001,
-        f"loc={u_loc.get('location')}, src={u_loc.get('location_source')}"
+        "Structured geolocation + accuracy saved and retrieved via GET /api/auth/profile",
+        st_loc_save == 200 and u_loc.get("location_source") == "geolocation" and u_loc.get("location_accuracy_m") == 42.0 and abs((u_loc.get("location_lat") or 0) - 19.9975) < 0.001,
+        f"loc={u_loc.get('location')}, acc={u_loc.get('location_accuracy_m')}m"
+    )
+
+    # User changes geographical location (Mumbai replaces previously saved Nashik)
+    st_rev_m, d_rev_m = req_json("GET", "/api/location/reverse-geocode?lat=19.0760&lon=72.8777&fresh=1", token=tok_a)
+    st_loc_chg, d_loc_chg = req_json("POST", "/api/auth/profile", {
+        "location": d_rev_m.get("location") or "Mumbai, Maharashtra, India",
+        "location_lat": 19.0760,
+        "location_lon": 72.8777,
+        "location_accuracy_m": 30.0,
+        "location_city": d_rev_m.get("city") or "Mumbai",
+        "location_state": d_rev_m.get("state") or "Maharashtra",
+        "location_country": d_rev_m.get("country") or "India",
+        "location_source": "geolocation"
+    }, token=tok_a)
+    u_chg = d_loc_chg.get("user") or {}
+    check(
+        "Changed geographical location overwrites previously saved city cleanly",
+        st_rev_m == 200 and st_loc_chg == 200 and "Mumbai" in (u_chg.get("location") or ""),
+        f"new_loc={u_chg.get('location')}"
     )
 
     st_reg_b, d_reg_b = req_json("POST", "/api/auth/register", {"user_id": uid_b, "name": "Tester B", "password": "secret456"})
@@ -148,7 +182,7 @@ def run_tests():
     u_clr = d_loc_clr.get("user") or {}
     check(
         "Clear saved location wipes structured fields",
-        st_loc_clr == 200 and u_clr.get("location") == "" and u_clr.get("location_lat") is None and u_clr.get("location_source") == "cleared",
+        st_loc_clr == 200 and u_clr.get("location") == "" and u_clr.get("location_lat") is None and u_clr.get("location_accuracy_m") is None and u_clr.get("location_source") == "cleared",
         f"src={u_clr.get('location_source')}"
     )
 
