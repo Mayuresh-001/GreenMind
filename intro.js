@@ -24,14 +24,6 @@
   const TOTAL_SEC = 24.6;
   const G = 360;
 
-  const BEATS = [
-    { a: 0.5,  b: 4.2,  k: 'A LIVING PLANET',            v: 'Every choice leaves a footprint.' },
-    { a: 4.4,  b: 8.7,  k: 'NATURE IN BALANCE',          v: 'A world worth protecting.' },
-    { a: 8.8,  b: 12.2, k: 'INTELLIGENCE MEETS NATURE',  v: 'See waste differently.' },
-    { a: 12.3, b: 16.2, k: 'POWERED BY POSSIBILITY',     v: 'Small actions. Smarter decisions.' },
-    { a: 22.0, b: 24.1, k: 'A GREENER WORLD STARTS HERE', v: 'Welcome to GreenMind.' }
-  ];
-
   const cl = (v) => Math.max(0, Math.min(1, v));
   const ease = (v) => {
     v = cl(v);
@@ -438,36 +430,11 @@
     c.restore();
   }
 
-  function updateCinematicText(t) {
-    if (!state.captionEl) return;
-    const idx = BEATS.findIndex((x) => t >= x.a && t < x.b);
-    if (idx === state.activeBeat) return;
-    state.activeBeat = idx;
-    if (state.captionTimer) {
-      clearTimeout(state.captionTimer);
-      state.captionTimer = null;
-    }
-    if (idx < 0) {
-      state.captionEl.classList.remove('visible');
-      return;
-    }
-    const beat = BEATS[idx];
-    state.captionEl.classList.remove('visible');
-    state.captionTimer = setTimeout(() => {
-      if (state.activeBeat === idx && !state.done && state.captionEl) {
-        if (state.eyebrowEl) state.eyebrowEl.textContent = beat.k;
-        if (state.lineEl) state.lineEl.textContent = beat.v;
-        state.captionEl.classList.add('visible');
-      }
-    }, 80);
-  }
-
   function renderScene(t) {
     const c = state.ctx;
     const parts = state.parts;
     if (!c || !parts) return;
 
-    updateCinematicText(t);
     c.fillStyle = '#000';
     c.fillRect(0, 0, W, H);
     c.save();
@@ -941,9 +908,6 @@
     state.splashEl = splashEl;
     state.cvEl = cvEl;
     state.ctx = cvEl.getContext('2d');
-    state.captionEl = splashEl.querySelector('.cine-caption');
-    state.eyebrowEl = state.captionEl ? state.captionEl.querySelector('.cine-eyebrow') : null;
-    state.lineEl = state.captionEl ? state.captionEl.querySelector('.cine-line') : null;
     state.onDone = opts.onComplete || null;
     state.initPromise = opts.initPromise || Promise.resolve();
     state.done = false;

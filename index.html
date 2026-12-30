@@ -27,7 +27,7 @@
 <script src="assets/vendor/three.min.js"></script>
 <script src="assets/vendor/gsap.min.js"></script>
 <!-- Isolated Cinematic Opening Module -->
-<script src="intro.js?v=4.0.4"></script>
+<script src="intro.js?v=4.0.5"></script>
 
 <!-- Google Identity Services (GIS) Official OAuth 2.0 SDK -->
 <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -4206,7 +4206,7 @@ body[data-theme="light"] .gm-select { background: #ffffff; }
   .gm-page.active, .gm-sidebar, .glass-card { animation: none !important; transition: none !important; }
 }
 </style>
-<link rel="stylesheet" href="intro.css?v=4.0.4"/>
+<link rel="stylesheet" href="intro.css?v=4.0.5"/>
 </head>
 
 <body>
@@ -4286,11 +4286,6 @@ body[data-theme="light"] .gm-select { background: #ffffff; }
 ====================================================== -->
 <div class="gm-startup-splash" id="gmStartupSplash" role="status" aria-live="polite" aria-label="GreenMind loading">
   <canvas id="gmIntroCanvas" width="1494" height="996" role="img" aria-label="GreenMind opening animation"></canvas>
-  <div class="cine-caption" aria-live="polite">
-    <span class="cine-eyebrow">A living planet. A smarter future.</span>
-    <span class="cine-line">Every choice leaves a footprint.</span>
-    <span class="cine-rule"></span>
-  </div>
   <div class="cine-bars" aria-hidden="true"></div>
   <button type="button" id="gmSkipIntroBtn" onclick="skipCinematicIntro()" aria-label="Skip intro animation">Skip Intro</button>
 </div>
