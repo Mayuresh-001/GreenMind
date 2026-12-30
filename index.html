@@ -2193,50 +2193,118 @@ html.gm-skip-intro .gm-startup-splash{
 
 .gm-land-hero{
   position:relative;
-  min-height:clamp(540px, 78vh, 690px);
-  padding:clamp(2.2rem, 5vw, 4rem) clamp(1rem, 4vw, 3.2rem) 2.2rem;
+  min-height:clamp(580px, calc(100svh - 68px), 760px);
+  padding:clamp(2.2rem, 4.8vw, 3.8rem) clamp(1.1rem, 4vw, 3.2rem) 2rem;
   display:flex;
   flex-direction:column;
   justify-content:space-between;
+  background:#020d06;
+  overflow:hidden;
+  isolation:isolate;
+}
+.gm-land-hero-bg{
+  position:absolute;
+  inset:-2%;
+  z-index:0;
+  pointer-events:none;
+  background-image:url('assets/ui/eco_city_earth_hero.webp');
+  background-position:76% center;
+  background-size:cover;
+  background-repeat:no-repeat;
+  transform-origin:72% 45%;
+  animation:gmHeroDrift 26s ease-in-out infinite alternate;
+  will-change:transform;
+}
+.gm-land-hero-overlay{
+  position:absolute;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
   background:
-    linear-gradient(96deg, rgba(2,14,7,0.94) 0%, rgba(4,20,10,0.82) 38%, rgba(4,20,10,0.22) 72%, rgba(2,12,6,0.42) 100%),
-    linear-gradient(180deg, rgba(2,12,6,0.2) 60%, rgba(2,13,6,0.96) 100%),
-    url('assets/ui/eco_city_globe.jpg') right center/cover no-repeat;
+    linear-gradient(94deg, rgba(1,11,6,0.92) 0%, rgba(2,16,8,0.74) 36%, rgba(2,16,8,0.16) 66%, rgba(1,10,5,0.22) 100%),
+    linear-gradient(180deg, rgba(1,10,5,0.18) 0%, rgba(1,10,5,0.04) 48%, rgba(2,13,6,0.94) 100%);
+}
+.gm-land-earth-aura{
+  position:absolute;
+  right:8%;
+  top:2%;
+  width:clamp(280px, 44vw, 560px);
+  height:clamp(280px, 44vw, 560px);
+  border-radius:50%;
+  z-index:1;
+  pointer-events:none;
+  background:radial-gradient(circle, rgba(56,242,175,0.22) 0%, rgba(34,197,94,0.10) 42%, transparent 72%);
+  filter:blur(22px);
+  animation:gmEarthAuraPulse 6.5s ease-in-out infinite alternate;
+}
+.gm-hero-particles{
+  position:absolute;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
   overflow:hidden;
 }
+.gm-hero-particle{
+  position:absolute;
+  border-radius:50%;
+  background:radial-gradient(circle, #d9f99d 0%, #4ade80 55%, transparent 100%);
+  box-shadow:0 0 10px rgba(74,222,128,0.65);
+  opacity:0;
+  animation:gmParticleFloat var(--dur, 12s) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes gmHeroDrift{
+  0%{transform:scale(1) translate3d(0,0,0);}
+  100%{transform:scale(1.04) translate3d(-0.8%, -0.6%, 0);}
+}
+@keyframes gmEarthAuraPulse{
+  0%{opacity:.55;transform:scale(.96);}
+  100%{opacity:.95;transform:scale(1.05);}
+}
+@keyframes gmParticleFloat{
+  0%{opacity:0;transform:translate3d(0, 14px, 0) scale(.6);}
+  25%{opacity:.78;}
+  75%{opacity:.52;}
+  100%{opacity:0;transform:translate3d(18px, -78px, 0) scale(1.1);}
+}
+@keyframes gmCardFadeUp{
+  0%{opacity:0;transform:translateY(14px);}
+  100%{opacity:1;transform:translateY(0);}
+}
 .gm-land-hero-content{
-  max-width:600px;
+  max-width:580px;
   position:relative;
   z-index:2;
-  margin-top:clamp(1rem, 3vh, 2.2rem);
+  margin-top:clamp(.8rem, 3vh, 2.2rem);
 }
 .gm-land-hero-title{
   font-family:var(--font-head);
-  font-size:clamp(2.75rem, 6vw, 4.45rem);
+  font-size:clamp(2.85rem, 6vw, 4.55rem);
   font-weight:800;
   letter-spacing:-.04em;
   line-height:1;
   color:#ffffff;
-  text-shadow:0 8px 28px rgba(0,0,0,0.75);
+  text-shadow:0 8px 30px rgba(0,0,0,0.85);
 }
 .gm-land-hero-title span{
   color:#4ade80;
-  text-shadow:0 0 26px rgba(74,222,128,0.42);
+  text-shadow:0 0 28px rgba(74,222,128,0.48);
 }
 .gm-land-hero-tag{
   font-family:var(--font-head);
   font-size:clamp(1.35rem, 2.7vw, 2.05rem);
   font-weight:700;
-  margin-top:.45rem;
+  margin-top:.48rem;
   color:#f8fafc;
+  text-shadow:0 4px 18px rgba(0,0,0,0.75);
 }
 .gm-land-hero-tag span{color:#58f43b;}
 .gm-land-hero-desc{
   margin-top:1rem;
   font-size:clamp(.92rem, 1.35vw, 1.05rem);
   line-height:1.65;
-  color:#cbe5d4;
-  max-width:520px;
+  color:#d6eee0;
+  max-width:510px;
+  text-shadow:0 2px 14px rgba(0,0,0,0.82);
 }
 .gm-land-hero-ctas{
   display:flex;
@@ -2245,7 +2313,7 @@ html.gm-skip-intro .gm-startup-splash{
   margin-top:1.55rem;
 }
 .gm-land-cta-primary{
-  padding:.78rem 1.6rem;
+  padding:.8rem 1.65rem;
   border-radius:999px;
   border:none;
   background:linear-gradient(135deg, #22c55e, #58f43b);
@@ -2256,20 +2324,21 @@ html.gm-skip-intro .gm-startup-splash{
   display:inline-flex;
   align-items:center;
   gap:.5rem;
-  box-shadow:0 0 24px rgba(88,244,59,0.45);
-  transition:all .2s;
+  box-shadow:0 0 26px rgba(88,244,59,0.48);
+  transition:transform .22s ease, box-shadow .22s ease, filter .22s ease;
   font-family:var(--font-body);
 }
 .gm-land-cta-primary:hover{
   transform:translateY(-2px);
-  box-shadow:0 0 32px rgba(88,244,59,0.7);
+  box-shadow:0 0 36px rgba(88,244,59,0.78);
+  filter:brightness(1.06);
 }
 .gm-land-cta-secondary{
-  padding:.78rem 1.55rem;
+  padding:.8rem 1.55rem;
   border-radius:999px;
   border:1.5px solid rgba(110,231,183,0.58);
-  background:rgba(4,22,11,0.72);
-  backdrop-filter:blur(10px);
+  background:rgba(4,24,12,0.72);
+  backdrop-filter:blur(12px);
   color:#ecfdf5;
   font-weight:700;
   font-size:.94rem;
@@ -2277,12 +2346,15 @@ html.gm-skip-intro .gm-startup-splash{
   display:inline-flex;
   align-items:center;
   gap:.45rem;
-  transition:all .2s;
+  box-shadow:0 8px 22px rgba(0,0,0,0.45);
+  transition:transform .22s ease, border-color .22s ease, background .22s ease, box-shadow .22s ease;
   font-family:var(--font-body);
 }
 .gm-land-cta-secondary:hover{
+  transform:translateY(-2px);
   border-color:#58f43b;
   background:rgba(22,163,74,0.28);
+  box-shadow:0 0 24px rgba(74,222,128,0.34);
 }
 
 .gm-land-quick-row{
@@ -2291,28 +2363,44 @@ html.gm-skip-intro .gm-startup-splash{
   display:grid;
   grid-template-columns:repeat(4, minmax(0, 1fr));
   gap:1rem;
-  margin-top:2.2rem;
+  margin-top:2rem;
 }
 .gm-land-quick-card{
-  background:linear-gradient(145deg, rgba(6,28,15,0.82), rgba(3,15,8,0.86));
-  border:1px solid rgba(74,222,128,0.38);
+  background:linear-gradient(145deg, rgba(4,24,12,0.78), rgba(2,12,6,0.86));
+  border:1px solid rgba(74,222,128,0.36);
   border-radius:14px;
   padding:.95rem 1.1rem;
-  backdrop-filter:blur(12px);
-  box-shadow:0 12px 28px rgba(0,0,0,0.45), 0 0 18px rgba(34,229,104,0.12);
+  backdrop-filter:blur(14px);
+  box-shadow:0 12px 30px rgba(0,0,0,0.5), 0 0 18px rgba(34,229,104,0.12), inset 0 1px 0 rgba(167,243,208,0.12);
   display:flex;
   align-items:center;
   gap:.8rem;
   cursor:pointer;
   text-align:left;
   color:#f0fdf4;
-  transition:all .22s ease;
+  transition:transform .22s ease, border-color .22s ease, box-shadow .22s ease;
   font-family:var(--font-body);
+  animation:gmCardFadeUp .6s ease both;
 }
+.gm-land-quick-card:nth-child(2){animation-delay:.08s;}
+.gm-land-quick-card:nth-child(3){animation-delay:.16s;}
+.gm-land-quick-card:nth-child(4){animation-delay:.24s;}
 .gm-land-quick-card:hover{
   border-color:#58f43b;
-  transform:translateY(-2px);
-  box-shadow:0 16px 34px rgba(0,0,0,0.55), 0 0 24px rgba(88,244,59,0.28);
+  transform:translateY(-3px);
+  box-shadow:0 16px 36px rgba(0,0,0,0.6), 0 0 26px rgba(88,244,59,0.3);
+}
+@media(max-width:768px){
+  .gm-land-hero-bg{background-position:74% 25%;}
+  .gm-land-hero-overlay{
+    background:
+      linear-gradient(180deg, rgba(1,11,6,0.86) 0%, rgba(2,15,8,0.68) 48%, rgba(2,13,6,0.92) 100%);
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .gm-land-hero-bg,.gm-land-earth-aura,.gm-hero-particle,.gm-land-quick-card{
+    animation:none !important;
+  }
 }
 .gm-land-quick-ico{
   width:42px;height:42px;
@@ -4562,6 +4650,19 @@ body[data-theme="light"] .gm-select { background: #ffffff; }
   </header>
 
   <section class="gm-land-hero" id="landingHero">
+    <div class="gm-land-hero-bg" aria-hidden="true"></div>
+    <div class="gm-land-hero-overlay" aria-hidden="true"></div>
+    <div class="gm-land-earth-aura" aria-hidden="true"></div>
+    <div class="gm-hero-particles" aria-hidden="true">
+      <span class="gm-hero-particle" style="left:54%;top:62%;width:5px;height:5px;--dur:11s;--delay:0s"></span>
+      <span class="gm-hero-particle" style="left:63%;top:38%;width:4px;height:4px;--dur:14s;--delay:1.8s"></span>
+      <span class="gm-hero-particle" style="left:72%;top:70%;width:6px;height:6px;--dur:12s;--delay:3.2s"></span>
+      <span class="gm-hero-particle" style="left:82%;top:46%;width:4px;height:4px;--dur:15s;--delay:0.9s"></span>
+      <span class="gm-hero-particle" style="left:89%;top:66%;width:5px;height:5px;--dur:13s;--delay:2.4s"></span>
+      <span class="gm-hero-particle" style="left:46%;top:78%;width:4px;height:4px;--dur:16s;--delay:4.1s"></span>
+      <span class="gm-hero-particle" style="left:68%;top:22%;width:4px;height:4px;--dur:12.5s;--delay:1.2s"></span>
+      <span class="gm-hero-particle" style="left:77%;top:55%;width:5px;height:5px;--dur:14.5s;--delay:5s"></span>
+    </div>
     <div class="gm-land-hero-content">
       <h1 class="gm-land-hero-title">Green<span>Mind</span></h1>
       <div class="gm-land-hero-tag">Think Green. <span>Live Clean.</span></div>
