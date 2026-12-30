@@ -1765,7 +1765,9 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
         img_path = row["image_path"]
         img_available = False
         if img_path and isinstance(img_path, str):
-            if img_path.startswith("/uploads/"):
+            if img_path.startswith("blob:"):
+                img_path = None
+            elif img_path.startswith("/uploads/"):
                 rel = img_path[len("/uploads/"):]
                 candidate = (UPLOADS_DIR / rel).resolve()
                 img_available = (UPLOADS_DIR.resolve() in candidate.parents and candidate.is_file())
@@ -1924,9 +1926,16 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
 
         image_path = None
         thumb = req.get("thumbUrl")
+        user_digest, _ = safe_user_folder(user["user_key"])
         if thumb and isinstance(thumb, str):
-            if thumb.startswith("/uploads/"):
-                image_path = thumb
+            thumb = thumb.strip()
+            if thumb.startswith("blob:"):
+                return self.send_json(400, {"status": "error", "message": "Temporary blob URLs cannot be stored as permanent image references."})
+            elif thumb.startswith(f"/uploads/{user_digest}/"):
+                rel = thumb[len("/uploads/"):]
+                candidate = (UPLOADS_DIR / rel).resolve()
+                if UPLOADS_DIR.resolve() in candidate.parents and candidate.is_file():
+                    image_path = thumb
             elif thumb.startswith("assets/demo/") and ".." not in thumb and re.match(r"^assets/demo/[a-zA-Z0-9._-]+\.(jpg|jpeg|png|webp)$", thumb):
                 image_path = thumb
             elif ";base64," in thumb:
@@ -1955,15 +1964,20 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
         }
         reclass_json = json.dumps(req.get("user_reclassification")) if req.get("user_reclassification") else None
         reanalysis_json = json.dumps(req.get("reanalysis_comparison")) if req.get("reanalysis_comparison") else None
+        research_json = json.dumps(req.get("research")) if req.get("research") else None
 
         with db_lock:
             conn = get_db_conn()
             try:
                 existing = conn.execute(
-                    "SELECT reclassification_json, reanalysis_json, extra_meta_json FROM scans WHERE scan_id = ? AND user_key = ?",
+                    "SELECT image_path, research_json, reclassification_json, reanalysis_json, extra_meta_json FROM scans WHERE scan_id = ? AND user_key = ?",
                     (scan_id, user["user_key"]),
                 ).fetchone()
                 if existing:
+                    if not image_path and existing["image_path"]:
+                        image_path = existing["image_path"]
+                    if not research_json and existing["research_json"]:
+                        research_json = existing["research_json"]
                     if not reclass_json:
                         reclass_json = existing["reclassification_json"]
                     if not reanalysis_json:
@@ -1973,6 +1987,11 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
                             extra_meta = json.loads(existing["extra_meta_json"]) or {}
                         except Exception:
                             pass
+                else:
+                    # Avoid primary-key scan_id collision across distinct user accounts
+                    conflict = conn.execute("SELECT user_key FROM scans WHERE scan_id = ?", (scan_id,)).fetchone()
+                    if conflict and conflict["user_key"] != user["user_key"]:
+                        scan_id = f"{scan_id[:36]}-{user_digest[:6]}"
                 conn.execute(
                     """
                     INSERT OR REPLACE INTO scans (
@@ -2007,7 +2026,7 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
                         decomp_label,
                         co2_kg,
                         json.dumps(req.get("environmental_analysis") or {}),
-                        json.dumps(req.get("research")) if req.get("research") else None,
+                        research_json,
                         image_path,
                         timestamp_iso,
                         now_iso,
@@ -2020,7 +2039,7 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
             finally:
                 conn.close()
 
-        self.send_json(201, {"status": "ok", "scanId": scan_id, "image_path": image_path})
+        self.send_json(201, {"status": "ok", "scanId": scan_id, "image_path": image_path, "image_available": bool(image_path)})
 
     def handle_post_reclassify(self):
         """Save an authorized user correction WITHOUT overwriting the original AI prediction."""

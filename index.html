@@ -4438,18 +4438,54 @@ body[data-theme="light"] .gm-select { background: #ffffff; }
 .gm-dataset-table tbody tr.selected {
   background: rgba(34, 229, 104, 0.16);
 }
+.gm-tbl-cell-img {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
 .gm-tbl-thumb {
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
-  object-fit: cover;
-  border: 1px solid var(--border);
-  background: rgba(0, 0, 0, 0.25);
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  border: 1px solid rgba(34, 229, 104, 0.36);
+  background: rgba(5, 19, 10, 0.55);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.34);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
   vertical-align: middle;
+  padding: 0;
+  cursor: pointer;
+  transition: transform .18s var(--ease), border-color .18s var(--ease), box-shadow .18s var(--ease);
+}
+.gm-tbl-thumb:hover {
+  transform: scale(1.06);
+  border-color: var(--gm-neon);
+  box-shadow: 0 0 14px rgba(34, 229, 104, 0.36);
+}
+.gm-tbl-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.gm-tbl-thumb.missing {
+  cursor: default;
+  border-color: rgba(148, 163, 184, 0.28);
+  color: var(--ink-soft);
+}
+.gm-tbl-thumb.missing:hover {
+  transform: none;
+  border-color: rgba(148, 163, 184, 0.28);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.34);
+}
+.gm-img-unavail-lbl {
+  font-size: .61rem;
+  color: var(--ink-soft);
+  line-height: 1.1;
+  white-space: nowrap;
 }
 .gm-page-bar {
   display: flex;
@@ -4542,6 +4578,7 @@ body[data-theme="light"] .gm-select { background: #ffffff; }
   .gm-or-circle { margin: 0 auto; }
   .gm-hero-banner { padding: 1.05rem; }
   #page-dashboard > .gm-hero-banner { padding: .2rem 0 .85rem; }
+  .gm-tbl-thumb { width: 42px; height: 42px; border-radius: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .gm-page.active, .gm-sidebar, .glass-card { animation: none !important; transition: none !important; }
@@ -7150,7 +7187,8 @@ async function runOptionalTfFallback(cardId){
   if(card) card.innerHTML = '<div style="padding:1.2rem;text-align:center;font-weight:600">Running optional client-side TensorFlow.js estimate…</div>';
   const tfRaw = await runClientTensorFlowVision(_lastActiveCanvasForFallback, _lastActiveQualityForFallback || { pass: true });
   const formatted = formatVisionResult(tfRaw, _lastActiveQualityForFallback || { pass: true });
-  formatted.thumbUrl = sourceToResizedDataUrl(_lastActiveCanvasForFallback, 220);
+  formatted.thumbUrl = sourceToResizedDataUrl(_lastActiveCanvasForFallback, 320, 0.85);
+  formatted.highResDataUrl = sourceToResizedDataUrl(_lastActiveCanvasForFallback, 1280, 0.88);
   showResult(cardId, formatted);
 }
 
@@ -8682,6 +8720,8 @@ async function upClassify(){
   }
   if(p.naturalWidth < 32 || p.naturalHeight < 32){
     alert('Image is corrupted or resolution is too low (< 32x32). Please upload a valid photograph.');
+    _upIsClassifying = false;
+    if(upBtn){ upBtn.disabled = false; upBtn.textContent = '🔍 Classify Object'; }
     return;
   }
 
@@ -8793,34 +8833,62 @@ function generateUniqueScanId(){
   return 'GM-' + nextSeq;
 }
 
-async function syncScanToServer(rec){
+const _scanSyncQueue = {};
+
+function sanitizePersistentImageRef(url){
+  if(!url || typeof url !== 'string') return '';
+  const trimmed = url.trim();
+  if(!trimmed || trimmed.startsWith('blob:')) return '';
+  return trimmed;
+}
+
+function syncScanToServer(rec){
   const token = getServerSessionToken();
-  if(!token || !rec) return;
-  try {
-    const payload = { ...rec };
-    if(rec._pendingHighRes){
-      payload.thumbUrl = rec._pendingHighRes;
-    }
-    delete payload._pendingHighRes;
-    const resp = await fetch('/api/scans', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Session-Token': token },
-      body: JSON.stringify(payload)
-    });
-    if(resp.ok){
-      const data = await resp.json();
-      delete rec._pendingHighRes;
-      if(data.image_path){
-        rec.thumbUrl = data.image_path;
-        rec.image_available = true;
-        saveUserPortalData();
-        if(activeReportRecord && activeReportRecord.scanId === rec.scanId){
+  if(!token || !rec || !rec.scanId) return Promise.resolve();
+  const sid = rec.scanId;
+  const prev = _scanSyncQueue[sid] || Promise.resolve();
+  const next = prev.then(async () => {
+    try {
+      const payload = { ...rec };
+      const bestImg = sanitizePersistentImageRef(rec._pendingHighRes) || sanitizePersistentImageRef(rec.thumbUrl);
+      payload.thumbUrl = bestImg || null;
+      delete payload._pendingHighRes;
+      const resp = await fetch('/api/scans', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Session-Token': token },
+        body: JSON.stringify(payload)
+      });
+      if(resp.ok){
+        const data = await resp.json();
+        delete rec._pendingHighRes;
+        const oldId = rec.scanId;
+        const idChanged = Boolean(data.scanId && data.scanId !== oldId);
+        if(idChanged){
+          rec.scanId = data.scanId;
+          if(selectedDatasetRowId === oldId) selectedDatasetRowId = data.scanId;
+          if(_latestClassifiedScanId === oldId) _latestClassifiedScanId = data.scanId;
+          _scanSyncQueue[data.scanId] = _scanSyncQueue[oldId];
+        }
+        let imageChanged = false;
+        if(data.image_path){
+          imageChanged = (rec.thumbUrl !== data.image_path) || !rec.image_available;
+          rec.thumbUrl = data.image_path;
+          rec.image_available = true;
+        }
+        if(idChanged || imageChanged){
+          saveUserPortalData();
+          renderHistory(getFilteredHistory());
+          if(typeof renderDashboardWidgets === 'function') renderDashboardWidgets();
+        }
+        if(activeReportRecord && (activeReportRecord.scanId === oldId || activeReportRecord.scanId === rec.scanId)){
           activeReportRecord = { ...rec };
           renderScanReport(activeReportRecord);
         }
       }
-    }
-  } catch(e){}
+    } catch(e){}
+  });
+  _scanSyncQueue[sid] = next;
+  return next;
 }
 
 async function fetchServerScans(){
@@ -8831,9 +8899,27 @@ async function fetchServerScans(){
     if(!resp.ok) return;
     const data = await resp.json();
     if(data.status === 'ok' && Array.isArray(data.records) && data.records.length > 0){
-      const serverIds = new Set(data.records.map(r => r.scanId));
-      const localOnly = history.filter(h => !serverIds.has(h.scanId));
-      history = [...data.records, ...localOnly].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+      const localById = new Map(history.map(h => [h.scanId, h]));
+      const mergedServer = data.records.map(srvRec => {
+        const localRec = localById.get(srvRec.scanId);
+        const srvHasImg = Boolean(sanitizePersistentImageRef(srvRec.thumbUrl) && srvRec.image_available !== false);
+        const localImg = localRec ? sanitizePersistentImageRef(localRec.thumbUrl) : '';
+        if(!srvHasImg && localImg && !localImg.startsWith('/uploads/')){
+          // Local copy has image data URL that failed/hadn't synced yet -> keep & re-sync to server
+          const patched = { ...srvRec, thumbUrl: localImg, image_available: true };
+          syncScanToServer(patched);
+          return patched;
+        }
+        return srvRec;
+      });
+      const serverIds = new Set(mergedServer.map(r => r.scanId));
+      const serverSigSet = new Set(mergedServer.map(r => `${r.timestamp || ''}|${String(r.object_name || '').toLowerCase()}`));
+      const localOnly = history.filter(h => {
+        if(serverIds.has(h.scanId)) return false;
+        const sig = `${h.timestamp || ''}|${String(h.object_name || '').toLowerCase()}`;
+        return !serverSigSet.has(sig);
+      });
+      history = [...mergedServer, ...localOnly].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
       for(const rec of localOnly) syncScanToServer(rec);
       saveUserPortalData();
       refreshAllDatasetViews();
@@ -8886,16 +8972,17 @@ function saveUserPortalData(){
   const serializable = history.map(h => {
     const copy = { ...h };
     delete copy._pendingHighRes;
+    if(copy.thumbUrl && String(copy.thumbUrl).startsWith('blob:')) copy.thumbUrl = null;
     return copy;
   });
   try {
     localStorage.setItem(key, JSON.stringify(serializable));
   } catch(e){
-    // If localStorage quota is tight due to older un-compressed images, strip heavy inline thumbs > 40KB and retry
+    // If localStorage quota is tight, strip inline base64 > 65KB while preserving persistent /uploads/ and assets/demo/ refs
     try {
       const compact = serializable.map(h => ({
         ...h,
-        thumbUrl: (h.thumbUrl && h.thumbUrl.length > 45000 && h.thumbUrl.startsWith('data:')) ? null : h.thumbUrl
+        thumbUrl: (h.thumbUrl && h.thumbUrl.length > 65000 && h.thumbUrl.startsWith('data:')) ? null : h.thumbUrl
       }));
       localStorage.setItem(key, JSON.stringify(compact));
     } catch(e2){}
@@ -9091,15 +9178,44 @@ const DEMO_SAMPLE_IMAGE_MAP = {
   'clear glass bottle': 'assets/demo/glass_bottle.jpg'
 };
 
+const GM_IMG_MISSING_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/><line x1="2" y1="2" x2="22" y2="22"/></svg>';
+
 function getRecordDisplayImageUrl(rec){
   if(!rec) return '';
-  if(rec.thumbUrl && String(rec.thumbUrl).trim() !== '') return String(rec.thumbUrl).trim();
+  if(rec.thumbUrl && String(rec.thumbUrl).trim() !== ''){
+    const raw = String(rec.thumbUrl).trim();
+    if(raw.startsWith('blob:')) return '';
+    if(raw.startsWith('/uploads/') && rec.image_available === false) return '';
+    return raw;
+  }
   const isDemo = (rec.record_type === 'DEMO' || Boolean(rec.isDemo));
   if(isDemo){
     const key = String(rec.object_name || rec.item || rec.label || '').trim().toLowerCase();
     if(DEMO_SAMPLE_IMAGE_MAP[key]) return DEMO_SAMPLE_IMAGE_MAP[key];
   }
   return '';
+}
+
+function buildMissingThumbHtml(compact = false){
+  if(compact){
+    return `<span title="Image unavailable" aria-label="Image unavailable" style="display:inline-flex;align-items:center;justify-content:center;color:var(--ink-soft)">${GM_IMG_MISSING_SVG}</span>`;
+  }
+  return `<div class="gm-tbl-cell-img"><span class="gm-tbl-thumb missing" title="Image unavailable" aria-label="Image unavailable">${GM_IMG_MISSING_SVG}</span><span class="gm-img-unavail-lbl">Image unavailable</span></div>`;
+}
+
+function handleThumbLoadError(imgEl, scanId, compact = false){
+  const rec = history.find(h => h.scanId === scanId);
+  if(rec) rec.image_available = false;
+  if(!imgEl || !imgEl.parentElement) return;
+  if(compact){
+    imgEl.parentElement.innerHTML = buildMissingThumbHtml(true);
+    return;
+  }
+  const btn = imgEl.parentElement;
+  const td = btn.parentElement;
+  if(td){
+    td.innerHTML = buildMissingThumbHtml(false);
+  }
 }
 
 function previewDatasetRecord(scanId){
@@ -9128,7 +9244,9 @@ function previewDatasetRecord(scanId){
 
   body.innerHTML = `
     <div style="margin-bottom:.75rem;border-radius:12px;overflow:hidden;border:1px solid var(--border);background:rgba(0,0,0,0.3);height:165px;display:flex;align-items:center;justify-content:center">
-      ${imgSrc ? `<img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(objName)}" style="width:100%;height:100%;object-fit:cover"/>` : `<span style="font-size:2.4rem">${escapeHtml(rec.emoji || '📦')}</span>`}
+      ${imgSrc
+        ? `<img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(objName)}" onclick="openRecordThumbnailPreview('${safeId}')" title="Click to view full image preview" onerror="handleThumbLoadError(this, '${safeId}', true)" style="width:100%;height:100%;object-fit:cover;cursor:pointer"/>`
+        : `<div style="display:flex;flex-direction:column;align-items:center;gap:.35rem;color:var(--ink-soft)">${GM_IMG_MISSING_SVG}<span style="font-size:.76rem;font-weight:600">Image unavailable</span></div>`}
     </div>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:.4rem;flex-wrap:wrap;margin-bottom:.35rem">
       <strong style="font-family:var(--font-head);font-size:1rem;color:var(--ink)">${escapeHtml(objName)}</strong>
@@ -9195,12 +9313,12 @@ function renderHistory(recordsToRender = null){
 
   const rowsHtml = pageRecords.map(h => {
     const hThumb = getRecordDisplayImageUrl(h);
-    const thumbHtml = hThumb
-      ? `<img src="${escapeHtml(hThumb)}" alt="${escapeHtml(h.object_name || 'Scan')}" loading="lazy" onerror="this.parentElement.innerHTML='${escapeHtml(h.emoji || '📦')}'" style="width:100%;height:100%;object-fit:cover"/>`
-      : escapeHtml(h.emoji || '📦');
     const isReal = (h.record_type === 'REAL' || !h.isDemo);
     const safeId = escapeHtml(h.scanId);
     const objLabel = h.object_name || h.label || 'Unknown';
+    const imageCellHtml = hThumb
+      ? `<button type="button" class="gm-tbl-thumb" onclick="event.stopPropagation(); openRecordThumbnailPreview('${safeId}')" title="Click to preview ${escapeHtml(objLabel)}"><img src="${escapeHtml(hThumb)}" alt="${escapeHtml(objLabel)}" loading="lazy" onerror="handleThumbLoadError(this, '${safeId}', false)"/></button>`
+      : buildMissingThumbHtml(false);
     const bioRes = h.biodegradability === 'biodegradable' ? 'Biodegradable' : (h.biodegradability === 'non_biodegradable' ? 'Non-Degradable' : 'Uncertain');
     const bioCls = h.biodegradability === 'biodegradable' ? 'bio' : (h.biodegradability === 'non_biodegradable' ? 'non' : (h.type === 'mixed' ? 'mixed' : 'unknown'));
     const hasNumericConf = (typeof h.conf === 'number' && !isNaN(h.conf)) || (typeof h.conf === 'string' && h.conf.trim() !== '' && !isNaN(Number(h.conf)));
@@ -9212,7 +9330,7 @@ function renderHistory(recordsToRender = null){
       <tr class="${selectedCls}" data-scan-id="${safeId}" onclick="previewDatasetRecord('${safeId}')">
         <td><code style="font-weight:700;color:var(--gm-neon)">${safeId}</code></td>
         <td style="white-space:nowrap;font-size:.75rem;color:var(--ink-soft)">${escapeHtml(dtStr)}</td>
-        <td><span class="gm-tbl-thumb">${thumbHtml}</span></td>
+        <td>${imageCellHtml}</td>
         <td>
           <div style="font-weight:700;color:var(--ink)">${escapeHtml(objLabel)}</div>
           <div style="font-size:.69rem;color:var(--ink-soft)">${escapeHtml(h.primary_material || h.material || 'N/A')}</div>
@@ -9961,9 +10079,18 @@ function showReportActionBanner(msg, kind = 'ok'){
   el.textContent = msg;
 }
 
-function openReportImageZoom(){
-  const imgSrc = getRecordDisplayImageUrl(activeReportRecord);
-  if(!activeReportRecord || !imgSrc || (activeReportRecord.image_available === false && !imgSrc.startsWith('assets/') && !imgSrc.startsWith('data:image/'))) return;
+let _activePreviewModalRecord = null;
+
+function openRecordThumbnailPreview(scanId){
+  const rec = history.find(h => h.scanId === scanId) || (activeReportRecord && activeReportRecord.scanId === scanId ? activeReportRecord : null);
+  if(rec) openReportImageZoom(rec);
+}
+
+function openReportImageZoom(optionalRec = null){
+  const targetRec = optionalRec || activeReportRecord;
+  const imgSrc = getRecordDisplayImageUrl(targetRec);
+  if(!targetRec || !imgSrc || (targetRec.image_available === false && !imgSrc.startsWith('assets/') && !imgSrc.startsWith('data:image/'))) return;
+  _activePreviewModalRecord = targetRec;
   const modal = document.getElementById('reportImageModal');
   const zImg = document.getElementById('reportZoomImg');
   const zTitle = document.getElementById('reportZoomTitle');
@@ -9975,7 +10102,7 @@ function openReportImageZoom(){
   zImg.onload = () => {
     if(zDims) zDims.textContent = `(${zImg.naturalWidth} × ${zImg.naturalHeight} px)`;
   };
-  if(zTitle) zTitle.textContent = `${activeReportRecord.scanId} — ${activeReportRecord.object_name || activeReportRecord.label}`;
+  if(zTitle) zTitle.textContent = `${targetRec.scanId} — ${targetRec.object_name || targetRec.label}`;
   const pct = document.getElementById('reportZoomPct');
   if(pct) pct.textContent = '100%';
   modal.classList.add('open');
@@ -9993,12 +10120,14 @@ function adjustReportZoom(delta, reset = false){
 function closeReportImageZoom(){
   const modal = document.getElementById('reportImageModal');
   if(modal) modal.classList.remove('open');
+  _activePreviewModalRecord = null;
 }
 
 async function downloadReportImage(){
-  const imgSrc = getRecordDisplayImageUrl(activeReportRecord);
-  if(!activeReportRecord || !imgSrc) return;
-  const safeName = String(activeReportRecord.object_name || 'scan').replace(/[^a-zA-Z0-9_-]+/g, '_').slice(0, 40);
+  const targetRec = _activePreviewModalRecord || activeReportRecord;
+  const imgSrc = getRecordDisplayImageUrl(targetRec);
+  if(!targetRec || !imgSrc) return;
+  const safeName = String(targetRec.object_name || 'scan').replace(/[^a-zA-Z0-9_-]+/g, '_').slice(0, 40);
   try {
     const resp = await fetch(imgSrc);
     if(!resp.ok) throw new Error(`HTTP ${resp.status}`);
@@ -10007,7 +10136,7 @@ async function downloadReportImage(){
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${activeReportRecord.scanId}_${safeName}.${ext}`;
+    a.download = `${targetRec.scanId}_${safeName}.${ext}`;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -13269,7 +13398,7 @@ function renderDashboardWidgets(){
         const dtStr = h.timestamp ? new Date(h.timestamp).toLocaleDateString([], { month:'short', day:'numeric' }) : '';
         return `
           <div class="gm-activity-row" onclick="openScanReport('${safeId}')">
-            <div class="gm-act-thumb">${imgSrc ? `<img src="${escapeHtml(imgSrc)}" alt="" style="width:100%;height:100%;object-fit:cover"/>` : `<span>${escapeHtml(h.emoji || '📦')}</span>`}</div>
+            <div class="gm-act-thumb">${imgSrc ? `<img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(h.object_name || 'Scan')}" onerror="handleThumbLoadError(this, '${safeId}', true)" style="width:100%;height:100%;object-fit:cover"/>` : buildMissingThumbHtml(true)}</div>
             <div style="flex:1;min-width:0">
               <div style="font-weight:700;font-size:.83rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(h.object_name || h.label)}</div>
               <div style="font-size:.69rem;color:var(--ink-soft)"><code>${safeId}</code> · ${escapeHtml(h.primary_material || 'Material N/A')}</div>

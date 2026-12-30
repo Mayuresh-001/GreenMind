@@ -218,6 +218,36 @@ def run_tests():
     check("Save scan + image file to SQLite", st_post1 == 201 and bool(res_p1.get("image_path")), json.dumps(res_p1))
     img_path = res_p1.get("image_path")
 
+    # Resyncing same scan without thumbUrl (e.g. attaching research) must preserve image_path!
+    st_resync, res_rs = req_json("POST", "/api/scans", {
+        "scanId": "GM-T101",
+        "record_type": "REAL",
+        "object_name": "Plastic Clothespin with Metal Spring",
+        "type": "mixed",
+        "primary_material": "Polypropylene (PP #5)",
+        "research": {"summary": "Polypropylene clothespin with steel spring"},
+        "thumbUrl": None,
+        "timestamp": "2026-12-17T12:00:00Z"
+    }, token=tok_a)
+    check("Metadata resync without thumbUrl preserves existing image_path", st_resync == 201 and res_rs.get("image_path") == img_path, f"kept={res_rs.get('image_path')}")
+
+    # Reject temporary blob URLs cleanly
+    st_blob, _ = req_json("POST", "/api/scans", {
+        "scanId": "GM-TBLOB",
+        "object_name": "Test Item",
+        "thumbUrl": "blob:http://localhost:8080/12345678-1234"
+    }, token=tok_a)
+    check("Reject temporary blob: URL on POST /api/scans", st_blob == 400, f"status={st_blob}")
+
+    # Block cross-user /uploads/<user_a_digest>/ reference from User B
+    st_xuser_img, res_xu = req_json("POST", "/api/scans", {
+        "scanId": "GM-TB101",
+        "object_name": "Cross User Image Attempt",
+        "thumbUrl": img_path
+    }, token=tok_b)
+    check("Block cross-user image_path attachment", st_xuser_img == 201 and not res_xu.get("image_path"), f"img={res_xu.get('image_path')}")
+    req_json("DELETE", "/api/scans?scan_id=GM-TB101", token=tok_b)
+
     st_post2, _ = req_json("POST", "/api/scans", {
         "scanId": "GM-T102",
         "record_type": "DEMO",
