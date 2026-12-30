@@ -306,7 +306,7 @@ video.mirrored, canvas.mirrored{
 .quality-banner.dark{border-color:#94a3b8;background:rgba(15,23,42,0.94)}
 .quality-banner.overexposed{border-color:#ef4444;background:rgba(40,15,15,0.94)}
 .quality-banner.pass{border-color:#22c55e;background:rgba(15,35,20,0.94)}
-.qb-icon{font-size:1.4rem;line-height:1}
+.qb-icon{font-size:1.1rem;line-height:1}
 .qb-content{flex:1;min-width:0}
 .qb-content strong{font-size:.82rem;display:block;margin-bottom:.1rem}
 .quality-banner.blurry .qb-content strong{color:#fbbf24}
@@ -636,7 +636,7 @@ video.mirrored, canvas.mirrored{
   font-size:.82rem;line-height:1.55;
   background:rgba(0,0,0,.04);
 }
-.disposal-icon{font-size:1.3rem;flex-shrink:0}
+.disposal-icon{font-size:1.05rem;flex-shrink:0}
 
 /* =========================================================
    HISTORY LOG
@@ -3032,12 +3032,13 @@ html.gm-skip-intro .gm-startup-splash{
   margin-top:1.15rem;
 }
 .gm-dash-kpi-card{
-  background:linear-gradient(155deg, rgba(6,28,14,0.78), rgba(2,15,7,0.84));
+  background:linear-gradient(155deg, rgba(6,28,14,0.66), rgba(2,15,7,0.76));
   border:1px solid rgba(74,222,128,0.38);
   border-radius:16px;
   padding:1rem .85rem;
   text-align:center;
   backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
   box-shadow:0 8px 24px rgba(0,0,0,0.42), 0 0 18px rgba(34,229,104,0.12);
   display:flex;
   flex-direction:column;
@@ -3045,9 +3046,10 @@ html.gm-skip-intro .gm-startup-splash{
   gap:.28rem;
 }
 .gm-dash-kpi-ico{
-  font-size:1.35rem;
+  font-size:1.05rem;
+  line-height:1;
   color:#4ade80;
-  filter:drop-shadow(0 0 10px rgba(74,222,128,0.55));
+  filter:drop-shadow(0 0 8px rgba(74,222,128,0.5));
 }
 .gm-dash-kpi-num{
   font-family:var(--font-head);
@@ -3400,10 +3402,10 @@ body[data-theme="light"] {
 }
 body::before {
   background:
-    radial-gradient(ellipse 80% 60% at 18% 8%, rgba(34, 229, 104, 0.11) 0%, transparent 58%),
-    radial-gradient(ellipse 65% 55% at 88% 85%, rgba(45, 212, 191, 0.08) 0%, transparent 60%),
-    linear-gradient(180deg, rgba(4, 12, 7, 0.86) 0%, rgba(3, 9, 5, 0.95) 100%),
-    url('assets/ui/eco_forest_mist.jpg') center/cover no-repeat fixed;
+    radial-gradient(ellipse 64% 52% at 22% 14%, rgba(3, 14, 7, 0.72) 0%, transparent 62%),
+    linear-gradient(92deg, rgba(3, 12, 6, 0.84) 0%, rgba(4, 15, 8, 0.54) 44%, rgba(4, 15, 8, 0.14) 78%, rgba(3, 12, 6, 0.24) 100%),
+    linear-gradient(180deg, rgba(3, 11, 6, 0.30) 0%, rgba(3, 11, 6, 0.52) 56%, rgba(2, 9, 5, 0.84) 100%),
+    url('assets/ui/dashboard_rainforest_bg.webp') right top / cover no-repeat fixed;
   opacity: 1;
 }
 body[data-theme="light"]::before {
@@ -3535,12 +3537,12 @@ body[data-theme="light"] .gm-nav-item.active {
   background: linear-gradient(90deg, #16a34a 0%, #22c55e 100%);
 }
 .gm-nav-ico {
-  width: 20px;
-  height: 20px;
+  width: 17px;
+  height: 17px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 1rem;
+  font-size: .84rem;
   flex-shrink: 0;
 }
 
@@ -3596,6 +3598,7 @@ body[data-theme="light"] .gm-sb-earth-card {
   align-items: center;
   gap: .35rem;
 }
+.gm-theme-lbl > span:first-child { font-size: .82rem; }
 
 /* Reusable Eco Toggle Switch */
 .gm-switch {
@@ -3671,7 +3674,7 @@ body[data-theme="light"] .gm-sb-earth-card {
   border: 1px solid var(--border);
   background: var(--gm-glass);
   color: var(--ink);
-  font-size: 1.15rem;
+  font-size: .96rem;
   cursor: pointer;
 }
 .gm-global-search {
@@ -3703,7 +3706,7 @@ body[data-theme="light"] .gm-sb-earth-card {
   transform: translateY(-50%);
   color: var(--ink-soft);
   pointer-events: none;
-  font-size: .88rem;
+  font-size: .78rem;
 }
 .gm-search-dropdown {
   position: absolute;
@@ -3768,7 +3771,7 @@ body[data-theme="light"] .gm-search-dropdown {
   border: 1px solid var(--border);
   background: var(--gm-glass);
   color: var(--ink);
-  font-size: 1rem;
+  font-size: .84rem;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -3830,7 +3833,7 @@ body[data-theme="light"] .gm-dropdown-menu {
   align-items: center;
   justify-content: center;
   font-weight: 700;
-  font-size: .82rem;
+  font-size: .72rem;
   overflow: hidden;
   background: var(--bio-light);
   color: var(--gm-neon);
@@ -3912,6 +3915,33 @@ body[data-theme="light"] .gm-dropdown-menu {
 body[data-theme="light"] .gm-hero-banner::before {
   background: linear-gradient(95deg, rgba(8, 36, 18, 0.88) 0%, rgba(10, 44, 22, 0.68) 55%, rgba(8, 32, 16, 0.36) 100%);
 }
+/* Dashboard main canvas: blend seamlessly with full-bleed rainforest & upper-right glowing Earth */
+#page-dashboard > .gm-hero-banner {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  border-radius: 0;
+  padding: .35rem .15rem .95rem;
+  min-height: auto;
+  overflow: visible;
+}
+#page-dashboard > .gm-hero-banner::before {
+  display: none;
+}
+#page-dashboard .glass-card {
+  background: linear-gradient(155deg, rgba(8, 30, 16, 0.72), rgba(4, 15, 8, 0.80));
+}
+body[data-theme="light"] #page-dashboard > .gm-hero-banner {
+  background: linear-gradient(95deg, rgba(4, 16, 8, 0.88) 0%, rgba(6, 24, 13, 0.62) 52%, rgba(4, 15, 8, 0.18) 100%),
+    url('assets/ui/dashboard_rainforest_bg.webp') right top / cover no-repeat;
+  border: 1px solid var(--gm-border-neon);
+  border-radius: 20px;
+  padding: 1.45rem 1.65rem;
+  box-shadow: 0 16px 46px rgba(0, 0, 0, 0.22), 0 0 24px rgba(22, 138, 62, 0.14);
+}
+body[data-theme="light"] #page-dashboard .glass-card {
+  background: var(--gm-glass-card);
+}
 .gm-hero-inner {
   position: relative;
   z-index: 2;
@@ -3934,8 +3964,8 @@ body[data-theme="light"] .gm-hero-banner::before {
   backdrop-filter: blur(10px);
 }
 .gm-hero-kpi-ico {
-  width: 34px;
-  height: 34px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -3943,7 +3973,7 @@ body[data-theme="light"] .gm-hero-banner::before {
   background: rgba(34, 229, 104, 0.16);
   border: 1px solid rgba(34, 229, 104, 0.42);
   color: #4ade80;
-  font-size: 1rem;
+  font-size: .84rem;
   flex-shrink: 0;
 }
 .gm-hero-kpi-val {
@@ -4080,8 +4110,8 @@ body[data-theme="light"] .gm-activity-row { background: rgba(22, 138, 62, 0.04);
   transform: translateX(2px);
 }
 .gm-act-thumb {
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   border-radius: 10px;
   object-fit: cover;
   border: 1px solid var(--border);
@@ -4090,6 +4120,7 @@ body[data-theme="light"] .gm-activity-row { background: rgba(22, 138, 62, 0.04);
   display: flex;
   align-items: center;
   justify-content: center;
+  font-size: .92rem;
   overflow: hidden;
 }
 .gm-pill-tag {
@@ -4235,7 +4266,7 @@ body[data-theme="light"] .gm-protip-tile { background: rgba(255, 255, 255, 0.92)
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 2.3rem;
+  font-size: 1.85rem;
   background: radial-gradient(circle at 50% 40%, rgba(34, 229, 104, 0.24), rgba(6, 24, 12, 0.95));
   border-bottom: 1px solid rgba(34, 229, 104, 0.16);
 }
@@ -4418,6 +4449,9 @@ body[data-theme="light"] .gm-select { background: #ffffff; }
   .gm-pro-tips-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 900px) {
+  body::before {
+    background-position: 80% top;
+  }
   .gm-sidebar {
     position: fixed;
     left: 0;
@@ -4431,6 +4465,11 @@ body[data-theme="light"] .gm-select { background: #ffffff; }
   .gm-grid-analytics-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 640px) {
+  body::before {
+    background:
+      linear-gradient(180deg, rgba(3, 12, 6, 0.72) 0%, rgba(3, 12, 6, 0.50) 38%, rgba(2, 9, 5, 0.88) 100%),
+      url('assets/ui/dashboard_rainforest_bg.webp') 78% top / cover no-repeat fixed;
+  }
   .gm-workspace { padding: .75rem .7rem 2rem; overflow-x: hidden; }
   .glass-card { padding: .95rem .88rem; }
   .gm-dash-scan-row { grid-template-columns: minmax(0, 1fr); }
@@ -4442,6 +4481,7 @@ body[data-theme="light"] .gm-select { background: #ffffff; }
   .gm-activity-row { flex-wrap: wrap; }
   .gm-or-circle { margin: 0 auto; }
   .gm-hero-banner { padding: 1.05rem; }
+  #page-dashboard > .gm-hero-banner { padding: .2rem 0 .85rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .gm-page.active, .gm-sidebar, .glass-card { animation: none !important; transition: none !important; }
@@ -5025,7 +5065,7 @@ body[data-theme="light"] .gm-select { background: #ffffff; }
          PAGE 1: DASHBOARD (PANEL 4 VISUAL REPLICATION)
     ====================================================== -->
     <section class="gm-page active" id="page-dashboard" aria-label="Dashboard">
-      <div class="gm-hero-banner" style="background-image:url('assets/ui/eco_city_globe.jpg');margin-bottom:1.1rem">
+      <div class="gm-hero-banner" style="margin-bottom:1.1rem">
         <div class="gm-hero-inner">
           <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;flex-wrap:wrap">
             <div>
@@ -5104,13 +5144,13 @@ body[data-theme="light"] .gm-select { background: #ffffff; }
             <button type="button" class="gm-link-btn" onclick="navigatePage('scan', 'up')">Full Scanner →</button>
           </div>
           <div class="gm-dash-drop" onclick="navigatePage('scan', 'up'); document.getElementById('fileIn').click();" ondragover="event.preventDefault(); this.style.borderColor='var(--gm-neon)'" ondragleave="this.style.borderColor=''" ondrop="handleDashQuickDrop(event)" style="padding:.95rem .75rem">
-            <div style="font-size:1.35rem;margin-bottom:.15rem">📸</div>
+            <div style="font-size:1.05rem;margin-bottom:.15rem">📸</div>
             <div style="font-size:.82rem;font-weight:700;color:var(--ink)">Click or drag image to classify</div>
             <div style="font-size:.69rem;color:var(--ink-soft);margin-top:.12rem">JPG · PNG · WEBP</div>
           </div>
         </div>
 
-        <div class="glass-card" style="background:linear-gradient(155deg, rgba(8,36,18,0.88), rgba(4,16,9,0.92)), url('assets/ui/eco_forest_mist.jpg') center/cover no-repeat">
+        <div class="glass-card">
           <div class="glass-card-head">
             <div class="glass-card-title">🌍 Diversion &amp; Mass Impact</div>
             <span style="font-size:.72rem;font-weight:700;color:var(--gm-neon)" title="Illustrative equivalence: ~21 kg CO₂e/yr per mature tree">🌳 <span id="dashTreesEq">0.00</span> Trees</span>
@@ -5146,7 +5186,7 @@ body[data-theme="light"] .gm-select { background: #ffffff; }
       <div class="gm-hero-banner" style="min-height:112px;padding:1.05rem 1.4rem;margin-bottom:1.1rem;background-image:url('assets/ui/eco_city_globe.jpg')">
         <div class="gm-hero-inner" style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap">
           <div style="display:flex;align-items:center;gap:.9rem">
-            <div style="width:46px;height:46px;border-radius:14px;background:rgba(34,229,104,0.18);border:1px solid var(--gm-border-neon);display:flex;align-items:center;justify-content:center;font-size:1.5rem">📷</div>
+            <div style="width:40px;height:40px;border-radius:12px;background:rgba(34,229,104,0.18);border:1px solid var(--gm-border-neon);display:flex;align-items:center;justify-content:center;font-size:1.18rem">📷</div>
             <div>
               <h2 style="font-family:var(--font-head);font-size:1.45rem;font-weight:800;color:#ffffff">Scan &amp; Classify</h2>
               <p style="font-size:.82rem;color:#cbe5d4">Upload or capture an object to discover its material composition &amp; environmental impact!</p>
@@ -5267,7 +5307,7 @@ body[data-theme="light"] .gm-select { background: #ffffff; }
           <div class="loader" id="loaderSnap"><div class="spin-ring"></div><p>Analysing captured photo…</p></div>
 
           <div id="scanIdleHint" style="text-align:center;padding:2.6rem 1.2rem;color:var(--ink-soft)">
-            <div style="font-size:2.6rem;margin-bottom:.6rem">🌿</div>
+            <div style="font-size:1.95rem;margin-bottom:.6rem">🌿</div>
             <h4 style="font-family:var(--font-head);color:var(--ink);margin-bottom:.35rem">Ready for Waste Intelligence</h4>
             <p style="font-size:.82rem;line-height:1.55">Upload an image or capture a live camera frame on the left. Real-world object identification, material breakdown, disposal advice, and external references will appear here.</p>
           </div>
@@ -5403,7 +5443,7 @@ body[data-theme="light"] .gm-select { background: #ffffff; }
         </div>
 
         <div id="analyticsEmpty" class="analytics-empty" style="display:none">
-          <div style="font-size:2.4rem;margin-bottom:.4rem">📈</div>
+          <div style="font-size:1.85rem;margin-bottom:.4rem">📈</div>
           <h4>No Telemetry Records Yet</h4>
           <p>Perform live camera or photo scans, or click &quot;Load Demo Data&quot; to visualize streams and model calibration!</p>
           <button class="btn btn-green btn-sm" onclick="loadSampleTelemetry()" style="margin-top:.8rem">✨ Populate Demo Dataset</button>
@@ -5483,7 +5523,7 @@ body[data-theme="light"] .gm-select { background: #ffffff; }
       <div class="gm-hero-banner" style="min-height:130px;padding:1.2rem 1.5rem;margin-bottom:1.1rem;background-image:url('assets/ui/eco_city_globe.jpg')">
         <div class="gm-hero-inner" style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap">
           <div style="display:flex;align-items:center;gap:.9rem">
-            <div style="width:48px;height:48px;border-radius:14px;background:rgba(34,229,104,0.18);border:1px solid var(--gm-border-neon);display:flex;align-items:center;justify-content:center;font-size:1.55rem">💡</div>
+            <div style="width:40px;height:40px;border-radius:12px;background:rgba(34,229,104,0.18);border:1px solid var(--gm-border-neon);display:flex;align-items:center;justify-content:center;font-size:1.2rem">💡</div>
             <div>
               <h2 style="font-family:var(--font-head);font-size:1.6rem;font-weight:800;color:#ffffff">Eco Tips</h2>
               <p style="font-size:.85rem;color:#d1fae5">Small changes. Big impact. Build sustainable daily habits 🌱</p>
@@ -5643,7 +5683,7 @@ body[data-theme="light"] .gm-select { background: #ffffff; }
       <div class="gm-hero-banner" style="min-height:105px;padding:1rem 1.4rem;margin-bottom:1rem;background-image:url('assets/ui/eco_city_globe.jpg')">
         <div class="gm-hero-inner" style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap">
           <div style="display:flex;align-items:center;gap:.85rem">
-            <div style="width:44px;height:44px;border-radius:13px;background:rgba(34,229,104,0.18);border:1px solid var(--gm-border-neon);display:flex;align-items:center;justify-content:center;font-size:1.45rem">⚙️</div>
+            <div style="width:38px;height:38px;border-radius:12px;background:rgba(34,229,104,0.18);border:1px solid var(--gm-border-neon);display:flex;align-items:center;justify-content:center;font-size:1.15rem">⚙️</div>
             <div>
               <h2 style="font-family:var(--font-head);font-size:1.5rem;font-weight:800;color:#ffffff">Settings &amp; Control Center</h2>
               <p style="font-size:.82rem;color:#cbe5d4">Manage profile, AI preferences, storage, and complete historical scan dataset.</p>
@@ -13139,7 +13179,7 @@ function renderDashboardWidgets(){
   if(tipEl){
     const t = GM_ECO_TIPS_DATA[_dashEcoTipIdx % GM_ECO_TIPS_DATA.length];
     tipEl.innerHTML = `
-      <div style="width:52px;height:52px;border-radius:14px;background:rgba(34,229,104,0.14);border:1px solid var(--gm-border-neon);display:flex;align-items:center;justify-content:center;font-size:1.75rem;flex-shrink:0">${t.icon}</div>
+      <div style="width:44px;height:44px;border-radius:12px;background:rgba(34,229,104,0.14);border:1px solid var(--gm-border-neon);display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0">${t.icon}</div>
       <div>
         <div style="font-family:var(--font-head);font-size:.9rem;font-weight:800;color:var(--ink);margin-bottom:.2rem">${escapeHtml(t.title)}</div>
         <div style="font-size:.76rem;color:var(--ink-soft);line-height:1.45">${escapeHtml(t.text)}</div>
@@ -13154,7 +13194,7 @@ function renderDashboardWidgets(){
         <button type="button" class="gm-link-btn" onclick="navigatePage('ecotips')">View All →</button>
       </div>
       <div style="display:flex;align-items:center;gap:.8rem">
-        <div style="width:46px;height:46px;border-radius:12px;background:rgba(34,229,104,0.14);border:1px solid var(--gm-border-neon);display:flex;align-items:center;justify-content:center;font-size:1.45rem;flex-shrink:0">${t2.icon}</div>
+        <div style="width:40px;height:40px;border-radius:11px;background:rgba(34,229,104,0.14);border:1px solid var(--gm-border-neon);display:flex;align-items:center;justify-content:center;font-size:1.15rem;flex-shrink:0">${t2.icon}</div>
         <div>
           <div style="font-family:var(--font-head);font-size:.86rem;font-weight:800;color:var(--ink);margin-bottom:.15rem">${escapeHtml(t2.title)}</div>
           <div style="font-size:.74rem;color:var(--ink-soft);line-height:1.4">${escapeHtml(t2.text)}</div>
