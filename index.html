@@ -20,8 +20,8 @@
 <!-- Chart.js for Interactive Telemetry & Stream Analytics -->
 <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
-<!-- GreenMind Cinematic Vector Favicon -->
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%2303150a'/%3E%3Cpath d='M48 22C43 15 36 12 28 12C17 12 10 21 10 32C10 43 18 52 29 52C39 52 47 45 48 35H32V28H54V32C54 47 43 58 29 58C14 58 4 47 4 32C4 17 14 6 28 6C38 6 46 10 51 17L48 22Z' fill='%234ade80'/%3E%3Cpath d='M33 14C37 6 46 4 50 4C50 11 45 18 37 19Z' fill='%23bef264'/%3E%3C/svg%3E"/>
+<!-- GreenMind Official Logo Favicon -->
+<link rel="icon" type="image/png" href="assets/ui/greenmind_logo.png"/>
 
 <!-- Three.js WebGL & GSAP Timeline Engine (Local Vendor) -->
 <script src="assets/vendor/three.min.js"></script>
@@ -2108,6 +2108,15 @@ html.gm-skip-intro .gm-startup-splash{
   text-decoration:none;
   cursor:pointer;
 }
+.gm-land-logo-img{
+  height:42px;
+  width:auto;
+  max-width:92px;
+  object-fit:contain;
+  display:block;
+  flex-shrink:0;
+  filter:drop-shadow(0 0 10px rgba(74,222,128,0.42));
+}
 .gm-land-brand-title{
   font-family:var(--font-head);
   font-size:1.35rem;
@@ -2746,8 +2755,14 @@ html.gm-skip-intro .gm-startup-splash{
   gap:1rem;
 }
 .auth-emblem-showcase{
-  width:clamp(138px, 18vw, 185px);
-  filter:drop-shadow(0 0 28px rgba(74,222,128,0.48));
+  width:clamp(195px, 22vw, 255px);
+}
+.gm-auth-logo-img{
+  width:100%;
+  height:auto;
+  display:block;
+  object-fit:contain;
+  filter:drop-shadow(0 0 22px rgba(74,222,128,0.42));
 }
 .auth-portal-tag{
   font-size:.72rem;
@@ -3448,8 +3463,9 @@ body[data-theme="light"] .gm-sidebar {
   margin-bottom: 1rem;
 }
 .gm-sb-logo-wrap {
-  width: 62px;
+  width: 104px;
   height: 56px;
+  padding: 4px 8px;
   border-radius: 16px;
   display: flex;
   align-items: center;
@@ -3458,6 +3474,13 @@ body[data-theme="light"] .gm-sidebar {
   border: 1px solid var(--gm-border-neon);
   box-shadow: 0 0 24px rgba(34, 229, 104, 0.28);
   margin-bottom: .55rem;
+}
+.gm-sb-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 0 8px rgba(74, 222, 128, 0.42));
 }
 .gm-sb-title {
   font-family: var(--font-head);
@@ -4437,70 +4460,6 @@ body[data-theme="light"] .gm-select { background: #ffffff; }
 </script>
 
 <!-- ======================================================
-     UNIFIED CINEMATIC SCULPTED GREENMIND EMBLEM SYMBOL
-====================================================== -->
-<svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
-  <defs>
-    <linearGradient id="gmRealGMetallic" x1="40" y1="22" x2="188" y2="192" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#ecfccb"/>
-      <stop offset="22%" stop-color="#86efac"/>
-      <stop offset="56%" stop-color="#22c55e"/>
-      <stop offset="86%" stop-color="#15803d"/>
-      <stop offset="100%" stop-color="#064e3b"/>
-    </linearGradient>
-    <linearGradient id="gmRealGBevel" x1="30" y1="28" x2="192" y2="184" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.88"/>
-      <stop offset="45%" stop-color="#6ee7b7" stop-opacity="0.45"/>
-      <stop offset="100%" stop-color="#052e16" stop-opacity="0.8"/>
-    </linearGradient>
-    <radialGradient id="gmRealEarthSphere" cx="35%" cy="32%" r="68%">
-      <stop offset="0%" stop-color="#67e8f9"/>
-      <stop offset="30%" stop-color="#0e7490"/>
-      <stop offset="68%" stop-color="#064e3b"/>
-      <stop offset="100%" stop-color="#021f17"/>
-    </radialGradient>
-    <linearGradient id="gmRealLeafGrad" x1="58" y1="4" x2="138" y2="48" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#d9f99d"/>
-      <stop offset="52%" stop-color="#4ade80"/>
-      <stop offset="100%" stop-color="#15803d"/>
-    </linearGradient>
-    <linearGradient id="gmRealOrbitGrad" x1="12" y1="115" x2="220" y2="108" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#a7f3d0" stop-opacity="0.25"/>
-      <stop offset="50%" stop-color="#58f43b" stop-opacity="1"/>
-      <stop offset="100%" stop-color="#d1fae5" stop-opacity="0.4"/>
-    </linearGradient>
-    <filter id="gmRealNeonFilter" x="-25%" y="-25%" width="150%" height="150%">
-      <feGaussianBlur stdDeviation="3.2" result="blur"/>
-      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
-    <symbol id="gmCinematicEmblem" viewBox="0 0 240 210">
-      <!-- Outer Earth Atmospheric Aura -->
-      <circle cx="115" cy="111" r="46" fill="#22e568" fill-opacity="0.16" filter="url(#gmRealNeonFilter)"/>
-      <!-- Orbital Back Arc -->
-      <path d="M22 142 C45 92, 162 62, 210 82" fill="none" stroke="#4ade80" stroke-width="2" stroke-opacity="0.38" stroke-linecap="round"/>
-      <!-- Detailed Textured Earth Sphere -->
-      <circle cx="115" cy="111" r="35.5" fill="url(#gmRealEarthSphere)" stroke="#a7f3d0" stroke-opacity="0.82" stroke-width="1.6"/>
-      <path d="M96 92 C104 86 116 89 121 97 C118 103 125 109 121 117 C114 123 108 132 99 125 C92 118 91 102 96 92 Z" fill="#4ade80" fill-opacity="0.92"/>
-      <path d="M128 86 C137 91 144 103 140 116 C134 122 128 115 127 104 C126 96 125 89 128 86 Z" fill="#86efac" fill-opacity="0.88"/>
-      <path d="M91 114 Q112 108 136 118" fill="none" stroke="#ffffff" stroke-opacity="0.28" stroke-width="2.2" stroke-linecap="round"/>
-      <ellipse cx="104" cy="94" rx="14" ry="7" transform="rotate(-24 104 94)" fill="#ffffff" fill-opacity="0.26"/>
-      <!-- Dimensional Sculpted Metallic-Emerald G -->
-      <path d="M168 78C156 54 132 42 108 44C68 47 46 78 46 112C46 148 73 176 113 176C149 176 175 151 177 116H122V95H197C199 102 199 108 199 114C199 162 162 196 113 196C62 196 26 158 26 112C26 65 62 24 111 24C144 24 171 39 185 65L168 78Z" fill="url(#gmRealGMetallic)" stroke="url(#gmRealGBevel)" stroke-width="2" filter="url(#gmRealNeonFilter)"/>
-      <!-- Sculpted Botanical Dual Leaves With Midrib Veins -->
-      <path d="M104 42C82 36 63 21 56 3C79 6 98 18 104 42Z" fill="url(#gmRealLeafGrad)" stroke="#d9f99d" stroke-opacity="0.7" stroke-width="0.9"/>
-      <path d="M62 8C77 18 91 29 102 41" stroke="#052e16" stroke-width="1.8" stroke-linecap="round"/>
-      <path d="M108 42C109 22 123 9 144 4C140 24 126 38 108 42Z" fill="#4ade80" stroke="#bbf7d0" stroke-opacity="0.65" stroke-width="0.9"/>
-      <path d="M139 8C128 19 117 30 109 41" stroke="#052e16" stroke-width="1.6" stroke-linecap="round"/>
-      <!-- Dual Dimensional Orbital Plasma Rings & Photon Nodes -->
-      <ellipse cx="116" cy="112" rx="108" ry="33" transform="rotate(-18 116 112)" stroke="url(#gmRealOrbitGrad)" stroke-width="2.8" filter="url(#gmRealNeonFilter)"/>
-      <ellipse cx="116" cy="112" rx="102" ry="28" transform="rotate(14 116 112)" stroke="#a7f3d0" stroke-width="1.3" stroke-opacity="0.62" stroke-dasharray="170 65"/>
-      <circle cx="27" cy="144" r="4.2" fill="#ecfdf5" filter="url(#gmRealNeonFilter)"/>
-      <circle cx="206" cy="79" r="3.8" fill="#58f43b" filter="url(#gmRealNeonFilter)"/>
-    </symbol>
-  </defs>
-</svg>
-
-<!-- ======================================================
      ISOLATED CINEMATIC OPENING SEQUENCE (FROM ZIP)
 ====================================================== -->
 <div class="gm-startup-splash" id="gmStartupSplash" role="status" aria-live="polite" aria-label="GreenMind loading">
@@ -4631,9 +4590,7 @@ body[data-theme="light"] .gm-select { background: #ffffff; }
 <section class="gm-landing" id="landingPage" style="display:none" aria-label="GreenMind Home">
   <header class="gm-land-nav">
     <a class="gm-land-brand" href="#landingHero" onclick="scrollLandingSection('landingHero'); return false;">
-      <svg width="46" height="40" viewBox="0 0 240 210" fill="none" aria-hidden="true" style="filter:drop-shadow(0 0 10px rgba(74,222,128,0.45))">
-        <use href="#gmCinematicEmblem"/>
-      </svg>
+      <img src="assets/ui/greenmind_logo.png" alt="GreenMind logo" class="gm-land-logo-img"/>
       <div>
         <div class="gm-land-brand-title">Green<span>Mind</span></div>
         <div class="gm-land-brand-sub">Think Green. Live Clean.</div>
@@ -4835,9 +4792,7 @@ body[data-theme="light"] .gm-select { background: #ffffff; }
     <!-- Left Branding Showcase -->
     <div class="auth-hero">
       <div class="auth-emblem-showcase" aria-hidden="true">
-        <svg viewBox="0 0 240 210" fill="none" style="width:100%;height:auto;overflow:visible">
-          <use href="#gmCinematicEmblem"/>
-        </svg>
+        <img src="assets/ui/greenmind_logo.png" alt="GreenMind logo" class="gm-auth-logo-img"/>
       </div>
 
       <h1 class="auth-hero-title">Green<span>Mind</span></h1>
@@ -4965,9 +4920,7 @@ body[data-theme="light"] .gm-select { background: #ffffff; }
     <div>
       <div class="gm-sb-brand">
         <div class="gm-sb-logo-wrap" aria-hidden="true">
-          <svg width="52" height="46" viewBox="0 0 240 210" fill="none" style="filter:drop-shadow(0 0 8px rgba(74,222,128,0.5))">
-            <use href="#gmCinematicEmblem"/>
-          </svg>
+          <img src="assets/ui/greenmind_logo.png" alt="GreenMind logo" class="gm-sb-logo-img"/>
         </div>
         <div class="gm-sb-title">Green<span>Mind</span></div>
         <div class="gm-sb-tag">Think Green. Live Clean.</div>
