@@ -11857,6 +11857,7 @@ function runCinematicStartupAndOpenApp(onReadyCallback){
 
 function initAuthSession(){
   clearAuthInputs();
+  requestLocationOnWebsiteStart();
   let user = null;
   try {
     const raw = localStorage.getItem('greenmind_current_user');
@@ -12915,6 +12916,8 @@ function logoutUser(){
   __gmGeoInFlight = false;
   __gmPendingLocationPatch = null;
   window.__gmJustSignedIn = false;
+  window.__gmStartupGeoRequested = false;
+  window.__gmStartupDetectedLocation = null;
   hideStartupSplashImmediate();
   showAuthScreen();
   setAuthAlert('✓ You have been securely signed out.', 'ok');
@@ -13942,27 +13945,33 @@ function flushPendingLocationSave(){
   }
 }
 
+function requestLocationOnWebsiteStart(){
+  if(window.__gmStartupGeoRequested) return;
+  window.__gmStartupGeoRequested = true;
+  detectAndSaveUserLocation({ trigger: 'startup' });
+}
+
 async function detectAndSaveUserLocation(opts = {}){
   const trigger = opts.trigger || 'manual';
   const fillInputOnly = Boolean(opts.fillInputOnly);
-  if(!currentPortalUser) return null;
+  if(trigger !== 'startup' && !currentPortalUser) return null;
   if(__gmGeoInFlight) return null;
 
   if(!('geolocation' in navigator) || !navigator.geolocation){
     __gmGeoStatus = 'unavailable';
-    renderUserLocationUI(currentPortalUser);
+    if(currentPortalUser) renderUserLocationUI(currentPortalUser);
     setGeoStatusNotice('Browser geolocation is unavailable on this device. Set location manually.', 'warn');
     return null;
   }
 
-  // On automatic sign-in refresh, skip browser prompt if user explicitly denied permission earlier
+  // On automatic sign-in refresh (when user already saw/denied startup prompt), skip extra prompt if denied
   if(trigger === 'signin' && navigator.permissions && navigator.permissions.query){
     try {
       const perm = await navigator.permissions.query({ name: 'geolocation' });
       if(perm && perm.state === 'denied'){
         __gmGeoStatus = 'denied';
-        renderUserLocationUI(currentPortalUser);
-        if(!formatLocationDisplay(currentPortalUser)){
+        if(currentPortalUser) renderUserLocationUI(currentPortalUser);
+        if(currentPortalUser && !formatLocationDisplay(currentPortalUser)){
           setGeoStatusNotice('Location permission denied. You can enter your city manually below.', 'soft');
         }
         return null;
@@ -13972,7 +13981,7 @@ async function detectAndSaveUserLocation(opts = {}){
 
   __gmGeoInFlight = true;
   __gmGeoStatus = 'detecting';
-  renderUserLocationUI(currentPortalUser);
+  if(currentPortalUser) renderUserLocationUI(currentPortalUser);
   if(trigger === 'manual') setGeoStatusNotice('Requesting location permission…', 'soft');
 
   return new Promise((resolve) => {
@@ -13990,7 +13999,7 @@ async function detectAndSaveUserLocation(opts = {}){
             if(locIn) locIn.value = geo.location;
           }
 
-          await persistUserLocation({
+          const locPatch = {
             location: geo.location,
             location_lat: geo.latitude,
             location_lon: geo.longitude,
@@ -13998,39 +14007,48 @@ async function detectAndSaveUserLocation(opts = {}){
             location_state: geo.state,
             location_country: geo.country,
             location_source: 'geolocation'
-          });
-          setGeoStatusNotice(`✓ Location updated (${geo.location})`, 'ok');
+          };
+          window.__gmStartupDetectedLocation = locPatch;
+
+          if(currentPortalUser){
+            await persistUserLocation(locPatch);
+            setGeoStatusNotice(`✓ Location updated (${geo.location})`, 'ok');
+          }
           __gmGeoInFlight = false;
           resolve(geo);
         } catch(geoErr){
-          __gmGeoStatus = formatLocationDisplay(currentPortalUser) ? 'ok' : 'unavailable';
-          renderUserLocationUI(currentPortalUser);
-          setGeoStatusNotice(
-            formatLocationDisplay(currentPortalUser)
-              ? 'Could not look up city/state right now; keeping your saved location.'
-              : 'Location address lookup failed (network error). You can enter your city manually.',
-            'warn'
-          );
+          __gmGeoStatus = (currentPortalUser && formatLocationDisplay(currentPortalUser)) ? 'ok' : 'unavailable';
+          if(currentPortalUser){
+            renderUserLocationUI(currentPortalUser);
+            setGeoStatusNotice(
+              formatLocationDisplay(currentPortalUser)
+                ? 'Could not look up city/state right now; keeping your saved location.'
+                : 'Location address lookup failed (network error). You can enter your city manually.',
+              'warn'
+            );
+          }
           __gmGeoInFlight = false;
           resolve(null);
         }
       },
       (err) => {
         const code = err ? err.code : 0;
-        const hasExisting = Boolean(formatLocationDisplay(currentPortalUser));
+        const hasExisting = Boolean(currentPortalUser && formatLocationDisplay(currentPortalUser));
         __gmGeoStatus = code === 1 ? 'denied' : 'unavailable';
-        renderUserLocationUI(currentPortalUser);
-        if(code === 1){
-          setGeoStatusNotice(
-            hasExisting
-              ? 'Location permission denied — keeping your previously saved location.'
-              : 'Location permission denied — showing Location unavailable. Click "Set Manually" to enter your city.',
-            'soft'
-          );
-        } else if(code === 3){
-          setGeoStatusNotice('Location request timed out. Please retry or set manually.', 'warn');
-        } else {
-          setGeoStatusNotice('GPS/network location unavailable on this device. You can set it manually.', 'warn');
+        if(currentPortalUser){
+          renderUserLocationUI(currentPortalUser);
+          if(code === 1){
+            setGeoStatusNotice(
+              hasExisting
+                ? 'Location permission denied — keeping your previously saved location.'
+                : 'Location permission denied — showing Location unavailable. Click "Set Manually" to enter your city.',
+              'soft'
+            );
+          } else if(code === 3){
+            setGeoStatusNotice('Location request timed out. Please retry or set manually.', 'warn');
+          } else {
+            setGeoStatusNotice('GPS/network location unavailable on this device. You can set it manually.', 'warn');
+          }
         }
         __gmGeoInFlight = false;
         resolve(null);
@@ -14038,7 +14056,7 @@ async function detectAndSaveUserLocation(opts = {}){
       {
         enableHighAccuracy: trigger === 'manual',
         timeout: 10000,
-        maximumAge: trigger === 'manual' ? 0 : 300000
+        maximumAge: trigger === 'manual' ? 0 : 120000
       }
     );
   });
@@ -14096,15 +14114,12 @@ async function syncProfileAndLocationOnEntry(user){
     } catch(e){}
   }
 
-  // 2. Request geolocation once on first sign-in / returning sign-in (never continuous tracking)
-  const uNow = currentPortalUser || user;
-  const hasSavedLoc = Boolean(formatLocationDisplay(uNow));
-  const autoCheckedKey = 'gm_geo_checked_' + String(uNow.email || uNow.id || 'user').toLowerCase();
-  const alreadyCheckedThisTab = sessionStorage.getItem(autoCheckedKey) === '1';
-
-  if(justSignedIn || (!hasSavedLoc && !alreadyCheckedThisTab && uNow.location_source !== 'cleared')){
-    sessionStorage.setItem(autoCheckedKey, '1');
-    detectAndSaveUserLocation({ trigger: 'signin' });
+  // 2. Apply location detected on website open, or request on fresh sign-in
+  if(window.__gmStartupDetectedLocation){
+    await persistUserLocation(window.__gmStartupDetectedLocation);
+    setGeoStatusNotice(`✓ Location updated (${window.__gmStartupDetectedLocation.location})`, 'ok');
+  } else if(!__gmGeoInFlight && (justSignedIn || !window.__gmStartupGeoRequested)){
+    detectAndSaveUserLocation({ trigger: justSignedIn ? 'signin' : 'startup' });
   }
 }
 
