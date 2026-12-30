@@ -144,6 +144,11 @@ def get_google_cse_config():
     return key, cx
 
 
+def get_google_maps_api_key():
+    """Return optional server-side Google Maps Geocoding API key from .env/environment."""
+    return (os.environ.get("GOOGLE_MAPS_API_KEY") or "").strip()
+
+
 # ============================================================
 # SQLITE PERSISTENCE LAYER
 # ============================================================
@@ -1203,6 +1208,7 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
                 "gemini_api_configured": bool(get_gemini_api_key()),
                 "gemini_quota_cooldown_sec": get_gemini_cooldown_remaining(),
                 "google_cse_configured": bool(cse_key and cse_cx),
+                "google_maps_configured": bool(get_google_maps_api_key()),
                 "wikipedia_search_ready": True,
             },
         )
@@ -1503,7 +1509,7 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
         self.send_json(200, {"status": "ok", "user": self.build_user_profile_dict(updated_row, existing_prefs)})
 
     def handle_reverse_geocode(self, raw_query):
-        """Reverse geocode lat/lon via OpenStreetMap Nominatim with validation & caching."""
+        """Reverse geocode lat/lon using Google Maps Geocoding API (when configured) with Nominatim fallback."""
         user = self.get_authenticated_user()
         if not user:
             return self.send_json(401, {"status": "error", "message": "Authentication required."})
@@ -1517,7 +1523,9 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
         except (TypeError, ValueError):
             return self.send_json(400, {"status": "error", "message": "Valid numeric lat and lon parameters required."})
 
-        cache_key = f"nominatim_rev:{lat:.3f},{lon:.3f}"
+        gmaps_key = get_google_maps_api_key()
+        provider_tag = "gmaps_rev" if gmaps_key else "nominatim_rev_v2"
+        cache_key = f"{provider_tag}:{lat:.4f},{lon:.4f}"
         with db_lock:
             conn = get_db_conn()
             try:
@@ -1534,66 +1542,119 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
             except Exception:
                 pass
 
-        url = (
-            "https://nominatim.openstreetmap.org/reverse?"
-            + urllib.parse.urlencode({"format": "jsonv2", "lat": f"{lat:.6f}", "lon": f"{lon:.6f}", "addressdetails": "1", "accept-language": "en"})
-        )
-        req = urllib.request.Request(
-            url,
-            headers={
-                "User-Agent": "GreenMind-SmartWasteAI/3.2 (https://mayuresh-001.github.io)",
-                "Accept": "application/json",
-            },
-        )
-        try:
-            with urllib.request.urlopen(req, timeout=8) as resp:
-                raw_json = json.loads(resp.read().decode("utf-8"))
-        except urllib.error.HTTPError as e:
-            return self.send_json(502, {"status": "error", "message": f"Reverse geocoding service HTTP {e.code}."})
-        except Exception:
-            return self.send_json(504, {"status": "error", "message": "Reverse geocoding service unavailable or timed out."})
+        result = None
 
-        addr = raw_json.get("address") or {}
-        city = str(
-            addr.get("city")
-            or addr.get("town")
-            or addr.get("village")
-            or addr.get("municipality")
-            or addr.get("city_district")
-            or addr.get("suburb")
-            or addr.get("county")
-            or ""
-        ).strip()[:80]
-        state = str(addr.get("state") or addr.get("region") or addr.get("state_district") or "").strip()[:80]
-        country = str(addr.get("country") or "").strip()[:80]
+        # 1. Primary: Google Maps Geocoding API (if GOOGLE_MAPS_API_KEY is configured)
+        if gmaps_key:
+            gm_url = (
+                "https://maps.googleapis.com/maps/api/geocode/json?"
+                + urllib.parse.urlencode({"latlng": f"{lat:.6f},{lon:.6f}", "language": "en", "key": gmaps_key})
+            )
+            try:
+                gm_req = urllib.request.Request(gm_url, headers={"Accept": "application/json"})
+                with urllib.request.urlopen(gm_req, timeout=8) as resp:
+                    gm_json = json.loads(resp.read().decode("utf-8"))
+                if gm_json.get("status") == "OK" and gm_json.get("results"):
+                    comps = {}
+                    for res_item in gm_json["results"]:
+                        for comp in res_item.get("address_components") or []:
+                            for t in comp.get("types") or []:
+                                if t not in comps and comp.get("long_name"):
+                                    comps[t] = str(comp["long_name"]).strip()[:80]
+                    city = (
+                        comps.get("locality")
+                        or comps.get("administrative_area_level_3")
+                        or comps.get("administrative_area_level_2")
+                        or comps.get("sublocality_level_1")
+                        or ""
+                    )[:80]
+                    state = (comps.get("administrative_area_level_1") or "")[:80]
+                    country = (comps.get("country") or "")[:80]
+                    parts = []
+                    for p in (city, state, country):
+                        if p and p.lower() not in [x.lower() for x in parts]:
+                            parts.append(p)
+                    loc_str = ", ".join(parts)[:120]
+                    if not loc_str:
+                        loc_str = str(gm_json["results"][0].get("formatted_address") or "")[:120] or f"{lat:.4f}, {lon:.4f}"
+                    result = {
+                        "status": "ok",
+                        "provider": "Google Maps Geocoding",
+                        "latitude": round(lat, 6),
+                        "longitude": round(lon, 6),
+                        "city": city,
+                        "state": state,
+                        "country": country,
+                        "location": loc_str,
+                        "cached": False,
+                    }
+            except Exception:
+                result = None
 
-        parts = []
-        for p in (city, state, country):
-            if p and p.lower() not in [x.lower() for x in parts]:
-                parts.append(p)
-        location_str = ", ".join(parts)[:120]
-        if not location_str:
-            disp = str(raw_json.get("display_name") or "").strip()
-            location_str = ", ".join([s.strip() for s in disp.split(",")[:3] if s.strip()])[:120] or f"{lat:.3f}, {lon:.3f}"
+        # 2. Fallback: OpenStreetMap Nominatim (prefer city/municipality/subdistrict over village/suburb)
+        if result is None:
+            url = (
+                "https://nominatim.openstreetmap.org/reverse?"
+                + urllib.parse.urlencode({"format": "jsonv2", "lat": f"{lat:.6f}", "lon": f"{lon:.6f}", "addressdetails": "1", "accept-language": "en"})
+            )
+            req = urllib.request.Request(
+                url,
+                headers={
+                    "User-Agent": "GreenMind-SmartWasteAI/3.2 (https://mayuresh-001.github.io)",
+                    "Accept": "application/json",
+                },
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=8) as resp:
+                    raw_json = json.loads(resp.read().decode("utf-8"))
+            except urllib.error.HTTPError as e:
+                return self.send_json(502, {"status": "error", "message": f"Reverse geocoding service HTTP {e.code}."})
+            except Exception:
+                return self.send_json(504, {"status": "error", "message": "Reverse geocoding service unavailable or timed out."})
 
-        result = {
-            "status": "ok",
-            "provider": "OpenStreetMap Nominatim",
-            "latitude": round(lat, 6),
-            "longitude": round(lon, 6),
-            "city": city,
-            "state": state,
-            "country": country,
-            "location": location_str,
-            "cached": False,
-        }
+            addr = raw_json.get("address") or {}
+            admin_area = re.sub(r"\s+(Subdistrict|District|Taluka|Tehsil)$", "", str(addr.get("county") or addr.get("state_district") or "").strip(), flags=re.IGNORECASE).strip()
+            city = str(
+                addr.get("city")
+                or addr.get("town")
+                or addr.get("municipality")
+                or admin_area
+                or addr.get("city_district")
+                or addr.get("village")
+                or addr.get("suburb")
+                or ""
+            ).strip()[:80]
+            state = str(addr.get("state") or addr.get("region") or "").strip()[:80]
+            country = str(addr.get("country") or "").strip()[:80]
+
+            parts = []
+            for p in (city, state, country):
+                if p and p.lower() not in [x.lower() for x in parts]:
+                    parts.append(p)
+            location_str = ", ".join(parts)[:120]
+            if not location_str:
+                disp = str(raw_json.get("display_name") or "").strip()
+                location_str = ", ".join([s.strip() for s in disp.split(",")[:3] if s.strip()])[:120] or f"{lat:.4f}, {lon:.4f}"
+
+            result = {
+                "status": "ok",
+                "provider": "OpenStreetMap Nominatim (Fallback)",
+                "latitude": round(lat, 6),
+                "longitude": round(lon, 6),
+                "city": city,
+                "state": state,
+                "country": country,
+                "location": location_str,
+                "cached": False,
+            }
+
         now_iso = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
         with db_lock:
             conn = get_db_conn()
             try:
                 conn.execute(
-                    "INSERT OR REPLACE INTO api_cache (cache_key, kind, payload_json, retrieved_at) VALUES (?, 'nominatim', ?, ?)",
-                    (cache_key, json.dumps(result, ensure_ascii=False), now_iso),
+                    "INSERT OR REPLACE INTO api_cache (cache_key, kind, payload_json, retrieved_at) VALUES (?, ?, ?, ?)",
+                    (cache_key, provider_tag, json.dumps(result, ensure_ascii=False), now_iso),
                 )
                 conn.commit()
             finally:
