@@ -2360,30 +2360,27 @@ html.gm-skip-intro .gm-startup-splash{
 }
 .gm-land-feat-grid{
   display:grid;
-  grid-template-columns:repeat(5, minmax(0, 1fr));
-  gap:1.05rem;
+  grid-template-columns:repeat(3, minmax(0, 1fr));
+  gap:1.15rem;
+  max-width:1180px;
+  margin:0 auto;
 }
 .gm-land-feat-card{
   background:linear-gradient(160deg, rgba(6,28,15,0.8), rgba(2,14,7,0.88));
-  border:1px solid rgba(74,222,128,0.38);
+  border:1px solid rgba(74,222,128,0.34);
   border-radius:16px;
-  padding:1.4rem 1.05rem;
+  padding:1.45rem 1.2rem;
   text-align:center;
   backdrop-filter:blur(12px);
   box-shadow:0 12px 32px rgba(0,0,0,0.48), inset 0 1px 0 rgba(167,243,208,0.16);
-  cursor:pointer;
-  transition:all .22s ease;
+  cursor:default;
   display:flex;
   flex-direction:column;
   align-items:center;
   gap:.65rem;
   color:#ecfdf5;
   font-family:var(--font-body);
-}
-.gm-land-feat-card:hover{
-  transform:translateY(-3px);
-  border-color:#58f43b;
-  box-shadow:0 16px 38px rgba(0,0,0,0.6), 0 0 24px rgba(88,244,59,0.28);
+  user-select:text;
 }
 .gm-land-feat-ico{
   width:52px;height:52px;
@@ -2582,7 +2579,7 @@ html.gm-skip-intro .gm-startup-splash{
 }
 
 @media(max-width:820px){
-  .gm-land-feat-grid{grid-template-columns:repeat(3, minmax(0, 1fr));}
+  .gm-land-feat-grid{grid-template-columns:repeat(2, minmax(0, 1fr));}
   .gm-land-quick-row{grid-template-columns:repeat(2, minmax(0, 1fr));}
 }
 @media(max-width:768px){
@@ -4616,36 +4613,41 @@ body[data-theme="light"] .gm-select { background: #ffffff; }
   <!-- PANEL 5: EXPLORE FEATURES SECTION -->
   <section class="gm-land-features" id="landingFeaturesSection">
     <div class="gm-land-sec-head">
-      <h2>Explore GreenMind’s Features</h2>
+      <h2>Intelligence That Inspires Sustainability.</h2>
       <p>AI-powered tools for a sustainable future</p>
     </div>
 
     <div class="gm-land-feat-grid">
-      <button type="button" class="gm-land-feat-card" onclick="openLandingFeature('scan')">
+      <article class="gm-land-feat-card">
+        <div class="gm-land-feat-ico">🤖</div>
+        <h3>AI Object Recognition</h3>
+        <p>Identify everyday items, electronics, packaging, and organic scraps from photos.</p>
+      </article>
+      <article class="gm-land-feat-card">
+        <div class="gm-land-feat-ico">♻️</div>
+        <h3>Intelligent Material Classification</h3>
+        <p>Distinguish single and mixed materials with biodegradability and recyclability context.</p>
+      </article>
+      <article class="gm-land-feat-card">
         <div class="gm-land-feat-ico">📷</div>
-        <h3>Scan &amp; Classify</h3>
-        <p>Identify waste and check recyclability.</p>
-      </button>
-      <button type="button" class="gm-land-feat-card" onclick="openLandingFeature('analytics')">
+        <h3>Real-Time Camera Scanning</h3>
+        <p>Capture live frames via webcam or mobile camera with clarity and lighting checks.</p>
+      </article>
+      <article class="gm-land-feat-card">
         <div class="gm-land-feat-ico">📊</div>
-        <h3>Analytics</h3>
-        <p>Track your impact with real data.</p>
-      </button>
-      <button type="button" class="gm-land-feat-card" onclick="openLandingFeature('ecotips')">
-        <div class="gm-land-feat-ico">🌿</div>
-        <h3>Eco Tips</h3>
-        <p>Learn simple tips for a greener planet.</p>
-      </button>
-      <button type="button" class="gm-land-feat-card" onclick="openLandingFeature('impact')">
-        <div class="gm-land-feat-ico">🏆</div>
-        <h3>My Impact</h3>
-        <p>See your contribution to the environment.</p>
-      </button>
-      <button type="button" class="gm-land-feat-card" onclick="openLandingFeature('history')">
-        <div class="gm-land-feat-ico">🕒</div>
-        <h3>Scan History</h3>
-        <p>Access all your past records.</p>
-      </button>
+        <h3>Environmental Impact Analysis</h3>
+        <p>Evaluate approximate CO₂e reduction, estimated weights, and landfill diversion trends.</p>
+      </article>
+      <article class="gm-land-feat-card">
+        <div class="gm-land-feat-ico">🗂️</div>
+        <h3>Smart Disposal Recommendations</h3>
+        <p>Get clear sorting, rinsing, recycling, and safe e-waste disposal guidance.</p>
+      </article>
+      <article class="gm-land-feat-card">
+        <div class="gm-land-feat-ico">🔎</div>
+        <h3>AI-Powered Knowledge Discovery</h3>
+        <p>Enrich detected objects with grounded Wikipedia and Google material research.</p>
+      </article>
     </div>
   </section>
 
