@@ -54,7 +54,7 @@ PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8080
 DIRECTORY = Path(__file__).resolve().parent
 DB_PATH = DIRECTORY / "greenmind.db"
 UPLOADS_DIR = DIRECTORY / "uploads"
-MAX_BODY_BYTES = 12 * 1024 * 1024  # 12 MB total HTTP JSON payload cap
+MAX_BODY_BYTES = 16 * 1024 * 1024  # 16 MB HTTP JSON cap so 10 MB base64 payloads fit completely
 MAX_IMAGE_BYTES = 10 * 1024 * 1024  # 10 MB decoded image cap
 SESSION_TTL_SECONDS = 7 * 24 * 60 * 60  # 7 days
 
@@ -315,13 +315,25 @@ def safe_user_folder(user_key):
     return digest, folder
 
 
+def _composite_rgb_white(img):
+    """Flatten RGBA/LA/palette transparency onto clean white RGB before JPEG encoding or luma check."""
+    if img.mode in ("RGBA", "LA") or (img.mode == "P" and "transparency" in img.info):
+        rgba = img.convert("RGBA")
+        bg = Image.new("RGB", rgba.size, (255, 255, 255))
+        bg.paste(rgba, mask=rgba.split()[3])
+        return bg
+    if img.mode != "RGB":
+        return img.convert("RGB")
+    return img
+
+
 def save_scan_image(user_key, scan_id, data_url):
     """Validate, optionally downscale, and persist scan thumbnail securely on disk."""
     if not data_url or not isinstance(data_url, str) or ";base64," not in data_url:
         return None
     _, _, b64_part = data_url.partition(";base64,")
     try:
-        raw_bytes = base64.b64decode(b64_part, validate=True)
+        raw_bytes = base64.b64decode(re.sub(r"\s+", "", b64_part), validate=True)
     except Exception:
         return None
     if len(raw_bytes) > MAX_IMAGE_BYTES:
@@ -339,7 +351,9 @@ def save_scan_image(user_key, scan_id, data_url):
 
     if HAS_PIL:
         try:
-            img = Image.open(io.BytesIO(raw_bytes)).convert("RGB")
+            opened = Image.open(io.BytesIO(raw_bytes))
+            opened = ImageOps.exif_transpose(opened)
+            img = _composite_rgb_white(opened)
             img.thumbnail((1280, 1280))
             img.save(target_path, format="JPEG", quality=88, optimize=True)
             return f"/uploads/{digest}/{filename}"
@@ -772,10 +786,7 @@ def prepare_vision_image(raw_bytes):
     if not needs_reencode:
         return raw_bytes, detected_mime, meta
 
-    if img.mode not in ("RGB", "L"):
-        img = img.convert("RGB")
-    elif img.mode == "L":
-        img = img.convert("RGB")
+    img = _composite_rgb_white(img)
     if max(img.width, img.height) > 1600:
         resample = Image.Resampling.LANCZOS if hasattr(Image, "Resampling") else Image.LANCZOS
         img.thumbnail((1600, 1600), resample)
@@ -790,7 +801,8 @@ def check_server_image_quality(raw_bytes):
     if not HAS_PIL:
         return {"pass": True, "issue": None}
     try:
-        img = Image.open(io.BytesIO(raw_bytes)).convert("L")
+        opened = Image.open(io.BytesIO(raw_bytes))
+        img = _composite_rgb_white(opened).convert("L")
         if img.width < 64 or img.height < 64:
             return {"pass": False, "issue": "low_resolution", "message": "Image resolution is too small for reliable inspection."}
         img_small = img.resize((200, 150))
@@ -2236,21 +2248,29 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
             return
         raw_image = str(req.get("image") or "").strip()
         if not raw_image:
-            return self.send_json(400, {"status": "error", "message": "Missing image payload."})
+            return self.send_json(400, {"status": "error", "error_type": "empty_image", "message": "Missing image payload."})
 
         mime_type = "image/jpeg"
         if ";base64," in raw_image:
             header, _, b64_part = raw_image.partition(";base64,")
             raw_image = b64_part
-            if "image/png" in header:
+            header_low = header.lower()
+            if "image/png" in header_low:
                 mime_type = "image/png"
-            elif "image/webp" in header:
+            elif "image/webp" in header_low:
                 mime_type = "image/webp"
 
+        clean_b64 = re.sub(r"\s+", "", raw_image)
+        if not clean_b64:
+            return self.send_json(400, {"status": "error", "error_type": "empty_image", "message": "Uploaded image data is empty."})
+
         try:
-            img_bytes = base64.b64decode(raw_image, validate=True)
+            img_bytes = base64.b64decode(clean_b64, validate=True)
         except Exception:
-            return self.send_json(400, {"status": "error", "message": "Invalid base64 image data."})
+            return self.send_json(400, {"status": "error", "error_type": "invalid_base64", "message": "Invalid base64 image data."})
+
+        if not img_bytes:
+            return self.send_json(400, {"status": "error", "error_type": "empty_image", "message": "Uploaded file contains zero image bytes."})
 
         if len(img_bytes) > MAX_IMAGE_BYTES:
             return self.send_json(413, {"status": "error", "error_type": "payload_too_large", "message": "Image exceeds 10 MB limit."})
@@ -2259,7 +2279,12 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
             img_bytes, mime_type, img_meta = prepare_vision_image(img_bytes)
         except ValueError as ve:
             err_msg = str(ve)
-            etype = "unsupported_format" if "Unsupported" in err_msg else "corrupted_image"
+            if "Unsupported" in err_msg:
+                etype = "unsupported_format"
+            elif "too small" in err_msg:
+                etype = "low_resolution"
+            else:
+                etype = "corrupted_image"
             return self.send_json(400, {"status": "error", "error_type": etype, "message": err_msg})
 
         # 1. Server-side image quality check

@@ -347,8 +347,40 @@ def run_tests():
     st_blur, d_blur = req_json("POST", "/api/vision-classify", {"image": blur_b64})
     check("Vision endpoint rejects blurry image", st_blur == 200 and d_blur.get("status") == "quality_rejected", d_blur.get("message", ""))
 
-    st_bad_img, _ = req_json("POST", "/api/vision-classify", {"image": "data:image/jpeg;base64,not_an_image_12345"})
-    check("Vision endpoint rejects invalid image signature", st_bad_img == 400, f"status={st_bad_img}")
+    st_bad_img, d_bad_img = req_json("POST", "/api/vision-classify", {"image": "data:image/jpeg;base64,not_an_image_12345"})
+    check("Vision endpoint rejects invalid image signature", st_bad_img == 400 and d_bad_img.get("error_type") in ("invalid_base64", "unsupported_format"), f"status={st_bad_img}, type={d_bad_img.get('error_type')}")
+
+    # Transparent RGBA PNG must not falsely trigger 'dark' luma rejection, and truncated JPEG must return corrupted_image
+    rgba_img = Image.new("RGBA", (320, 240), (0, 0, 0, 0))
+    rd = ImageDraw.Draw(rgba_img)
+    rd.rectangle([70, 50, 250, 190], fill=(20, 140, 210, 255), outline=(10, 40, 80, 255), width=4)
+    pbuf = io.BytesIO()
+    rgba_img.save(pbuf, format="PNG")
+    png_b64 = "data:image/png;base64," + base64.b64encode(pbuf.getvalue()).decode("ascii")
+    st_png, d_png = req_json("POST", "/api/vision-classify", {"image": png_b64})
+    check(
+        "Transparent RGBA PNG passes decode & quality luma check cleanly",
+        st_png in (200, 429, 503) and (d_png.get("quality") or {}).get("issue") != "dark" and d_png.get("error_type") not in ("corrupted_image", "unsupported_format", "invalid_base64"),
+        f"status={st_png}, err_type={d_png.get('error_type')}",
+    )
+
+    wbuf = io.BytesIO()
+    rgba_img.convert("RGB").save(wbuf, format="WEBP", quality=90)
+    webp_b64 = "data:image/webp;base64," + base64.b64encode(wbuf.getvalue()).decode("ascii")
+    st_webp, d_webp = req_json("POST", "/api/vision-classify", {"image": webp_b64})
+    check(
+        "WebP payload accepted & decoded cleanly by /api/vision-classify",
+        st_webp in (200, 429, 503) and d_webp.get("error_type") not in ("corrupted_image", "unsupported_format", "invalid_base64"),
+        f"status={st_webp}, err_type={d_webp.get('error_type')}",
+    )
+
+    corrupt_jpg_b64 = "data:image/jpeg;base64," + base64.b64encode(b"\xff\xd8\xff\xe0\x00\x10JFIF_corrupted_truncated").decode("ascii")
+    st_corrupt, d_corrupt = req_json("POST", "/api/vision-classify", {"image": corrupt_jpg_b64})
+    check(
+        "Truncated JPEG stream returns explicit corrupted_image error",
+        st_corrupt == 400 and d_corrupt.get("error_type") == "corrupted_image",
+        f"status={st_corrupt}, type={d_corrupt.get('error_type')}",
+    )
 
     # 7. External Research (Wikipedia Live + clean error when object unknown)
     st_res, d_res = req_json("POST", "/api/research", {

@@ -5328,13 +5328,16 @@ body[data-theme="light"] .gm-select { background: #ffffff; }
               <div class="pi">☁️</div>
               <h3>Upload Image</h3>
               <p>Drag &amp; drop or click to upload</p>
-              <p style="margin-top:.35rem;font-size:.74rem;opacity:.85">Supports: JPG · PNG · WEBP — up to 10 MB</p>
+              <p style="margin-top:.35rem;font-size:.74rem;opacity:.85">Supports: JPG · PNG · WebP · HEIC — up to 10 MB</p>
             </div>
-            <div style="display:flex;align-items:center;justify-content:center;gap:.75rem;margin:.75rem 0">
+            <div style="display:flex;align-items:center;justify-content:center;gap:.65rem;flex-wrap:wrap;margin:.75rem 0">
               <button type="button" class="btn-eco-glow" onclick="switchTab('live'); setTimeout(() => { if(typeof liveStart==='function') liveStart(); }, 150);">📷 Open Camera</button>
               <button type="button" class="btn-eco-ghost" onclick="document.getElementById('fileIn').click()">🖼️ Choose from Gallery</button>
+              <button type="button" class="btn-eco-ghost" onclick="document.getElementById('fileCamIn').click()" title="Open device camera directly">📱 Take Photo</button>
             </div>
-            <input type="file" id="fileIn" accept="image/*" onchange="upHandle(event)"/>
+            <input type="file" id="fileIn" accept="image/*,.jpg,.jpeg,.png,.webp,.heic,.heif" onchange="upHandle(event)"/>
+            <input type="file" id="fileCamIn" accept="image/*,.jpg,.jpeg,.png,.webp,.heic,.heif" capture="environment" style="display:none" onchange="upHandle(event)"/>
+            <div id="upUploadStatus" role="status" aria-live="polite" style="display:none;margin:.6rem 0;padding:.65rem .85rem;border-radius:12px;font-size:.82rem;line-height:1.45;border:1px solid var(--border);background:rgba(0,0,0,0.28);color:var(--ink)"></div>
             <img id="upPreview" alt="Uploaded object preview"/>
 
             <div class="btn-row" id="upBtns" style="display:none">
@@ -6174,6 +6177,8 @@ function analyzeImageQuality(canvas) {
     window._qualityCheckCanvas.height = sampleH;
   }
   const sctx = window._qualityCheckCanvas.getContext('2d', { willReadFrequently: true });
+  sctx.fillStyle = '#ffffff';
+  sctx.fillRect(0, 0, sampleW, sampleH);
   sctx.drawImage(canvas, 0, 0, sampleW, sampleH);
   const imgData = sctx.getImageData(0, 0, sampleW, sampleH);
   const data = imgData.data;
@@ -6725,6 +6730,8 @@ function extractNaturalCanvas(src, maxDim = 800){
   cv.width = cw;
   cv.height = ch;
   const ctx = cv.getContext('2d', { willReadFrequently: true });
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, cw, ch);
   ctx.drawImage(src, 0, 0, cw, ch);
   return cv;
 }
@@ -7144,7 +7151,10 @@ function sourceToResizedDataUrl(src, maxDim = 1600, qualityJpg = 0.90){
     const scale = Math.min(1, maxDim / Math.max(sw, sh));
     tempCv.width = Math.max(1, Math.round(sw * scale));
     tempCv.height = Math.max(1, Math.round(sh * scale));
-    tempCv.getContext('2d').drawImage(src, 0, 0, tempCv.width, tempCv.height);
+    const ctx = tempCv.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, tempCv.width, tempCv.height);
+    ctx.drawImage(src, 0, 0, tempCv.width, tempCv.height);
     return tempCv.toDataURL('image/jpeg', qualityJpg);
   } catch(e){
     return '';
@@ -7266,12 +7276,14 @@ async function analyzeVisionWaste(src, quality = { pass: true }, opts = {}){
     );
   }
 
-  // Use original high-res raw upload data URL if JPEG/PNG/WebP and <= 4.5MB; otherwise encode preserved <=1600px JPEG
-  let payloadDataUrl = opts.rawDataUrl || '';
-  if(!payloadDataUrl || payloadDataUrl.length > 6_000_000){
+  // Use original high-res raw upload Data URL only if valid JPEG/PNG/WebP base64 and <= 5.5 MB; otherwise normalize <=1600px JPEG
+  let payloadDataUrl = (typeof opts.rawDataUrl === 'string') ? opts.rawDataUrl.trim() : '';
+  const isSupportedDataUri = /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=\s]+$/i.test(payloadDataUrl);
+  if(!isSupportedDataUri || payloadDataUrl.length > 5_800_000){
     payloadDataUrl = sourceToResizedDataUrl(src, 1600, 0.90);
   }
   if(!payloadDataUrl){
+    console.error('[GreenMind Vision] Failed to serialize valid image payload from source.', { hasRaw: Boolean(opts.rawDataUrl), srcW: src?.naturalWidth || src?.width });
     return createVisionUnavailableResult('corrupted_image', 'Could not read or encode image data. Please try a valid JPEG, PNG, or WebP file.', quality);
   }
 
@@ -8686,61 +8698,359 @@ function cameraStopAll(){
 }
 
 /* ============================================================
-   PANEL 3 — UPLOAD
+   PANEL 3 — UPLOAD (BINARY SIGNATURE VALIDATION, HEIC & SAFE OBJECTURL)
 ============================================================ */
-function upHandle(e){
-  const f = e.target.files[0];
-  if(f) renderUpload(f);
-}
-function renderUpload(f){
-  const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
-  if(!f || f.size === 0){
-    alert('Uploaded file is empty or unreadable. Please select a valid image.');
+let _uploadSeqToken = 0;
+let _activePreviewObjectUrl = null;
+let _heic2anyLoaderPromise = null;
+
+function setUploadStatus(msg = '', tone = 'info'){
+  const box = document.getElementById('upUploadStatus');
+  if(!box) return;
+  if(!msg){
+    box.style.display = 'none';
+    box.textContent = '';
     return;
   }
-  if(!allowedTypes.includes(f.type)){
-    alert('Unsupported file format. Please upload a JPEG, PNG, or WebP image.');
+  box.style.display = 'block';
+  if(tone === 'error'){
+    box.style.borderColor = 'rgba(248, 113, 113, 0.55)';
+    box.style.background = 'rgba(127, 29, 29, 0.35)';
+    box.style.color = '#fecaca';
+  } else if(tone === 'ok'){
+    box.style.borderColor = 'rgba(34, 229, 104, 0.45)';
+    box.style.background = 'rgba(6, 78, 59, 0.32)';
+    box.style.color = '#bbf7d0';
+  } else {
+    box.style.borderColor = 'var(--border)';
+    box.style.background = 'rgba(0, 0, 0, 0.34)';
+    box.style.color = '#dbeafe';
+  }
+  box.textContent = msg;
+}
+
+function revokePreviewObjectUrl(){
+  if(_activePreviewObjectUrl){
+    try { URL.revokeObjectURL(_activePreviewObjectUrl); } catch(e){}
+    _activePreviewObjectUrl = null;
+  }
+}
+
+async function inspectImageSignature(blob){
+  const buf = await blob.slice(0, 64).arrayBuffer();
+  const u8 = new Uint8Array(buf);
+  if(u8.length < 4) return { kind: 'empty', mime: '' };
+
+  // JPEG: FF D8 FF
+  if(u8[0] === 0xFF && u8[1] === 0xD8 && u8[2] === 0xFF){
+    return { kind: 'jpeg', mime: 'image/jpeg' };
+  }
+  // PNG: 89 50 4E 47 0D 0A 1A 0A
+  if(u8.length >= 8 && u8[0] === 0x89 && u8[1] === 0x50 && u8[2] === 0x4E && u8[3] === 0x47 && u8[4] === 0x0D && u8[5] === 0x0A && u8[6] === 0x1A && u8[7] === 0x0A){
+    return { kind: 'png', mime: 'image/png' };
+  }
+  // WebP: RIFF....WEBP
+  if(u8.length >= 12 && u8[0] === 0x52 && u8[1] === 0x49 && u8[2] === 0x46 && u8[3] === 0x46 && u8[8] === 0x57 && u8[9] === 0x45 && u8[10] === 0x42 && u8[11] === 0x50){
+    return { kind: 'webp', mime: 'image/webp' };
+  }
+  // GIF: GIF87a / GIF89a
+  if(u8.length >= 6 && u8[0] === 0x47 && u8[1] === 0x49 && u8[2] === 0x46 && u8[3] === 0x38 && (u8[4] === 0x37 || u8[4] === 0x39) && u8[5] === 0x61){
+    return { kind: 'gif', mime: 'image/gif' };
+  }
+  // BMP: BM
+  if(u8[0] === 0x42 && u8[1] === 0x4D){
+    return { kind: 'bmp', mime: 'image/bmp' };
+  }
+  // ISO BMFF (HEIC / HEIF / AVIF): bytes 4..8 == 'ftyp', brands at 8..12
+  if(u8.length >= 12 && u8[4] === 0x66 && u8[5] === 0x74 && u8[6] === 0x79 && u8[7] === 0x70){
+    const brand = String.fromCharCode(u8[8], u8[9], u8[10], u8[11]).toLowerCase();
+    const heicBrands = ['heic', 'heix', 'hevc', 'hevx', 'mif1', 'msf1', 'heis', 'hevm', 'hevs'];
+    if(heicBrands.includes(brand)) return { kind: 'heic', mime: 'image/heic', brand };
+    if(brand === 'avif' || brand === 'avis') return { kind: 'avif', mime: 'image/avif', brand };
+  }
+  // Detect text/SVG/HTML misnamed as image
+  const asciiHead = String.fromCharCode(...u8.slice(0, Math.min(32, u8.length))).trim().toLowerCase();
+  if(asciiHead.startsWith('<svg') || asciiHead.startsWith('<?xml') || asciiHead.startsWith('<!doc') || asciiHead.startsWith('<html')){
+    return { kind: 'svg_or_text', mime: 'text/xml' };
+  }
+  if(asciiHead.startsWith('%pdf')){
+    return { kind: 'pdf', mime: 'application/pdf' };
+  }
+  return { kind: 'unknown', mime: blob.type || '' };
+}
+
+function loadHeic2AnyLibrary(){
+  if(typeof window.heic2any === 'function') return Promise.resolve(window.heic2any);
+  if(_heic2anyLoaderPromise) return _heic2anyLoaderPromise;
+  _heic2anyLoaderPromise = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';
+    s.async = true;
+    const tid = setTimeout(() => { _heic2anyLoaderPromise = null; reject(new Error('HEIC converter library timed out.')); }, 15000);
+    s.onload = () => {
+      clearTimeout(tid);
+      if(typeof window.heic2any === 'function') resolve(window.heic2any);
+      else { _heic2anyLoaderPromise = null; reject(new Error('HEIC converter initialized incorrectly.')); }
+    };
+    s.onerror = () => {
+      clearTimeout(tid);
+      _heic2anyLoaderPromise = null;
+      reject(new Error('Unable to load HEIC converter library (offline or blocked).'));
+    };
+    document.head.appendChild(s);
+  });
+  return _heic2anyLoaderPromise;
+}
+
+async function convertBlobViaBitmapOrHeic2Any(blob, detectedKind){
+  // 1. Try native browser decode first (handles Safari/iOS HEIC, AVIF, GIF, BMP cleanly)
+  if(typeof createImageBitmap === 'function'){
+    try {
+      const bmp = await createImageBitmap(blob);
+      const cv = document.createElement('canvas');
+      cv.width = bmp.width;
+      cv.height = bmp.height;
+      const ctx = cv.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.drawImage(bmp, 0, 0);
+      if(typeof bmp.close === 'function') bmp.close();
+      const jpgBlob = await new Promise(res => cv.toBlob(res, 'image/jpeg', 0.92));
+      if(jpgBlob && jpgBlob.size > 0) return jpgBlob;
+    } catch(nativeErr){
+      console.info('[GreenMind Upload] Native ImageBitmap fallback:', detectedKind, nativeErr?.message || nativeErr);
+    }
+  }
+  if(detectedKind === 'heic'){
+    const converter = await loadHeic2AnyLibrary();
+    const out = await converter({ blob, toType: 'image/jpeg', quality: 0.92 });
+    const resBlob = Array.isArray(out) ? out[0] : out;
+    if(resBlob && resBlob.size > 0) return resBlob;
+    throw new Error('HEIC conversion produced an empty output.');
+  }
+  throw new Error(`Browser cannot decode ${detectedKind.toUpperCase()} pixels.`);
+}
+
+function decodeObjectUrlToImage(objUrl){
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const tid = setTimeout(() => reject(new Error('Timed out while decoding image pixels.')), 15000);
+    img.onload = () => {
+      clearTimeout(tid);
+      if(img.naturalWidth < 1 || img.naturalHeight < 1){
+        reject(new Error('Decoded image has zero pixel dimensions.'));
+      } else {
+        resolve(img);
+      }
+    };
+    img.onerror = () => {
+      clearTimeout(tid);
+      reject(new Error('Browser image decoder rejected the file bytes.'));
+    };
+    img.src = objUrl;
+  });
+}
+
+function blobToVerifiedDataUrl(blob){
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('FileReader failed while reading image bytes.'));
+    reader.onabort = () => reject(new Error('Image read was aborted.'));
+    reader.onload = ev => {
+      const res = ev?.target?.result;
+      if(typeof res === 'string' && /^data:image\/[^;]+;base64,[A-Za-z0-9+/=]+$/i.test(res)){
+        resolve(res);
+      } else {
+        reject(new Error('Encoded Data URL was malformed or truncated.'));
+      }
+    };
+    reader.readAsDataURL(blob);
+  });
+}
+
+function upHandle(e){
+  const inputEl = e?.target;
+  const f = inputEl?.files?.[0];
+  if(f) renderUpload(f);
+  if(inputEl) inputEl.value = '';
+}
+
+async function renderUpload(f){
+  const mySeq = ++_uploadSeqToken;
+  if(!f){
+    setUploadStatus('No file was received. Please select an image.', 'error');
+    return;
+  }
+
+  const fname = f.name || 'selected_image';
+  const declaredMime = String(f.type || '').toLowerCase();
+  const ext = (fname.includes('.') ? fname.split('.').pop() : '').toLowerCase();
+  console.info('[GreenMind Upload] Processing file:', { name: fname, size: f.size, declaredMime, ext });
+
+  if(f.size === 0){
+    setUploadStatus(`"${fname}" is empty (0 bytes). Please select a valid JPEG, PNG, or WebP photograph.`, 'error');
+    console.error('[GreenMind Upload] Rejected empty file:', fname);
     return;
   }
   if(f.size > 10 * 1024 * 1024){
-    alert('File exceeds the 10 MB upload limit. Please select a smaller image.');
+    const mb = (f.size / (1024 * 1024)).toFixed(2);
+    setUploadStatus(`"${fname}" is ${mb} MB, which exceeds the 10 MB upload limit. Please select a smaller image.`, 'error');
+    console.warn('[GreenMind Upload] Rejected oversized file:', { fname, mb });
     return;
   }
-  const r = new FileReader();
-  r.onerror = () => alert('Failed to read the selected image file.');
-  r.onload = ev=>{
-    const p = document.getElementById('upPreview');
-    p.onerror = () => {
-      alert('Corrupted or unreadable image data. Please choose another JPEG, PNG, or WebP image.');
-      upClear();
-    };
+
+  setUploadStatus('⏳ Reading & validating image…', 'info');
+
+  let sig;
+  try {
+    sig = await inspectImageSignature(f);
+  } catch(sigErr){
+    if(mySeq !== _uploadSeqToken) return;
+    console.error('[GreenMind Upload] Failed reading file header:', sigErr);
+    setUploadStatus(`Could not read "${fname}" from device storage. Please check permissions and retry.`, 'error');
+    return;
+  }
+  if(mySeq !== _uploadSeqToken) return;
+
+  const isHeicExt = (ext === 'heic' || ext === 'heif') || declaredMime.includes('heic') || declaredMime.includes('heif');
+  const isDeclaredSvgOrDoc = declaredMime.includes('svg') || declaredMime.includes('pdf') || declaredMime.startsWith('text/');
+
+  if(sig.kind === 'svg_or_text' || sig.kind === 'pdf' || isDeclaredSvgOrDoc){
+    setUploadStatus(`Unsupported file format (${sig.kind.toUpperCase()}). Please upload a raster JPEG, PNG, WebP, or HEIC photo.`, 'error');
+    console.warn('[GreenMind Upload] Unsupported non-raster format:', { fname, declaredMime, sig });
+    return;
+  }
+  if(sig.kind === 'unknown'){
+    const mimeHint = declaredMime || (ext ? `.${ext}` : 'unknown');
+    // Still allow only if declared raster image mime and no known bad header; otherwise reject cleanly
+    const maybeRasterMime = ['image/jpeg', 'image/jpg', 'image/pjpeg', 'image/png', 'image/x-png', 'image/webp'].includes(declaredMime);
+    if(!maybeRasterMime && !isHeicExt){
+      setUploadStatus(`Unsupported or unrecognized image format (${mimeHint}). Supported formats: JPEG, PNG, WebP, HEIC.`, 'error');
+      console.warn('[GreenMind Upload] Rejected unknown file signature:', { fname, declaredMime, ext });
+      return;
+    }
+  }
+
+  let workingBlob = f;
+  let workingMime = sig.mime || declaredMime || 'image/jpeg';
+
+  if(sig.kind === 'heic' || isHeicExt || sig.kind === 'avif' || sig.kind === 'gif' || sig.kind === 'bmp'){
+    setUploadStatus(sig.kind === 'heic' || isHeicExt ? '⏳ Converting HEIC/HEIF photo to JPEG…' : `⏳ Normalizing ${sig.kind.toUpperCase()} image…`, 'info');
+    try {
+      workingBlob = await convertBlobViaBitmapOrHeic2Any(f, (sig.kind === 'heic' || isHeicExt) ? 'heic' : sig.kind);
+      workingMime = 'image/jpeg';
+    } catch(convErr){
+      if(mySeq !== _uploadSeqToken) return;
+      console.error('[GreenMind Upload] Conversion failed:', { fname, sig, error: convErr });
+      const msg = (sig.kind === 'heic' || isHeicExt)
+        ? `Could not convert HEIC/HEIF image "${fname}" (${convErr?.message || 'converter unavailable'}). Try saving as JPEG/PNG in your gallery or retry online.`
+        : `Could not decode ${sig.kind.toUpperCase()} image "${fname}". Please upload a JPEG, PNG, or WebP photo.`;
+      setUploadStatus(msg, 'error');
+      return;
+    }
+  }
+  if(mySeq !== _uploadSeqToken) return;
+
+  let objUrl = '';
+  let decodedImg = null;
+  try {
+    objUrl = URL.createObjectURL(workingBlob);
+    decodedImg = await decodeObjectUrlToImage(objUrl);
+  } catch(decErr){
+    if(objUrl) { try { URL.revokeObjectURL(objUrl); } catch(e){} }
+    if(mySeq !== _uploadSeqToken) return;
+    console.error('[GreenMind Upload] Image pixel decode failure:', { fname, declaredMime, detected: sig, size: workingBlob.size, error: decErr });
+    setUploadStatus(`Cannot decode pixels from "${fname}" (${decErr?.message || 'damaged image stream'}). Try re-saving the photo as JPEG or PNG.`, 'error');
+    return;
+  }
+  if(mySeq !== _uploadSeqToken){
+    try { URL.revokeObjectURL(objUrl); } catch(e){}
+    return;
+  }
+
+  if(decodedImg.naturalWidth < 32 || decodedImg.naturalHeight < 32){
+    try { URL.revokeObjectURL(objUrl); } catch(e){}
+    setUploadStatus(`Image resolution (${decodedImg.naturalWidth}×${decodedImg.naturalHeight}) is too small (< 32×32 px). Please upload a clearer photo.`, 'error');
+    return;
+  }
+
+  // Build reliable Base64 Data URL for Vision API transmission cleanly (never truncated)
+  let verifiedDataUrl = '';
+  try {
+    if(['image/jpeg', 'image/png', 'image/webp'].includes(workingMime) && workingBlob.size <= 4 * 1024 * 1024){
+      verifiedDataUrl = await blobToVerifiedDataUrl(workingBlob);
+    } else {
+      verifiedDataUrl = sourceToResizedDataUrl(decodedImg, 1600, 0.90);
+    }
+  } catch(b64Err){
+    console.warn('[GreenMind Upload] Direct Data URL conversion fallback to canvas:', b64Err);
+    verifiedDataUrl = sourceToResizedDataUrl(decodedImg, 1600, 0.90);
+  }
+  if(mySeq !== _uploadSeqToken){
+    try { URL.revokeObjectURL(objUrl); } catch(e){}
+    return;
+  }
+
+  if(!verifiedDataUrl || !verifiedDataUrl.startsWith('data:image/')){
+    try { URL.revokeObjectURL(objUrl); } catch(e){}
+    console.error('[GreenMind Upload] Final verifiedDataUrl invalid for:', fname);
+    setUploadStatus(`Failed preparing "${fname}" for classification. Please choose another JPEG, PNG, or WebP image.`, 'error');
+    return;
+  }
+
+  revokePreviewObjectUrl();
+  _activePreviewObjectUrl = objUrl;
+  _lastUploadedImageRef = verifiedDataUrl;
+
+  const p = document.getElementById('upPreview');
+  if(p){
     p.onload = null;
-    p.src = ev.target.result;
-    _lastUploadedImageRef = ev.target.result;
-    p.style.display='block';
-    document.getElementById('dropZone').style.display='none';
-    document.getElementById('upBtns').style.display='flex';
-    document.getElementById('resUp').classList.remove('on');
-    const rwUp = document.getElementById('researchWrapUp');
-    if(rwUp) rwUp.innerHTML = '';
-  };
-  r.readAsDataURL(f);
+    p.onerror = () => {
+      // Only fire error if this preview URL is still the active one
+      if(p.src === _activePreviewObjectUrl){
+        console.error('[GreenMind Upload] Preview element failed rendering active ObjectURL:', { fname, workingMime });
+        setUploadStatus(`Unable to render preview for "${fname}". Please try another image.`, 'error');
+        upClear(true);
+      }
+    };
+    p.src = objUrl;
+    p.style.display = 'block';
+  }
+  document.getElementById('dropZone').style.display = 'none';
+  document.getElementById('upBtns').style.display = 'flex';
+  document.getElementById('resUp').classList.remove('on');
+  const rwUp = document.getElementById('researchWrapUp');
+  if(rwUp) rwUp.innerHTML = '';
+  const upBanner = document.getElementById('upQualityBanner');
+  if(upBanner) upBanner.style.display = 'none';
+  setUploadStatus('', 'info');
+
+  console.info('[GreenMind Upload] Ready:', { name: fname, mime: workingMime, width: decodedImg.naturalWidth, height: decodedImg.naturalHeight, payloadChars: verifiedDataUrl.length });
 }
 let _upIsClassifying = false;
 async function upClassify(){
   if(_upIsClassifying) return;
   const p = document.getElementById('upPreview');
-  if(!p.src || p.src===location.href){ alert('Please upload an image.'); return; }
+  const hasSrc = Boolean(p && p.getAttribute('src') && p.src !== location.href);
+  if(!hasSrc && !_lastUploadedImageRef){
+    setUploadStatus('Please choose or drop a JPEG, PNG, WebP, or HEIC image first.', 'error');
+    return;
+  }
   _upIsClassifying = true;
   const upBtn = document.getElementById('btnUpClassify');
   if(upBtn){ upBtn.disabled = true; upBtn.textContent = '⏳ Classifying…'; }
 
-  // Ensure image element dimensions are decoded
-  if(!p.complete || p.naturalWidth === 0){
-    await new Promise(res => { p.onload = res; p.onerror = res; setTimeout(res, 1500); });
+  // Ensure preview element pixels are decoded without clobbering existing error listeners
+  if(p && (!p.complete || p.naturalWidth === 0)){
+    await new Promise(res => {
+      const done = () => res();
+      p.addEventListener('load', done, { once: true });
+      p.addEventListener('error', done, { once: true });
+      setTimeout(done, 1500);
+    });
   }
-  if(p.naturalWidth < 32 || p.naturalHeight < 32){
-    alert('Image is corrupted or resolution is too low (< 32x32). Please upload a valid photograph.');
+  if(!p || p.naturalWidth < 32 || p.naturalHeight < 32){
+    setUploadStatus('Image is unreadable or resolution is too low (< 32×32 px). Please upload a clearer photograph.', 'error');
     _upIsClassifying = false;
     if(upBtn){ upBtn.disabled = false; upBtn.textContent = '🔍 Classify Object'; }
     return;
@@ -8786,26 +9096,49 @@ async function upClassify(){
     document.getElementById('loaderUp').classList.remove('on');
   }
 }
-function upClear(){
+function upClear(preserveStatus = false){
+  _uploadSeqToken++;
   _lastUploadedImageRef = null;
+  revokePreviewObjectUrl();
   const upBanner = document.getElementById('upQualityBanner');
   if(upBanner) upBanner.style.display = 'none';
-  document.getElementById('upPreview').style.display='none';
-  document.getElementById('upPreview').src='';
+  if(!preserveStatus) setUploadStatus('', 'info');
+  const p = document.getElementById('upPreview');
+  if(p){
+    p.onload = null;
+    p.onerror = null;
+    p.style.display = 'none';
+    p.removeAttribute('src');
+  }
   document.getElementById('dropZone').style.display='';
   document.getElementById('upBtns').style.display='none';
   document.getElementById('resUp').classList.remove('on');
   const rwUp = document.getElementById('researchWrapUp');
   if(rwUp) rwUp.innerHTML = '';
-  document.getElementById('fileIn').value='';
+  const fi = document.getElementById('fileIn'); if(fi) fi.value = '';
+  const fci = document.getElementById('fileCamIn'); if(fci) fci.value = '';
 }
 /* drag-drop */
+function extractDroppedImageFile(dataTransfer){
+  if(!dataTransfer) return null;
+  if(dataTransfer.files && dataTransfer.files.length > 0) return dataTransfer.files[0];
+  if(dataTransfer.items){
+    for(const item of dataTransfer.items){
+      if(item.kind === 'file'){
+        const f = item.getAsFile();
+        if(f) return f;
+      }
+    }
+  }
+  return null;
+}
 function dzOver(e){ e.preventDefault(); document.getElementById('dropZone').classList.add('dv'); }
 function dzLeave(){ document.getElementById('dropZone').classList.remove('dv'); }
 function dzDrop(e){
   e.preventDefault(); dzLeave();
-  const f = e.dataTransfer.files[0];
+  const f = extractDroppedImageFile(e.dataTransfer);
   if(f) renderUpload(f);
+  else setUploadStatus('No image file found in drop payload. Please drag a JPEG, PNG, WebP, or HEIC file.', 'error');
 }
 
 /* ============================================================
@@ -9126,12 +9459,16 @@ function resetPortalToStartingState(){
   const rwSnap = document.getElementById('researchWrapSnap'); if(rwSnap) rwSnap.innerHTML = '';
   const rwUp = document.getElementById('researchWrapUp'); if(rwUp) rwUp.innerHTML = '';
 
-  const upPrev = document.getElementById('upPreview');
-  if(upPrev){ upPrev.style.display = 'none'; upPrev.src = ''; }
-  const dropZ = document.getElementById('dropZone');
-  if(dropZ) dropZ.style.display = '';
-  const upBtns = document.getElementById('upBtns');
-  if(upBtns) upBtns.style.display = 'none';
+  if(typeof upClear === 'function'){
+    upClear();
+  } else {
+    const upPrev = document.getElementById('upPreview');
+    if(upPrev){ upPrev.onload = null; upPrev.onerror = null; upPrev.style.display = 'none'; upPrev.removeAttribute('src'); }
+    const dropZ = document.getElementById('dropZone');
+    if(dropZ) dropZ.style.display = '';
+    const upBtns = document.getElementById('upBtns');
+    if(upBtns) upBtns.style.display = 'none';
+  }
 
   _latestClassifiedScanId = null;
   const idleH = document.getElementById('scanIdleHint'); if(idleH) idleH.style.display = 'block';
@@ -13615,7 +13952,7 @@ function markNotificationsRead(){
 
 function handleDashQuickDrop(e){
   e.preventDefault();
-  const f = e.dataTransfer?.files?.[0];
+  const f = extractDroppedImageFile(e.dataTransfer);
   if(f){
     navigatePage('scan', 'up');
     renderUpload(f);

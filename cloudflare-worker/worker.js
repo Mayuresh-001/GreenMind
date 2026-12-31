@@ -139,16 +139,44 @@ export default {
     }
 
     let rawImage = String(body.image || "").trim();
-    if (!rawImage || rawImage.length > 7_000_000) {
-      return new Response(JSON.stringify({ status: "error", message: "Missing or oversized image payload." }), { status: 400, headers });
+    if (!rawImage) {
+      return new Response(JSON.stringify({ status: "error", error_type: "empty_image", message: "Missing image payload." }), { status: 400, headers });
+    }
+    if (rawImage.length > 9_500_000) {
+      return new Response(JSON.stringify({ status: "error", error_type: "payload_too_large", message: "Oversized image payload exceeds worker limit." }), { status: 413, headers });
     }
 
-    let mimeType = "image/jpeg";
+    let declaredMime = "";
     if (rawImage.includes(";base64,")) {
-      const [hdr, b64] = rawImage.split(";base64,");
-      rawImage = b64;
-      if (hdr.includes("image/png")) mimeType = "image/png";
-      else if (hdr.includes("image/webp")) mimeType = "image/webp";
+      const idx = rawImage.indexOf(";base64,");
+      const hdr = rawImage.slice(0, idx).toLowerCase();
+      rawImage = rawImage.slice(idx + 8);
+      if (hdr.includes("image/png")) declaredMime = "image/png";
+      else if (hdr.includes("image/webp")) declaredMime = "image/webp";
+      else if (hdr.includes("image/jpeg") || hdr.includes("image/jpg")) declaredMime = "image/jpeg";
+    }
+    rawImage = rawImage.replace(/\s+/g, "");
+    if (!rawImage) {
+      return new Response(JSON.stringify({ status: "error", error_type: "empty_image", message: "Uploaded image payload is empty." }), { status: 400, headers });
+    }
+
+    // Inspect decoded binary magic bytes cleanly rather than trusting Data URL header alone
+    let mimeType = declaredMime || "image/jpeg";
+    try {
+      const prefixBin = atob(rawImage.slice(0, 24));
+      if (prefixBin.charCodeAt(0) === 0xff && prefixBin.charCodeAt(1) === 0xd8 && prefixBin.charCodeAt(2) === 0xff) {
+        mimeType = "image/jpeg";
+      } else if (prefixBin.slice(0, 4) === "\x89PNG") {
+        mimeType = "image/png";
+      } else if (prefixBin.slice(0, 4) === "RIFF" && prefixBin.slice(8, 12) === "WEBP") {
+        mimeType = "image/webp";
+      } else if (prefixBin.slice(0, 4) === "GIF8") {
+        return new Response(JSON.stringify({ status: "error", error_type: "unsupported_format", message: "Unsupported format GIF. Please upload JPEG, PNG, or WebP." }), { status: 400, headers });
+      } else {
+        return new Response(JSON.stringify({ status: "error", error_type: "corrupted_image", message: "Corrupted or unsupported image signature. Please upload a valid JPEG, PNG, or WebP image." }), { status: 400, headers });
+      }
+    } catch {
+      return new Response(JSON.stringify({ status: "error", error_type: "invalid_base64", message: "Invalid base64 image data." }), { status: 400, headers });
     }
 
     const payload = {
