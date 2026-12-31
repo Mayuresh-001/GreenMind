@@ -4590,7 +4590,26 @@ body[data-theme="light"] .gm-select { background: #ffffff; }
 <body>
 <script>
 (function(){
-  document.body.classList.add('gm-splash-lock');
+  let hasStoredAuth = false;
+  try {
+    const rawUser = localStorage.getItem('greenmind_current_user');
+    if(rawUser){
+      const parsedUser = JSON.parse(rawUser);
+      if(parsedUser && (parsedUser.id || parsedUser.email) && (!parsedUser.tokenExpiry || Date.now() <= parsedUser.tokenExpiry)){
+        hasStoredAuth = true;
+      }
+    }
+    if(!hasStoredAuth && sessionStorage.getItem('gm_server_authenticated') === '1'){
+      hasStoredAuth = true;
+    }
+  } catch(e){}
+
+  if(hasStoredAuth){
+    window.__gmSkipSplashForSession = true;
+    document.documentElement.classList.add('gm-skip-intro');
+  } else {
+    document.body.classList.add('gm-splash-lock');
+  }
   window.__gmSplashStartTime = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
 })();
 </script>
@@ -6008,7 +6027,7 @@ body[data-theme="light"] .gm-select { background: #ffffff; }
     </section>
 
     <footer style="margin-top:1.75rem;text-align:center;font-size:.75rem;color:var(--ink-soft)">
-      <p>GreenMind Smart Waste AI — <strong>Think Green. Live Clean.</strong> · Built with Gemini Multimodal Vision, TensorFlow.js &amp; SQLite — <strong>v4.0.2</strong> (<a href="javascript:window.location.reload(true);" style="color:var(--gm-neon);text-decoration:underline;">Refresh Build</a>)</p>
+      <p>GreenMind Smart Waste AI — <strong>Think Green. Live Clean.</strong> · Built with Gemini Multimodal Vision, TensorFlow.js &amp; SQLite — <strong>v4.0.2</strong> (<a href="#" onclick="window.location.reload(); return false;" style="color:var(--gm-neon);text-decoration:underline;">Refresh Build</a>)</p>
     </footer>
   </div><!-- /gm-workspace -->
 </div><!-- /gm-app-shell -->
@@ -7921,10 +7940,12 @@ async function switchTab(name){
     navigatePage('analytics');
     return;
   }
+  activeScanTab = ['up', 'live', 'snap'].includes(name) ? name : 'up';
   document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
-  document.getElementById(`panel-${name}`)?.classList.add('active');
-  document.querySelector(`[data-tab="${name}"]`)?.classList.add('active');
+  document.getElementById(`panel-${activeScanTab}`)?.classList.add('active');
+  document.querySelector(`[data-tab="${activeScanTab}"]`)?.classList.add('active');
+  if(typeof saveActiveRouteState === 'function') saveActiveRouteState();
 
   // Pause live scanning loop if moving away from live panel
   if(name !== 'live'){
@@ -8808,8 +8829,53 @@ let activeReportRecord = null;
 let _lastDashboardScrollY = 0;
 let _reportZoomScale = 1;
 
+function sanitizeSessionUserForStorage(user){
+  if(!user || typeof user !== 'object') return null;
+  const clone = { ...user };
+  delete clone.serverToken;
+  delete clone.password;
+  delete clone.password_hash;
+  delete clone.salt;
+  return clone;
+}
+
 function getServerSessionToken(){
-  return sessionStorage.getItem('gm_server_token') || (currentPortalUser && currentPortalUser.serverToken) || '';
+  try {
+    return sessionStorage.getItem('gm_server_token') || '';
+  } catch(e){
+    return '';
+  }
+}
+
+function buildServerAuthHeaders(extra = {}){
+  const headers = { ...extra };
+  const tok = getServerSessionToken();
+  if(tok) headers['X-Session-Token'] = tok;
+  return headers;
+}
+
+function hasServerSession(){
+  const st = window.__gmBackendState || {};
+  if(!st.hasSqliteBackend) return false;
+  if(window.__gmCookieSessionActive) return true;
+  if(getServerSessionToken()) return true;
+  try {
+    if(sessionStorage.getItem('gm_server_authenticated') === '1') return true;
+  } catch(e){}
+  return false;
+}
+
+function markServerSessionActive(active, token = ''){
+  window.__gmCookieSessionActive = Boolean(active);
+  try {
+    if(active){
+      sessionStorage.setItem('gm_server_authenticated', '1');
+      if(token) sessionStorage.setItem('gm_server_token', String(token));
+    } else {
+      sessionStorage.removeItem('gm_server_authenticated');
+      sessionStorage.removeItem('gm_server_token');
+    }
+  } catch(e){}
 }
 
 function getPortalStorageKey(user){
@@ -8843,8 +8909,7 @@ function sanitizePersistentImageRef(url){
 }
 
 function syncScanToServer(rec){
-  const token = getServerSessionToken();
-  if(!token || !rec || !rec.scanId) return Promise.resolve();
+  if(!hasServerSession() || !rec || !rec.scanId) return Promise.resolve();
   const sid = rec.scanId;
   const prev = _scanSyncQueue[sid] || Promise.resolve();
   const next = prev.then(async () => {
@@ -8855,7 +8920,8 @@ function syncScanToServer(rec){
       delete payload._pendingHighRes;
       const resp = await fetch('/api/scans', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Session-Token': token },
+        credentials: 'same-origin',
+        headers: buildServerAuthHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify(payload)
       });
       if(resp.ok){
@@ -8892,10 +8958,13 @@ function syncScanToServer(rec){
 }
 
 async function fetchServerScans(){
-  const token = getServerSessionToken();
-  if(!token) return;
+  if(!hasServerSession()) return;
   try {
-    const resp = await fetch('/api/scans', { headers: { 'X-Session-Token': token } });
+    const resp = await fetch('/api/scans', {
+      credentials: 'same-origin',
+      headers: buildServerAuthHeaders(),
+      cache: 'no-store'
+    });
     if(!resp.ok) return;
     const data = await resp.json();
     if(data.status === 'ok' && Array.isArray(data.records) && data.records.length > 0){
@@ -8930,14 +8999,72 @@ async function fetchServerScans(){
 }
 
 async function deleteServerScans(query){
-  const token = getServerSessionToken();
-  if(!token) return;
+  if(!hasServerSession()) return;
   try {
-    await fetch(`/api/scans?${query}`, { method: 'DELETE', headers: { 'X-Session-Token': token } });
+    await fetch(`/api/scans?${query}`, {
+      method: 'DELETE',
+      credentials: 'same-origin',
+      headers: buildServerAuthHeaders()
+    });
   } catch(e){}
 }
 
-function loadUserPortalData(user){
+function saveDatasetFiltersState(){
+  try {
+    sessionStorage.setItem('gm_dataset_filters', JSON.stringify({
+      activeFilterMaterial,
+      activeFilterConfidence,
+      activeFilterScope,
+      activeHistorySearch,
+      activeFilterDateRange,
+      activeDatasetClass,
+      activeDatasetCat,
+      activeDatasetSort,
+      currentHistoryPage
+    }));
+  } catch(e){}
+}
+
+function restoreDatasetFiltersState(){
+  try {
+    const raw = sessionStorage.getItem('gm_dataset_filters');
+    if(!raw) return false;
+    const f = JSON.parse(raw);
+    if(!f || typeof f !== 'object') return false;
+    if(f.activeFilterMaterial) activeFilterMaterial = f.activeFilterMaterial;
+    if(typeof f.activeFilterConfidence === 'number') activeFilterConfidence = f.activeFilterConfidence;
+    if(f.activeFilterScope) activeFilterScope = f.activeFilterScope;
+    if(typeof f.activeHistorySearch === 'string') activeHistorySearch = f.activeHistorySearch;
+    if(f.activeFilterDateRange) activeFilterDateRange = f.activeFilterDateRange;
+    if(f.activeDatasetClass) activeDatasetClass = f.activeDatasetClass;
+    if(f.activeDatasetCat) activeDatasetCat = f.activeDatasetCat;
+    if(f.activeDatasetSort) activeDatasetSort = f.activeDatasetSort;
+    if(typeof f.currentHistoryPage === 'number' && f.currentHistoryPage >= 1) currentHistoryPage = f.currentHistoryPage;
+
+    const setVal = (id, v) => { const el = document.getElementById(id); if(el) el.value = v; };
+    setVal('historySearchInput', activeHistorySearch);
+    setVal('filterMaterial', activeFilterMaterial);
+    setVal('filterScope', activeFilterScope);
+    setVal('filterConfidence', activeFilterConfidence);
+    setVal('datasetDateFilter', activeFilterDateRange);
+    setVal('datasetClassFilter', activeDatasetClass);
+    setVal('datasetCatFilter', activeDatasetCat);
+    setVal('datasetSortSelect', activeDatasetSort);
+    if(typeof syncAnalyticsRangeButtons === 'function') syncAnalyticsRangeButtons();
+    const searchClr = document.getElementById('historySearchClearBtn');
+    if(searchClr) searchClr.style.display = activeHistorySearch ? '' : 'none';
+    const confVal = document.getElementById('filterConfVal');
+    if(confVal) confVal.textContent = `≥ ${activeFilterConfidence}%`;
+    document.querySelectorAll('#historyFilterPills .h-filter-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.scope === activeFilterScope);
+    });
+    return true;
+  } catch(e){
+    return false;
+  }
+}
+
+function loadUserPortalData(user, opts = {}){
   currentPortalUser = user;
   const key = getPortalStorageKey(user);
   try {
@@ -8960,7 +9087,9 @@ function loadUserPortalData(user){
   }));
 
   resetPortalToStartingState();
-  resetDataFilters(false);
+  if(!opts.preserveFilters || !restoreDatasetFiltersState()){
+    resetDataFilters(false);
+  }
   saveUserPortalData();
   refreshAllDatasetViews();
   fetchServerScans();
@@ -9483,6 +9612,7 @@ function applyDataFilters(){
 }
 
 function getFilteredHistory(){
+  saveDatasetFiltersState();
   const searchQ = (activeHistorySearch || '').toLowerCase();
   const nowMs = Date.now();
   const rangeDays = { '7d': 7, '1m': 30, '30d': 30, '3m': 90, '90d': 90, '6m': 180, '1y': 365 }[activeFilterDateRange] || 0;
@@ -9593,6 +9723,7 @@ function resetDataFilters(triggerRefresh = true){
   });
 
   if(triggerRefresh){
+    saveDatasetFiltersState();
     refreshAllDatasetViews();
   }
 }
@@ -9666,11 +9797,12 @@ function getCategoryDisplayName(cat){
 }
 
 async function fetchSingleScanReport(scanId){
-  const token = getServerSessionToken();
-  if(!token) return null;
+  if(!hasServerSession()) return null;
   try {
     const resp = await fetch(`/api/scans/${encodeURIComponent(scanId)}`, {
-      headers: { 'X-Session-Token': token }
+      credentials: 'same-origin',
+      headers: buildServerAuthHeaders(),
+      cache: 'no-store'
     });
     if(!resp.ok) return { errorStatus: resp.status };
     const data = await resp.json();
@@ -10187,12 +10319,12 @@ async function submitReclassifyReport(){
     corrected_at: new Date().toISOString()
   };
 
-  const token = getServerSessionToken();
-  if(token){
+  if(hasServerSession()){
     try {
       const resp = await fetch('/api/scans/reclassify', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Session-Token': token },
+        credentials: 'same-origin',
+        headers: buildServerAuthHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ scanId: activeReportRecord.scanId, ...correction })
       });
       if(resp.ok){
@@ -10257,11 +10389,11 @@ async function reanalyzeScanReport(){
       reanalyzed_at: new Date().toISOString()
     };
 
-    const token = getServerSessionToken();
-    if(token){
+    if(hasServerSession()){
       const saveResp = await fetch('/api/scans/reanalysis', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Session-Token': token },
+        credentials: 'same-origin',
+        headers: buildServerAuthHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ scanId: activeReportRecord.scanId, reanalysis_comparison: snapshot })
       });
       if(saveResp.ok){
@@ -11115,10 +11247,7 @@ async function waitForGreenMindAppInit(){
     }
     const host = (location.hostname || '').toLowerCase();
     if(host === 'localhost' || host === '127.0.0.1'){
-      const ac = new AbortController();
-      const tid = setTimeout(() => ac.abort(), 1200);
-      await fetch('/api/health', { signal: ac.signal }).catch(() => {});
-      clearTimeout(tid);
+      await probeBackendRuntime().catch(() => {});
     }
   } catch(e){}
   return true;
@@ -11981,35 +12110,91 @@ function runCinematicStartupAndOpenApp(onReadyCallback){
   });
 }
 
-function initAuthSession(){
+async function initAuthSession(){
   clearAuthInputs();
   requestLocationOnWebsiteStart();
-  let user = null;
+
+  let storedUser = null;
   try {
     const raw = localStorage.getItem('greenmind_current_user');
-    if(raw) user = JSON.parse(raw);
+    if(raw){
+      const parsed = JSON.parse(raw);
+      storedUser = sanitizeSessionUserForStorage(parsed);
+      // Clean up any legacy serverToken previously written into localStorage
+      if(parsed && parsed.serverToken){
+        localStorage.setItem('greenmind_current_user', JSON.stringify(storedUser));
+      }
+    }
   } catch(e){}
 
-  if(user && (user.id || user.email)){
-    if(user.tokenExpiry && Date.now() > user.tokenExpiry){
-      console.warn('[Session] Stored session token has expired.');
-      localStorage.removeItem('greenmind_current_user');
-      sessionStorage.clear();
-      currentPortalUser = null;
-      runCinematicStartupAndOpenApp(() => {
-        showLandingPage();
-        setTimeout(() => setAuthAlert('Your session has expired. Please sign in again.'), 50);
-      });
-      return;
-    }
-    runCinematicStartupAndOpenApp(() => {
-      showMainApp(user);
-    });
-  } else {
+  if(storedUser && storedUser.tokenExpiry && Date.now() > storedUser.tokenExpiry){
+    console.warn('[Session] Stored session token has expired.');
+    localStorage.removeItem('greenmind_current_user');
+    markServerSessionActive(false);
+    currentPortalUser = null;
     runCinematicStartupAndOpenApp(() => {
       showLandingPage();
+      setTimeout(() => setAuthAlert('Your session has expired. Please sign in again.'), 50);
     });
+    return;
   }
+
+  const backendState = await probeBackendRuntime();
+  let restoredUser = null;
+
+  if(backendState && backendState.hasSqliteBackend){
+    try {
+      const sessResp = await fetch('/api/auth/session', {
+        credentials: 'same-origin',
+        headers: buildServerAuthHeaders(),
+        cache: 'no-store'
+      });
+      if(sessResp.ok){
+        const sessData = await sessResp.json();
+        if(sessData && sessData.authenticated && sessData.user){
+          markServerSessionActive(true);
+          window.__gmProfileSyncedAt = Date.now();
+          restoredUser = sanitizeSessionUserForStorage({
+            ...(storedUser || {}),
+            ...sessData.user,
+            role: (storedUser && storedUser.role) || (sessData.user.provider === 'google' ? 'Verified Google Account' : 'Authenticated User'),
+            tokenExpiry: sessData.expires_at || (storedUser && storedUser.tokenExpiry) || (Date.now() + (7 * 24 * 60 * 60 * 1000))
+          });
+          syncUserToStorageRegistry(restoredUser);
+        } else {
+          markServerSessionActive(false);
+          if(storedUser && sessionStorage.getItem('gm_local_only_session') === '1'){
+            restoredUser = storedUser;
+          } else if(storedUser){
+            localStorage.removeItem('greenmind_current_user');
+            storedUser = null;
+          }
+        }
+      }
+    } catch(e){
+      if(storedUser) restoredUser = storedUser;
+    }
+  } else if(storedUser && (storedUser.id || storedUser.email)){
+    restoredUser = storedUser;
+  }
+
+  if(restoredUser && (restoredUser.id || restoredUser.email)){
+    _introCompletedThisDocument = true;
+    document.documentElement.classList.add('gm-skip-intro');
+    hideStartupSplashImmediate();
+    if(typeof window.__startDeferredModels === 'function') window.__startDeferredModels();
+    showMainApp(restoredUser, { isRefreshRestore: true });
+    return;
+  }
+
+  // No authenticated session: ensure intro lock & play cinematic startup
+  if(window.__gmSkipSplashForSession){
+    window.__gmSkipSplashForSession = false;
+    document.documentElement.classList.remove('gm-skip-intro');
+  }
+  runCinematicStartupAndOpenApp(() => {
+    showLandingPage();
+  });
 }
 
 let _detachedAuthScreen = null;
@@ -12261,7 +12446,58 @@ function showAuthScreen(){
   }, 200);
 }
 
-function showMainApp(user){
+function parseSavedAppRoute(){
+  const validPages = ['dashboard','scan','analytics','ecotips','impact','settings'];
+  const validTabs = ['up','live','snap'];
+  try {
+    const h = (location.hash || '').replace(/^#\/?/, '').trim();
+    if(h){
+      const parts = h.split('/').filter(Boolean);
+      if(parts.length > 0 && validPages.includes(parts[0])){
+        return {
+          page: parts[0],
+          scanTab: (parts[0] === 'scan' && validTabs.includes(parts[1])) ? parts[1] : null,
+          scrollTargetId: null
+        };
+      }
+    }
+  } catch(e){}
+  try {
+    const raw = sessionStorage.getItem('gm_active_route_state');
+    if(raw){
+      const parsed = JSON.parse(raw);
+      if(parsed && validPages.includes(parsed.page)){
+        return {
+          page: parsed.page,
+          scanTab: validTabs.includes(parsed.scanTab) ? parsed.scanTab : null,
+          scrollTargetId: parsed.scrollTargetId || null
+        };
+      }
+    }
+  } catch(e){}
+  return null;
+}
+
+function saveActiveRouteState(overridePage = null, overrideScanTab = null, scrollTargetId = null){
+  const page = overridePage || activeAppPage || 'dashboard';
+  const scanTab = overrideScanTab || (page === 'scan' ? (activeScanTab || 'up') : null);
+  try {
+    sessionStorage.setItem('gm_active_route_state', JSON.stringify({
+      page,
+      scanTab,
+      scrollTargetId: scrollTargetId || null,
+      ts: Date.now()
+    }));
+  } catch(e){}
+  try {
+    const targetHash = '#/' + page + (page === 'scan' && scanTab ? '/' + scanTab : '');
+    if(location.hash !== targetHash){
+      window.history.replaceState(null, '', targetHash);
+    }
+  } catch(e){}
+}
+
+function showMainApp(user, opts = {}){
   hideStartupSplashImmediate();
   const landEl = document.getElementById('landingPage');
   const authEl = document.getElementById('authScreen');
@@ -12325,13 +12561,15 @@ function showMainApp(user){
 
   renderUserLocationUI(user);
   loadUserPreferences(user);
-  loadUserPortalData(user);
+  loadUserPortalData(user, { preserveFilters: Boolean(opts && opts.isRefreshRestore) });
   syncProfileAndLocationOnEntry(user);
 
   const pending = _pendingLandingFeature;
   _pendingLandingFeature = null;
+  const savedRoute = (opts && opts.isRefreshRestore) ? parseSavedAppRoute() : null;
   if(pending === 'history') navigatePage('settings', null, 'settingsDatasetSection');
   else if(pending) navigatePage(pending);
+  else if(savedRoute) navigatePage(savedRoute.page, savedRoute.scanTab, savedRoute.scrollTargetId);
   else navigatePage('dashboard');
 }
 
@@ -12754,7 +12992,7 @@ function processGoogleUser(payload, token){
 
   // Establish persistent session & sync with SQLite backend if running
   try {
-    localStorage.setItem(GOOGLE_AUTH_CONFIG.STORAGE_SESSION_KEY, JSON.stringify(user));
+    localStorage.setItem(GOOGLE_AUTH_CONFIG.STORAGE_SESSION_KEY, JSON.stringify(sanitizeSessionUserForStorage(user)));
   } catch(e){}
 
   window.__gmJustSignedIn = true;
@@ -12762,25 +13000,25 @@ function processGoogleUser(payload, token){
     try {
       const resp = await fetch('/api/auth/google', {
         method: 'POST',
+        credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, name, picture })
       });
       if(resp.ok){
         const d = await resp.json();
-        if(d.token){
-          sessionStorage.setItem('gm_server_token', d.token);
-          user.serverToken = d.token;
-          if(d.user && !__gmPendingLocationPatch){
-            Object.assign(user, d.user);
-            syncUserToStorageRegistry(user);
-            if(currentPortalUser && (currentPortalUser.email === user.email || currentPortalUser.id === user.id)){
-              Object.assign(currentPortalUser, d.user);
-              renderUserLocationUI(currentPortalUser);
-            }
+        markServerSessionActive(true, d.token || '');
+        try { sessionStorage.removeItem('gm_local_only_session'); } catch(e){}
+        if(d.user && !__gmPendingLocationPatch){
+          Object.assign(user, sanitizeSessionUserForStorage(d.user));
+          syncUserToStorageRegistry(user);
+          if(currentPortalUser && (currentPortalUser.email === user.email || currentPortalUser.id === user.id)){
+            Object.assign(currentPortalUser, sanitizeSessionUserForStorage(d.user));
+            renderUserLocationUI(currentPortalUser);
           }
-          flushPendingLocationSave();
-          fetchServerScans();
         }
+        flushPendingLocationSave();
+        fetchServerScans();
+        updateStorageDeploymentNotices();
       }
     } catch(e){}
   })();
@@ -12879,18 +13117,19 @@ async function handleAuthSubmit(e){
     try {
       const resp = await fetch('/api/auth/register', {
         method: 'POST',
+        credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ user_id: userId, name: fullName || userId, password })
       });
       if(resp.ok){
         const data = await resp.json();
-        const newUser = {
+        markServerSessionActive(true, data.token || '');
+        try { sessionStorage.removeItem('gm_local_only_session'); } catch(e){}
+        const newUser = sanitizeSessionUserForStorage({
           ...data.user,
           role: 'Registered Analyst',
-          tokenExpiry: data.expires_at,
-          serverToken: data.token
-        };
-        sessionStorage.setItem('gm_server_token', data.token);
+          tokenExpiry: data.expires_at
+        });
         localStorage.setItem('greenmind_current_user', JSON.stringify(newUser));
         window.__gmJustSignedIn = true;
         setAuthAlert('✓ Account created securely! Launching portal…', 'ok');
@@ -12929,6 +13168,7 @@ async function handleAuthSubmit(e){
     registered.push({ ...newUser, salt, password_hash: pwdHash });
     localStorage.setItem('greenmind_registered_users', JSON.stringify(registered));
     localStorage.setItem('greenmind_current_user', JSON.stringify(newUser));
+    try { sessionStorage.setItem('gm_local_only_session', '1'); } catch(e){}
 
     window.__gmJustSignedIn = true;
     setAuthAlert('✓ Account created successfully! Launching portal…', 'ok');
@@ -12938,18 +13178,19 @@ async function handleAuthSubmit(e){
     try {
       const resp = await fetch('/api/auth/login', {
         method: 'POST',
+        credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ user_id: userId, password })
       });
       if(resp.ok){
         const data = await resp.json();
-        const user = {
+        markServerSessionActive(true, data.token || '');
+        try { sessionStorage.removeItem('gm_local_only_session'); } catch(e){}
+        const user = sanitizeSessionUserForStorage({
           ...data.user,
           role: 'Authenticated User',
-          tokenExpiry: data.expires_at,
-          serverToken: data.token
-        };
-        sessionStorage.setItem('gm_server_token', data.token);
+          tokenExpiry: data.expires_at
+        });
         localStorage.setItem('greenmind_current_user', JSON.stringify(user));
         window.__gmJustSignedIn = true;
         setAuthAlert('✓ Sign in successful! Loading portal workspace…', 'ok');
@@ -13002,6 +13243,7 @@ async function handleAuthSubmit(e){
       tokenExpiry: Date.now() + (7 * 24 * 60 * 60 * 1000)
     };
     localStorage.setItem('greenmind_current_user', JSON.stringify(sessionUser));
+    try { sessionStorage.setItem('gm_local_only_session', '1'); } catch(e){}
     window.__gmJustSignedIn = true;
     setAuthAlert('✓ Sign in successful! Loading portal workspace…', 'ok');
     setTimeout(() => { clearAuthInputs(); showMainApp(sessionUser); }, 300);
@@ -13011,9 +13253,12 @@ async function handleAuthSubmit(e){
 function logoutUser(){
   closeScanReport(false);
   cameraStopAll();
-  const srvTok = getServerSessionToken();
-  if(srvTok){
-    fetch('/api/auth/logout', { method: 'POST', headers: { 'X-Session-Token': srvTok } }).catch(() => {});
+  if(window.__gmBackendState && window.__gmBackendState.hasSqliteBackend){
+    fetch('/api/auth/logout', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: buildServerAuthHeaders()
+    }).catch(() => {});
   }
 
   let currentUser = null;
@@ -13035,7 +13280,13 @@ function logoutUser(){
   }
 
   localStorage.removeItem('greenmind_current_user');
+  markServerSessionActive(false);
   sessionStorage.clear();
+  try {
+    if(location.hash && location.hash.startsWith('#/')){
+      window.history.replaceState(null, '', location.pathname + location.search);
+    }
+  } catch(e){}
   currentPortalUser = null;
   __gmGeoStatus = 'idle';
   __gmGeoStatusMsg = '';
@@ -13079,6 +13330,7 @@ window.__startDeferredModels = function(){
    GREENMIND v4.0 NAVIGATION, ECO TIPS, IMPACT & SETTINGS ENGINE
 ============================================================ */
 let activeAppPage = 'dashboard';
+let activeScanTab = 'up';
 let dashProgressChartInst = null;
 let impactTimelineChartInst = null;
 let settingsTelemetryChartInst = null;
@@ -13193,13 +13445,13 @@ function persistPreferences(partial){
   try { localStorage.setItem(getUserPrefStorageKey(), JSON.stringify(gmUserPrefs)); } catch(e){}
   if(currentPortalUser){
     currentPortalUser.preferences = { ...(currentPortalUser.preferences || {}), ...gmUserPrefs };
-    try { localStorage.setItem('greenmind_current_user', JSON.stringify(currentPortalUser)); } catch(e){}
+    try { localStorage.setItem('greenmind_current_user', JSON.stringify(sanitizeSessionUserForStorage(currentPortalUser))); } catch(e){}
   }
-  const token = getServerSessionToken();
-  if(token){
+  if(hasServerSession()){
     fetch('/api/auth/profile', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Session-Token': token },
+      credentials: 'same-origin',
+      headers: buildServerAuthHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ preferences: gmUserPrefs })
     }).catch(() => {});
   }
@@ -13230,6 +13482,9 @@ function navigatePage(pageName, optionalScanTab = null, scrollTargetId = null){
   const pages = ['dashboard','scan','analytics','ecotips','impact','settings'];
   if(!pages.includes(pageName)) pageName = 'dashboard';
   activeAppPage = pageName;
+  if(pageName === 'scan' && optionalScanTab && ['up','live','snap'].includes(optionalScanTab)){
+    activeScanTab = optionalScanTab;
+  }
 
   closeScanReport(false);
   toggleMobileSidebar(false);
@@ -13245,14 +13500,16 @@ function navigatePage(pageName, optionalScanTab = null, scrollTargetId = null){
     stopAutoScanLoop();
   }
 
-  if(pageName === 'scan' && optionalScanTab && typeof switchTab === 'function'){
-    switchTab(optionalScanTab);
+  if(pageName === 'scan' && (optionalScanTab || activeScanTab) && typeof switchTab === 'function'){
+    switchTab(optionalScanTab || activeScanTab);
   }
   if(pageName === 'dashboard') renderDashboardWidgets();
   if(pageName === 'analytics') renderAnalyticsCharts();
   if(pageName === 'ecotips') renderEcoTipsPage();
   if(pageName === 'impact') renderMyImpactPage();
   if(pageName === 'settings') renderSettingsPage();
+
+  saveActiveRouteState(pageName, pageName === 'scan' ? activeScanTab : null, scrollTargetId);
 
   if(scrollTargetId){
     setTimeout(() => {
@@ -13674,12 +13931,12 @@ async function saveProfileSettings(){
   }
 
   let savedToBackend = false;
-  const token = getServerSessionToken();
-  if(token && window.__gmBackendState && window.__gmBackendState.hasSqliteBackend !== false){
+  if(hasServerSession()){
     try {
       const resp = await fetch('/api/auth/profile', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Session-Token': token },
+        credentials: 'same-origin',
+        headers: buildServerAuthHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify(payload)
       });
       if(resp.ok){
@@ -13795,40 +14052,46 @@ window.__gmBackendState = {
   visionProxyUrl: ''
 };
 
-async function probeBackendRuntime(){
-  const host = (location.hostname || '').toLowerCase();
-  const isStatic = host.includes('github.io') || location.protocol === 'file:';
-  const visionUrl = getVisionApiEndpoint();
-  window.__gmBackendState.isStaticHost = isStatic;
-  window.__gmBackendState.visionProxyUrl = visionUrl || '';
+let _backendProbePromise = null;
 
-  if(!isStatic){
-    try {
-      const ac = new AbortController();
-      const tid = setTimeout(() => ac.abort(), 2000);
-      const r = await fetch('/api/health', { signal: ac.signal });
-      clearTimeout(tid);
-      if(r.ok){
-        const d = await r.json();
-        window.__gmBackendState.probed = true;
-        window.__gmBackendState.hasSqliteBackend = (d.database === 'sqlite3');
-        window.__gmBackendState.geminiConfigured = Boolean(d.gemini_api_configured);
-        window.__gmBackendState.geminiCooldownSec = Number(d.gemini_quota_cooldown_sec || 0);
-        updateStorageDeploymentNotices();
-        return window.__gmBackendState;
-      }
-    } catch(e){}
-  }
+async function probeBackendRuntime(force = false){
+  if(!force && _backendProbePromise) return _backendProbePromise;
+  _backendProbePromise = (async () => {
+    const host = (location.hostname || '').toLowerCase();
+    const isStatic = host.includes('github.io') || location.protocol === 'file:';
+    const visionUrl = getVisionApiEndpoint();
+    window.__gmBackendState.isStaticHost = isStatic;
+    window.__gmBackendState.visionProxyUrl = visionUrl || '';
 
-  window.__gmBackendState.probed = true;
-  window.__gmBackendState.hasSqliteBackend = false;
-  updateStorageDeploymentNotices();
-  return window.__gmBackendState;
+    if(!isStatic){
+      try {
+        const ac = new AbortController();
+        const tid = setTimeout(() => ac.abort(), 2000);
+        const r = await fetch('/api/health', { signal: ac.signal, cache: 'no-store' });
+        clearTimeout(tid);
+        if(r.ok){
+          const d = await r.json();
+          window.__gmBackendState.probed = true;
+          window.__gmBackendState.hasSqliteBackend = (d.database === 'sqlite3');
+          window.__gmBackendState.geminiConfigured = Boolean(d.gemini_api_configured);
+          window.__gmBackendState.geminiCooldownSec = Number(d.gemini_quota_cooldown_sec || 0);
+          updateStorageDeploymentNotices();
+          return window.__gmBackendState;
+        }
+      } catch(e){}
+    }
+
+    window.__gmBackendState.probed = true;
+    window.__gmBackendState.hasSqliteBackend = false;
+    updateStorageDeploymentNotices();
+    return window.__gmBackendState;
+  })();
+  return _backendProbePromise;
 }
 
 function updateStorageDeploymentNotices(){
   const st = window.__gmBackendState || {};
-  const hasSql = Boolean(st.hasSqliteBackend && getServerSessionToken());
+  const hasSql = Boolean(st.hasSqliteBackend && hasServerSession());
   const isLocalBackend = Boolean(st.hasSqliteBackend);
   const visionUrl = getVisionApiEndpoint();
 
@@ -13878,7 +14141,7 @@ function formatLocationDisplay(u){
 
 function syncUserToStorageRegistry(u){
   if(!u) return;
-  try { localStorage.setItem('greenmind_current_user', JSON.stringify(u)); } catch(e){}
+  try { localStorage.setItem('greenmind_current_user', JSON.stringify(sanitizeSessionUserForStorage(u))); } catch(e){}
   try {
     const regRaw = localStorage.getItem('greenmind_registered_users');
     const reg = regRaw ? JSON.parse(regRaw) : [];
@@ -13965,13 +14228,13 @@ async function reverseGeocodeCoords(lat, lon, opts = {}){
 
   const freshFlag = opts.fresh ? '&fresh=1' : '';
   // 1. Prefer authenticated backend reverse-geocode (Google Maps Geocoding primary + Nominatim fallback)
-  const token = getServerSessionToken();
-  if(token && window.__gmBackendState && window.__gmBackendState.hasSqliteBackend !== false){
+  if(hasServerSession()){
     const ac = new AbortController();
     const tid = setTimeout(() => ac.abort(), 10000);
     try {
       const r = await fetch(`/api/location/reverse-geocode?lat=${encodeURIComponent(la)}&lon=${encodeURIComponent(lo)}${freshFlag}`, {
-        headers: { 'X-Session-Token': token },
+        credentials: 'same-origin',
+        headers: buildServerAuthHeaders(),
         signal: ac.signal
       });
       clearTimeout(tid);
@@ -14051,14 +14314,14 @@ async function reverseGeocodeCoords(lat, lon, opts = {}){
 async function persistUserLocation(patch){
   if(!currentPortalUser) return { ok: false, serverSaved: false };
   const userKeyAtStart = currentPortalUser.email || currentPortalUser.id;
-  const token = getServerSessionToken();
-  const useBackend = Boolean(token && window.__gmBackendState && window.__gmBackendState.hasSqliteBackend !== false);
+  const useBackend = hasServerSession();
 
   if(useBackend){
     try {
       const resp = await fetch('/api/auth/profile', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Session-Token': token },
+        credentials: 'same-origin',
+        headers: buildServerAuthHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify(patch)
       });
       if(!resp.ok) return { ok: false, serverSaved: false };
@@ -14287,10 +14550,14 @@ async function syncProfileAndLocationOnEntry(user){
   window.__gmJustSignedIn = false;
 
   // 1. Sync authoritative saved profile & location from SQLite backend first
-  const token = getServerSessionToken();
-  if(token && window.__gmBackendState && window.__gmBackendState.hasSqliteBackend !== false){
+  const recentlySynced = Boolean(window.__gmProfileSyncedAt && (Date.now() - window.__gmProfileSyncedAt < 5000));
+  if(hasServerSession() && !recentlySynced){
     try {
-      const r = await fetch('/api/auth/profile', { headers: { 'X-Session-Token': token } });
+      const r = await fetch('/api/auth/profile', {
+        credentials: 'same-origin',
+        headers: buildServerAuthHeaders(),
+        cache: 'no-store'
+      });
       if(r.ok){
         const d = await r.json();
         if(d.user && currentPortalUser && (currentPortalUser.email || currentPortalUser.id) === (d.user.email || d.user.id)){

@@ -7,6 +7,7 @@ and unconfigured Gemini error handling against the running server on port 8080.
 """
 
 import base64
+import http.cookiejar
 import io
 import json
 import time
@@ -366,6 +367,45 @@ def run_tests():
     req_json("POST", "/api/auth/logout", token=tok_a)
     st_after_logout, _ = req_json("GET", "/api/scans", token=tok_a)
     check("Logout invalidates session token", st_after_logout == 401, f"status={st_after_logout}")
+
+    # 9. HttpOnly cookie persistence across requests without X-Session-Token header
+    cj = http.cookiejar.CookieJar()
+    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
+    login_req = urllib.request.Request(
+        BASE + "/api/auth/login",
+        data=json.dumps({"user_id": uid_a, "password": "secret123"}).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    with opener.open(login_req, timeout=15) as lr:
+        set_cookie_hdr = lr.headers.get("Set-Cookie") or ""
+        check("Login issues HttpOnly gm_session cookie", "gm_session=" in set_cookie_hdr and "HttpOnly" in set_cookie_hdr, set_cookie_hdr[:60])
+
+    # Request /api/auth/session & /api/auth/profile using ONLY cookie jar (no X-Session-Token)
+    sess_cookie_req = urllib.request.Request(BASE + "/api/auth/session", method="GET")
+    with opener.open(sess_cookie_req, timeout=15) as sr:
+        sd = json.loads(sr.read().decode("utf-8"))
+        check("Cookie-only /api/auth/session authenticates user", sr.status == 200 and sd.get("authenticated") is True and (sd.get("user") or {}).get("name") == "Tester Alpha")
+
+    prof_cookie_req = urllib.request.Request(BASE + "/api/auth/profile", method="GET")
+    with opener.open(prof_cookie_req, timeout=15) as pr:
+        pd = json.loads(pr.read().decode("utf-8"))
+        check("Cookie-only /api/auth/profile authenticates user", pr.status == 200 and (pd.get("user") or {}).get("name") == "Tester Alpha")
+
+    # Logout using cookie clears session
+    out_req = urllib.request.Request(BASE + "/api/auth/logout", data=b"{}", headers={"Content-Type": "application/json"}, method="POST")
+    with opener.open(out_req, timeout=15) as orsp:
+        clear_hdr = orsp.headers.get("Set-Cookie") or ""
+        check("Cookie logout expires gm_session", "Max-Age=0" in clear_hdr, clear_hdr[:60])
+    with opener.open(urllib.request.Request(BASE + "/api/auth/session", method="GET"), timeout=15) as sr_out:
+        sd_out = json.loads(sr_out.read().decode("utf-8"))
+        check("/api/auth/session reports authenticated=False cleanly without 401", sr_out.status == 200 and sd_out.get("authenticated") is False)
+    cookie_revoked = False
+    try:
+        opener.open(urllib.request.Request(BASE + "/api/auth/profile", method="GET"), timeout=15)
+    except urllib.error.HTTPError as e:
+        cookie_revoked = (e.code == 401)
+    check("Cookie revoked after logout", cookie_revoked)
 
     # Cleanup test users
     req_json("POST", "/api/auth/logout", token=tok_b)

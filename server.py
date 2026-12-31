@@ -30,6 +30,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from collections import defaultdict, deque
+from http.cookies import SimpleCookie
 from http.server import HTTPServer, SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -1012,6 +1013,7 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
 
     def end_headers(self):
         self.send_header("Access-Control-Allow-Origin", self._cors_origin())
+        self.send_header("Access-Control-Allow-Credentials", "true")
         self.send_header("Vary", "Origin")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Session-Token")
@@ -1022,6 +1024,7 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
         origin = (self.headers.get("Origin") or "").strip()
         if origin in ALLOWED_ORIGINS:
             self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Access-Control-Allow-Credentials", "true")
             self.send_header("Vary", "Origin")
             self.send_header("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS")
             self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Session-Token")
@@ -1054,17 +1057,43 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
             self.send_json(400, {"status": "error", "message": "Malformed JSON payload."})
             return None
 
-    def send_json(self, status_code, payload):
+    def send_json(self, status_code, payload, extra_headers=None):
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         self.send_response(status_code)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Cache-Control", "no-store")
-        self.send_cors_headers()
+        if extra_headers:
+            for k, v in extra_headers:
+                self.send_header(k, v)
         self.end_headers()
         self.wfile.write(body)
 
+    def _build_session_cookie(self, token, max_age=SESSION_TTL_SECONDS):
+        """Build an HttpOnly SameSite=Lax session cookie header value."""
+        is_https = (self.headers.get("X-Forwarded-Proto") or "").lower() == "https"
+        parts = [f"gm_session={token}", "Path=/", f"Max-Age={int(max_age)}", "HttpOnly", "SameSite=Lax"]
+        if is_https:
+            parts.append("Secure")
+        return "; ".join(parts)
+
+    def _extract_session_token(self):
+        hdr_tok = (self.headers.get("X-Session-Token") or "").strip()
+        if hdr_tok and hdr_tok != "__cookie__":
+            return hdr_tok
+        raw_cookie = self.headers.get("Cookie") or ""
+        if raw_cookie:
+            try:
+                jar = SimpleCookie()
+                jar.load(raw_cookie)
+                morsel = jar.get("gm_session")
+                if morsel and morsel.value:
+                    return morsel.value.strip()
+            except Exception:
+                pass
+        return ""
+
     def get_authenticated_user(self):
-        token = (self.headers.get("X-Session-Token") or "").strip()
+        token = self._extract_session_token()
         if not token:
             return None
         with db_lock:
@@ -1118,6 +1147,8 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
 
         if path == "/api/health":
             return self.handle_health()
+        if path == "/api/auth/session":
+            return self.handle_get_session()
         if path == "/api/auth/profile":
             return self.handle_get_profile()
         if path == "/api/location/reverse-geocode":
@@ -1277,6 +1308,7 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
                 "expires_at": int(expires_at * 1000),
                 "user": {"id": user_key, "name": name, "email": user_key, "provider": "credentials"},
             },
+            extra_headers=[("Set-Cookie", self._build_session_cookie(token))],
         )
 
     def build_user_profile_dict(self, row, prefs=None):
@@ -1339,7 +1371,11 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
                 conn.close()
 
         token, expires_at = self.create_session(user_key)
-        self.send_json(200, {"status": "ok", "token": token, "expires_at": int(expires_at * 1000), "user": user_obj})
+        self.send_json(
+            200,
+            {"status": "ok", "token": token, "expires_at": int(expires_at * 1000), "user": user_obj},
+            extra_headers=[("Set-Cookie", self._build_session_cookie(token))],
+        )
 
     def handle_auth_google(self):
         req = self.read_json_body()
@@ -1378,7 +1414,22 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
         user_obj = self.build_user_profile_dict(row_u) if row_u else {
             "id": email, "name": name, "email": email, "picture": picture, "provider": "google", "location": "", "bio": "", "preferences": {}
         }
-        self.send_json(200, {"status": "ok", "token": token, "expires_at": int(expires_at * 1000), "user": user_obj})
+        self.send_json(
+            200,
+            {"status": "ok", "token": token, "expires_at": int(expires_at * 1000), "user": user_obj},
+            extra_headers=[("Set-Cookie", self._build_session_cookie(token))],
+        )
+
+    def handle_get_session(self):
+        user = self.get_authenticated_user()
+        if not user:
+            return self.send_json(200, {"status": "ok", "authenticated": False, "user": None})
+        self.send_json(200, {
+            "status": "ok",
+            "authenticated": True,
+            "expires_at": int(user["expires_at"] * 1000) if user.get("expires_at") else None,
+            "user": self.build_user_profile_dict(user),
+        })
 
     def handle_get_profile(self):
         user = self.get_authenticated_user()
@@ -1726,7 +1777,7 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
         self.send_json(200, result)
 
     def handle_auth_logout(self):
-        token = (self.headers.get("X-Session-Token") or "").strip()
+        token = self._extract_session_token()
         if token:
             with db_lock:
                 conn = get_db_conn()
@@ -1735,7 +1786,11 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
                     conn.commit()
                 finally:
                     conn.close()
-        self.send_json(200, {"status": "ok"})
+        self.send_json(
+            200,
+            {"status": "ok"},
+            extra_headers=[("Set-Cookie", self._build_session_cookie("", max_age=0))],
+        )
 
     # --------------------------------------------------------
     # HANDLERS: SCANS DATABASE CRUD (USER-ISOLATED)
@@ -2499,8 +2554,21 @@ class GreenMindHandler(SimpleHTTPRequestHandler):
         )
 
 
+class ReusableThreadingHTTPServer(ThreadingHTTPServer):
+    """Persistent multi-threaded server resilient to rapid browser reloads."""
+
+    allow_reuse_address = True
+    daemon_threads = True
+
+    def handle_error(self, request, client_address):
+        _, exc_val, _ = sys.exc_info()
+        if isinstance(exc_val, (BrokenPipeError, ConnectionResetError, ConnectionAbortedError)):
+            return
+        super().handle_error(request, client_address)
+
+
 def run():
-    server = ThreadingHTTPServer(("", PORT), GreenMindHandler)
+    server = ReusableThreadingHTTPServer(("", PORT), GreenMindHandler)
     cse_key, cse_cx = get_google_cse_config()
     print("=" * 64)
     print("  GreenMind AI Waste Intelligence & Material Research Server v3.0")
